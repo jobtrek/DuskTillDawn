@@ -4,6 +4,7 @@ Part of [where-to-change.md](where-to-change.md). Paths from the repo root. `dtd
 
 | To change… | Go to |
 |---|---|
+| Main menu (Start button) / what Start does; start scene in `dtd/project.godot` | `dtd/main/main_menu_ui/MainMenuApp.cs`, `main_menu.tscn` / `MainMenuController.cs` |
 | Mail window (view) / its logic | `dtd/main/mail_ui/MailApp.cs` / `MailController.cs` |
 | Monitoring window (Metrics and Servers tabs) / its logic | `dtd/main/monitor_ui/MonitorApp.cs` / `MonitoringController.cs` |
 | Admin window (traffic filter, Power: faulty circuit, Eco Mode, Graceful shutdown, busy countdown after a wrong action) / what each does | `dtd/main/admin_ui/AdminApp.cs` / `AdminController.cs` |

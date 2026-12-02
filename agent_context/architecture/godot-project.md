@@ -1,12 +1,13 @@
 # Godot project (`dusk-till-dawn/`)
 
-Godot 4.7.2 .NET, C#, `net8.0`, nullable on. Main scene: `main/main.tscn`; uses `game-core` via `DuskTillDawn.csproj`.
+Godot 4.7.2 .NET, C#, `net8.0`, nullable on. Start scene: `main/main_menu_ui/main_menu.tscn` (main menu); Start loads `main/main.tscn`; uses `game-core` via `DuskTillDawn.csproj`.
 Autoload: `MCPGameBridge` (dev tooling for the Godot MCP, configured in root `.mcp.json`; set
 `GODOT_PATH` if Godot isn't at the default path. Addon `addons/godot_mcp/` is git-ignored).
 
 ## Runtime flow
 
 ```
+MainMenu (main_menu_ui/)          start scene: MainMenuApp emits StartPressed, MainMenuController loads main.tscn
 Main (Node3D, main/Main.cs)       owns the one GameState and SoloGame, calls Tick() each frame,
  │                                ticks a ChallengeSpawner built from NightPlan (night 1: every 180 s),
  │                                drives sun/moon/sky, passes Weather to Rain/RainSound/Lightning, adds the
