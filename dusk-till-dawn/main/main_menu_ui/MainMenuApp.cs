@@ -16,7 +16,7 @@ public partial class MainMenuApp : Control
         _panel = GetNode<Control>("%Panel");
         _reveal = GetNode<BlockReveal>("%BlockReveal");
 
-        Button start = GetNode<Button>("%Start");
+        var start = GetNode<Godot.Button>("%Start");
         UiMotion.AddHover(start);
         start.Pressed += () => EmitSignal(SignalName.StartPressed);
 
