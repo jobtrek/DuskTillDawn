@@ -29,6 +29,7 @@ public enum PlayerAction
     ReportEmail,
     RepairPanel,
     CutFaultyCircuit,
+    ReloadWebServer,
 }
 
 public abstract class Challenge

@@ -28,6 +28,7 @@ flowchart LR
 | 5   | Unplugged cable    | "A server is offline"         | Server room                  | Find the right cable and plug it back in                   | 100    |
 | 6   | Fake e-mail        | "New urgent message"          | Control room                 | Spot that the e-mail is fake and report it                 | 100    |
 | 7   | Electrical fault   | "Power fault in the basement" | Control room (Admin → Power) | Cut power to the faulty circuit. Ignored: it starts a Fire | 150    |
+| 8   | Expired certificate | "Visitors see a security warning" | Control room (Admin → Certificates) | Renew the certificate, then reload the web server | 100 |
 
 In two-player mode, both players get the same challenge at the same time. The first one to finish it gets the points.
 
@@ -75,12 +76,30 @@ In two-player mode, both players get the same challenge at the same time. The fi
 - While Busy, E shows the countdown and does not open the choice.
 - Code: `dusk-till-dawn/main/disk_repair/DiskRepairSpot.cs`.
 
+### Expired certificate (proposal, to validate with the team)
+
+- The fix has 2 steps, in order, on the admin console: **Renew** the certificate, **Reload** the web server.
+  The challenge is fixed only after the reload.
+- A correct step that is not the last one is **not** a wrong action: it does not make the player Busy.
+  A step done out of order (Reload before Renew) is a wrong action and makes the player Busy for 5 s (see Wrong action).
+- Renewing without reloading fixes nothing: visitors still see the warning until the web server reloads.
+- Warning mail: symptom only, for example "Visitors get a security warning when they open our website."
+  Never "Renew the certificate".
+- Points: 100, so +150 with at least half the time left, +100 after, −50 if the time runs out (section 3). From `docs/statistics.md`.
+- SLA drain: 0.4 % per in-game minute (0.8 % once Escalated, when #156 adds the stages). From `docs/statistics.md`.
+- Where: Admin → Certificates, from `docs/game-v1.md` and `admin_console_spec.md`.
+- Time: 75 s (two steps, like Overheating).
+- Nights: from night 1 (`docs/statistics.md`), to confirm with #166.
+- Why: renewing a certificate is not enough in real life either; the server keeps the old one until it reloads.
+- Code: `game-core/Certificate.cs` (Renew), `game-core/Game.cs` (`RenewCertificate`), `game-core/ExpiredCertificate.cs` (Reload counts only once renewed); buttons: `dusk-till-dawn/main/admin_ui/`.
+
 ## 4. Challenges per night (proposal, to validate with the team)
 
 Our six challenges mapped to the v1 incidents (`docs/game-v1.md` §8):
 Security attack = DDoS (#2), Broken hard drive = Failing hard drive (#7),
 Overheating server and Fire = Cooling failure → fire (#6), Fake e-mail = Phishing (#8).
-Unplugged cable is not in the v1 list. TLS (#1), dependency (#3), bad update (#4) and solar panels (#5) are not built yet.
+Expired certificate = TLS (#1), built; its nights wait for #166.
+Unplugged cable is not in the v1 list. Dependency (#3), bad update (#4) and solar panels (#5) are not built yet.
 
 | Night | Challenges | One new challenge every | Fake e-mails | v1 table (§9) |
 |---|---|---|---|---|

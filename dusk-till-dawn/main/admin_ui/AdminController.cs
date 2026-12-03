@@ -2,11 +2,12 @@ using DuskTillDawn.Core;
 using Godot;
 
 // Shows and hides the Admin window, turns AdminApp.ActionPressed into a repair on the game,
-// and drives the Power controls of the server room.
+// and drives the Power controls of the server room and the website's Certificate.
 public partial class AdminController : Node
 {
     private SoloGame _game = null!;
     private ServerRoom _serverRoom = null!;
+    private Certificate _certificate = null!;
     private AdminApp _app = null!;
 
     public override void _Ready()
@@ -15,6 +16,7 @@ public partial class AdminController : Node
         var main = (global::Main)GetTree().CurrentScene;
         _game = main.Game;
         _serverRoom = main.State.ServerRoom;
+        _certificate = main.State.Certificate;
 
         var menu = GetParent<ComputerMenu>();
         _app = menu.GetNode<AdminApp>("Map/Screen/AdminApp");
@@ -23,6 +25,7 @@ public partial class AdminController : Node
         menu.AdminPressed += () =>
         {
             ShowPower();
+            ShowCertificate();
             ShowBusy();
             _app.Show();
         };
@@ -45,6 +48,7 @@ public partial class AdminController : Node
         if (_app.IsVisibleInTree())
         {
             ShowPower();
+            ShowCertificate();
             ShowBusy();
         }
     }
@@ -52,6 +56,13 @@ public partial class AdminController : Node
     private void ShowBusy()
     {
         _app.ShowBusy(_game.Players[0].BusySecondsLeft);
+    }
+
+    private void ShowCertificate()
+    {
+        _app.ShowCertificate(_certificate.IsExpired
+            ? "shop.example: expired"
+            : $"shop.example: expires in {_certificate.ExpiresInDays} d");
     }
 
     private void ShowPower()
@@ -82,6 +93,12 @@ public partial class AdminController : Node
                 _serverRoom.TryTurnOnEcoMode();
             }
 
+            return;
+        }
+
+        if (action == "RenewCertificate")
+        {
+            _game.RenewCertificate(_game.Players[0], _certificate);
             return;
         }
 

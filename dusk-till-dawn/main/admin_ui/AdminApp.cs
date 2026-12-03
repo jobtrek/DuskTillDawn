@@ -1,8 +1,8 @@
 using Godot;
 
 // Admin console window: where the player does the fix once they know the cause
-// (docs/specs/admin_console_spec.md): Firewall (traffic filtering) and Power (faulty circuit, Eco Mode,
-// Graceful shutdown).
+// (docs/specs/admin_console_spec.md): Certificates (renew, reload the web server), Firewall (traffic filtering)
+// and Power (faulty circuit, Eco Mode, Graceful shutdown).
 public partial class AdminApp : Control
 {
     // action is a PlayerAction name, so the game can match it to the challenge it repairs.
@@ -19,6 +19,9 @@ public partial class AdminApp : Control
     private Godot.Button _gracefulShutdown = null!;
     private Godot.Button _trafficFilter = null!;
     private Godot.Button _cutFaultyCircuit = null!;
+    private Godot.Button _renewCertificate = null!;
+    private Godot.Button _reloadWebServer = null!;
+    private Label _certificateStatus = null!;
     private Label _busy = null!;
 
     public override void _Ready()
@@ -29,6 +32,9 @@ public partial class AdminApp : Control
         close.Pressed += () => EmitSignal(SignalName.CloseRequested);
         UiMotion.AddHover(close);
 
+        _renewCertificate = AddAction("Certificates", "RenewCertificate");
+        _reloadWebServer = AddAction("Certificates", "ReloadWebServer");
+        _certificateStatus = GetNode<Label>("Body/Panel/Sections/Certificates/Status");
         _trafficFilter = AddAction("Firewall", "EnableTrafficFilter");
         _cutFaultyCircuit = AddAction("Power", "CutFaultyCircuit");
         _ecoMode = AddAction("Power", "EcoMode");
@@ -63,6 +69,11 @@ public partial class AdminApp : Control
         SetEnabled(_gracefulShutdown, canShutDown);
     }
 
+    public void ShowCertificate(string status)
+    {
+        _certificateStatus.Text = status;
+    }
+
     // A wrong guess costs the sysadmin time: repairs stay greyed until it runs out.
     // Eco Mode and Graceful shutdown are not repairs, so they stay as ShowPower set them.
     public void ShowBusy(double secondsLeft)
@@ -76,6 +87,8 @@ public partial class AdminApp : Control
 
         SetEnabled(_trafficFilter, !busy);
         SetEnabled(_cutFaultyCircuit, !busy);
+        SetEnabled(_renewCertificate, !busy);
+        SetEnabled(_reloadWebServer, !busy);
     }
 
     private static void SetEnabled(Godot.Button button, bool enabled)

@@ -218,12 +218,13 @@ public partial class Main : Node3D
 
     private void LaunchDebugChallenge()
     {
-        Challenge challenge = (_debugChallengeCount % 5) switch
+        Challenge challenge = (_debugChallengeCount % 6) switch
         {
             0 => new BrokenDisk(_state.Servers),
             1 => new SecurityAttack(),
             2 => new OverheatingServer(),
             3 => new ElectricalFault(),
+            4 => new ExpiredCertificate(_state.Certificate),
             _ => new Fire(),
         };
         _debugChallengeCount++;
@@ -234,6 +235,8 @@ public partial class Main : Node3D
     // rule would make the player busy after the first action that does not fit.
     private void RepairAllChallenges()
     {
+        // The certificate fix only counts once it is renewed, like the player's first step.
+        _state.Certificate.Renew();
         foreach (Challenge challenge in _game.Challenges)
         {
             foreach (PlayerAction action in System.Enum.GetValues<PlayerAction>())
