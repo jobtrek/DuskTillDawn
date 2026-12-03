@@ -19,15 +19,24 @@ public sealed class GameState(int? seed = null)
     private const int MinutesPerDay = 24 * 60;
     private const double RealSecondsPerNight = RealSecondsPerInGameHour * NightLengthInGameHours;
     private const double RealSecondsPerDay = RealSecondsPerInGameHour * DayLengthInGameHours;
+    private const int SampleEveryInGameMinutes = 5;
+    private const int HistoryInGameHours = 2;
+    private const int HistorySamples = HistoryInGameHours * 60 / SampleEveryInGameMinutes;
 
     private const int WrongReportPenalty = 25;
 
     private double _elapsedRealSeconds;
+    private double _nextSampleMinute;
 
     public ServerRack Servers { get; } = new(seed is null ? null : new Random(seed.Value));
     public SolarArray SolarPanels { get; } = new(seed is null ? null : new Random(seed.Value));
     public double Sla { get; private set; } = 100;
     public ServerRoom ServerRoom { get; } = new();
+    public ValueHistory PowerHistory { get; } = new(HistorySamples);
+    public ValueHistory HeatHistory { get; } = new(HistorySamples);
+    public ValueHistory TrafficHistory { get; } = new(HistorySamples);
+    public ValueHistory DiskHistory { get; } = new(HistorySamples);
+    public ValueHistory SlaHistory { get; } = new(HistorySamples);
 
     public double Heat => ServerRoom.Heat;
     public double Traffic => ServerRoom.Traffic;
@@ -90,6 +99,12 @@ public sealed class GameState(int? seed = null)
 
         _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
 
+        while (MinutesSinceNightStart >= _nextSampleMinute)
+        {
+            Sample();
+            _nextSampleMinute += SampleEveryInGameMinutes;
+        }
+
         foreach (Mail mail in Inbox.DeliverDue(MinutesSinceNightStart))
         {
             MailReceived?.Invoke(mail);
@@ -105,6 +120,15 @@ public sealed class GameState(int? seed = null)
         {
             DaySurvived = true;
         }
+    }
+
+    private void Sample()
+    {
+        PowerHistory.Add(Power);
+        HeatHistory.Add(Heat);
+        TrafficHistory.Add(Traffic);
+        DiskHistory.Add(Disk);
+        SlaHistory.Add(Sla);
     }
 
     private TimeOnly Now => new TimeOnly(0, 0).AddMinutes(NightStartInMinutes + MinutesSinceNightStart);
