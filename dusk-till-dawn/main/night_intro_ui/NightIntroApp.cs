@@ -29,6 +29,11 @@ public partial class NightIntroApp : CanvasLayer
                 Callable.From(PlayOpen).CallDeferred();
             }
         };
+
+        if (Visible)
+        {
+            Callable.From(PlayOpen).CallDeferred();
+        }
     }
 
     private void PlayOpen()
