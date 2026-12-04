@@ -38,13 +38,17 @@ public partial class Hud : CanvasLayer
     private Label _bannerLabel = null!;
     private Control _mailToast = null!;
     private Label _mailToastLabel = null!;
+    private Control _roofToast = null!;
+    private Label _roofToastLabel = null!;
 
     private readonly Dictionary<Control, Tween> _popTweens = new();
     private Tween? _bannerTween;
     private Tween? _toastTween;
+    private Tween? _roofToastTween;
     // Mails the current toast is announcing; a second arrival while it shows adds up instead of hiding the first.
     private int _toastMails;
     private GameState _state = null!;
+    private SoloGame _game = null!;
     private bool? _isNight;
     private double _sla = double.NaN;
     private int? _points;
@@ -64,18 +68,41 @@ public partial class Hud : CanvasLayer
         _bannerLabel = GetNode<Label>("%BannerLabel");
         _mailToast = GetNode<Control>("%MailToast");
         _mailToastLabel = GetNode<Label>("%MailToastLabel");
+        _roofToast = GetNode<Control>("%RoofToast");
+        _roofToastLabel = GetNode<Label>("%RoofToastLabel");
 
         _banner.Resized += () => _banner.PivotOffset = _banner.Size / 2f;
         _mailToast.Resized += () => _mailToast.PivotOffset = _mailToast.Size / 2f;
+        _roofToast.Resized += () => _roofToast.PivotOffset = _roofToast.Size / 2f;
         PlayAppear();
 
-        _state = ((Main)GetTree().CurrentScene).State;
+        var main = (Main)GetTree().CurrentScene;
+        _state = main.State;
+        _game = main.Game;
         _state.MailReceived += OnMailReceived;
+        _state.SolarPanels.PanelGotDirty += OnPanelGotDirty;
+        _game.ChallengeLaunched += OnChallengeLaunched;
     }
 
     public override void _ExitTree()
     {
         _state.MailReceived -= OnMailReceived;
+        _state.SolarPanels.PanelGotDirty -= OnPanelGotDirty;
+        _game.ChallengeLaunched -= OnChallengeLaunched;
+    }
+
+    // The roof is out of sight from the other floors, so the player learns about it here.
+    private void OnPanelGotDirty(SolarPanel panel)
+    {
+        ShowRoofToast($"{panel.Name} is dirty");
+    }
+
+    private void OnChallengeLaunched(Challenge challenge)
+    {
+        if (challenge is DamagedSolarPanel damaged)
+        {
+            ShowRoofToast($"{damaged.Target?.Name ?? "A solar panel"} is damaged");
+        }
     }
 
     private void OnMailReceived(Mail mail)
@@ -115,22 +142,37 @@ public partial class Hud : CanvasLayer
         _mailToastLabel.Text = _toastMails == 1 ? "New mail" : $"{_toastMails} new mails";
 
         _toastTween?.Kill();
-        _mailToast.Visible = true;
-        _mailToast.PivotOffset = _mailToast.Size / 2f;
-        // Already on screen: a small bump, so the new count gets noticed without a full re-entry.
-        _mailToast.Scale = Vector2.One * (showing ? 1.15f : 0.6f);
+        _toastTween = PopToast(_mailToast, HideMailToast);
+    }
+
+    // The newest roof event replaces the text; several panels at once still get one toast.
+    private void ShowRoofToast(string text)
+    {
+        _roofToastLabel.Text = text;
+        _roofToastTween?.Kill();
+        _roofToastTween = PopToast(_roofToast, () => _roofToast.Visible = false);
+    }
+
+    private Tween PopToast(Control toast, System.Action hide)
+    {
+        bool showing = toast.Visible;
+        toast.Visible = true;
+        toast.PivotOffset = toast.Size / 2f;
+        // Already on screen: a small bump, so the new text gets noticed without a full re-entry.
+        toast.Scale = Vector2.One * (showing ? 1.15f : 0.6f);
         if (!showing)
         {
-            _mailToast.Modulate = Colors.Transparent;
+            toast.Modulate = Colors.Transparent;
         }
 
-        _toastTween = CreateTween().SetParallel();
-        _toastTween.TweenProperty(_mailToast, "scale", Vector2.One, PopDuration)
+        Tween tween = CreateTween().SetParallel();
+        tween.TweenProperty(toast, "scale", Vector2.One, PopDuration)
             .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-        _toastTween.TweenProperty(_mailToast, "modulate", Colors.White, PopDuration * 0.6f);
-        _toastTween.Chain().TweenInterval(ToastSeconds);
-        _toastTween.Chain().TweenProperty(_mailToast, "modulate", Colors.Transparent, ToastFadeDuration);
-        _toastTween.Chain().TweenCallback(Callable.From(HideMailToast));
+        tween.TweenProperty(toast, "modulate", Colors.White, PopDuration * 0.6f);
+        tween.Chain().TweenInterval(ToastSeconds);
+        tween.Chain().TweenProperty(toast, "modulate", Colors.Transparent, ToastFadeDuration);
+        tween.Chain().TweenCallback(Callable.From(hide));
+        return tween;
     }
 
     public void HideMailToast()

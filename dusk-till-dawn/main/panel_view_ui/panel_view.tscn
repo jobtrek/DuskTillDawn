@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/panel_view_ui/PanelView.cs" id="1_view"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/frame.png" id="3_frame"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/glass.png" id="4_glass"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/dirt.png" id="5_dirt"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/sponge.png" id="6_sponge"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/bubble.png" id="7_bubble"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/sparkle.png" id="8_sparkle"]
+
+[sub_resource type="Theme" id="Theme_view"]
+default_font_size = 14
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[node name="PanelView" type="CanvasLayer"]
+layer = 2
+visible = false
+script = ExtResource("1_view")
+DirtTexture = ExtResource("5_dirt")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_view")
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.25
+anchor_top = 0.15
+anchor_right = 0.75
+anchor_bottom = 0.85
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="ColorRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.06, 0.06, 0.08, 0.95)
+
+[node name="Frame" type="NinePatchRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_frame")
+draw_center = false
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Glass" type="TextureRect" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("4_glass")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Hint" type="Label" parent="Root/Panel/Content"]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Hold left-click and rub the dirt off · Esc to close"
+horizontal_alignment = 1
+
+[node name="BlockReveal" type="Control" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+script = ExtResource("2_reveal")
+
+[node name="Crumbs" type="CPUParticles2D" parent="Root"]
+unique_name_in_owner = true
+emitting = false
+amount = 14
+lifetime = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(24, 6)
+direction = Vector2(0, 1)
+spread = 50.0
+gravity = Vector2(0, 600)
+initial_velocity_min = 40.0
+initial_velocity_max = 120.0
+scale_amount_min = 3.0
+scale_amount_max = 5.0
+color = Color(0.42, 0.34, 0.22, 1)
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Foam" type="CPUParticles2D" parent="Root"]
+unique_name_in_owner = true
+emitting = false
+amount = 18
+lifetime = 0.8
+texture = ExtResource("7_bubble")
+emission_shape = 3
+emission_rect_extents = Vector2(28, 10)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 20.0
+initial_velocity_max = 60.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Sparkle" type="CPUParticles2D" parent="Root"]
+unique_name_in_owner = true
+emitting = false
+amount = 10
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+texture = ExtResource("8_sparkle")
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 180.0
+damping_min = 200.0
+damping_max = 300.0
+angle_min = -45.0
+angle_max = 45.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Sponge" type="TextureRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 66.0
+offset_bottom = 45.0
+pivot_offset = Vector2(33, 22.5)
+mouse_filter = 2
+texture = ExtResource("6_sponge")
+expand_mode = 1

@@ -9,6 +9,8 @@ public sealed class SolarArray
     private readonly List<SolarPanel> _panels = [];
     private readonly Random _random;
 
+    public event Action<SolarPanel>? PanelGotDirty;
+
     public SolarArray(Random? random = null)
     {
         _random = random ?? new Random();
@@ -16,7 +18,7 @@ public sealed class SolarArray
         {
             // Some panels sit where more dust lands, so they do not all get dirty at the same time.
             double dustPerHour = SolarPanel.AverageDustPerHour * (0.5 + _random.NextDouble());
-            _panels.Add(new SolarPanel($"PANEL-{i:00}", dustPerHour));
+            _panels.Add(new SolarPanel($"PANEL-{i:00}", dustPerHour, _random));
         }
     }
 
@@ -33,8 +35,27 @@ public sealed class SolarArray
     {
         foreach (SolarPanel panel in _panels)
         {
+            bool wasDirty = panel.IsDirty;
             panel.GatherDust(inGameHours);
+            if (!wasDirty && panel.IsDirty)
+            {
+                PanelGotDirty?.Invoke(panel);
+            }
         }
+    }
+
+    public SolarPanel? MakeOneDirty()
+    {
+        var clean = _panels.FindAll(p => !p.IsDirty);
+        if (clean.Count == 0)
+        {
+            return null;
+        }
+
+        SolarPanel panel = clean[_random.Next(clean.Count)];
+        panel.MakeDirty();
+        PanelGotDirty?.Invoke(panel);
+        return panel;
     }
 
     public SolarPanel PickRandom()

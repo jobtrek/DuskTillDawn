@@ -9,6 +9,7 @@ Runtime flow and the App + Controller pattern: [godot-project.md](godot-project.
 | `main/computer_marker_ui/` | Tutorial waypoint marker to the desk computer (`ComputerMarkerApp`, `ComputerMarkerController`), arrow texture |
 | `main/night_intro_ui/` | Night 1 tutorial popup (`NightIntroApp`, `NightIntroController`) |
 | `main/rack_choice_ui/` | Server room rack choice popup (`RackChoice`) |
+| `main/panel_view_ui/` | Panel view: rub a dirty roof panel clean (`PanelView`), glass, dirt, sponge, bubble and sparkle textures |
 | `main/computer_ui/` | Desk OS menu, `BlockReveal`, pixel textures |
 | `player/` | Player body and camera |
 | `levels/<floor>/` | Floor `.blend` files + per-level scripts |

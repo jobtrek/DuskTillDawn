@@ -350,7 +350,12 @@ public partial class Main : Node3D
             return;
         }
 
-        if (key.Keycode == Key.F3)
+        if (key.Keycode == Key.F2)
+        {
+            SolarPanel? panel = _state.SolarPanels.MakeOneDirty();
+            GD.Print(panel == null ? "Debug: every panel is already dirty." : $"Debug: {panel.Name} is now dirty.");
+        }
+        else if (key.Keycode == Key.F3)
         {
             _state.Weather.ForceStrike();
         }

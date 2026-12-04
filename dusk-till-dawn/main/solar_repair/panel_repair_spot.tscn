@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="2_prompt"]
 [ext_resource type="Script" path="res://main/weather/LightningBolt.cs" id="3_bolt"]
 [ext_resource type="PackedScene" path="res://main/solar_repair/panel_damage.tscn" id="4_damage"]
+[ext_resource type="PackedScene" path="res://main/panel_view_ui/panel_view.tscn" id="5_view"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
 size = Vector3(1.6, 2.5, 3.2)
@@ -23,3 +24,5 @@ Text = "Press E to repair the panel"
 script = ExtResource("3_bolt")
 
 [node name="Damage" parent="." instance=ExtResource("4_damage")]
+
+[node name="PanelView" parent="." instance=ExtResource("5_view")]

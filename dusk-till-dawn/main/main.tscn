@@ -2293,11 +2293,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.2344, 0.9823, 22.9703)
 HealthyDisk = NodePath("../Company/HardDrive_Healthy")
 FailedDisk = NodePath("../Company/HardDrive_Failed")
 
-[node name="PanelRepairSpot" parent="." unique_id=1702548790 node_paths=PackedStringArray("Slots", "CleanModel", "DamagedModel") instance=ExtResource("109_panelspot")]
+[node name="PanelRepairSpot" parent="." unique_id=1702548790 node_paths=PackedStringArray("Slots", "CleanModel", "DamagedModel", "DirtyModel", "CleanDecor") instance=ExtResource("109_panelspot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.1, 6.4, 21.3)
 Slots = [NodePath("../Company/SolarPanel_Damaged_001"), NodePath("../Company/SolarPanel_Clean_004"), NodePath("../Company/SolarPanel_Clean"), NodePath("../Company/SolarPanel_Clean_1"), NodePath("../Company/SolarPanel_Clean_2"), NodePath("../Company/SolarPanel_Damaged_004"), NodePath("../Company/SolarPanel_Damaged_003"), NodePath("../Company/SolarPanel_Damaged"), NodePath("../Company/SolarPanel_Clean_3")]
 CleanModel = NodePath("../Company/SolarPanel_Clean")
 DamagedModel = NodePath("../Company/SolarPanel_Damaged")
+DirtyModel = NodePath("../Company/SolarPanel_Dirty2")
+CleanDecor = [NodePath("../Company/SolarPanel_Dirty"), NodePath("../Company/SolarPanel_Dirty2")]
 
 [node name="ExtinguisherSpot" parent="." unique_id=1702548757 node_paths=PackedStringArray("Extinguisher", "FireSpot") instance=ExtResource("103_extinguisher")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.7576, 0.92, 21.0481)
