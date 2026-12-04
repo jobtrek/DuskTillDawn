@@ -65,6 +65,8 @@ public sealed class GameState(int? seed = null)
 
     public Inbox Inbox { get; } = new();
 
+    public Tutorial Tutorial { get; } = new();
+
     public event Action<Mail>? MailReceived;
 
     public string ClockText
