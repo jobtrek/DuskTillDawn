@@ -138,14 +138,14 @@ A Phishing mail starts a Fake e-mail challenge when it arrives, if none is runni
 
 | Time since the mail arrived | Stage | SLA drain per in-game minute |
 |---|---|---|
-| 0 to 60 s | Warning | none |
-| 60 s to 4 min | Active | 0.04 % |
-| 4 to 5 min | Escalated | 0.08 % (doubled) |
-| 5 min | Failed: counts as a failure, −50 points | stops |
+| 0 to 24 s | Warning | none |
+| 24 s to 96 s | Active | 0.04 % |
+| 96 s to 2 min | Escalated | 0.08 % (doubled) |
+| 2 min | Failed: counts as a failure, −50 points | stops |
 
-- Points: 100, so +150 when reported in the first 2.5 min (fast repair bonus, section 3), +100 after.
+- Points: 100, so +150 when reported in the first 1 min (fast repair bonus, section 3), +100 after.
   This matches #44 ("+150 in Warning, +100 later") with the one points rule.
 - A wrong report (a real mail) still costs −25. The Mail app shows "Reported ✓ +150" or "Not phishing −25".
-- Ignored, one Fake e-mail costs about 14 % SLA (216 in-game min × 0.04 + 72 × 0.08), the same as an ignored
+- Ignored, one Fake e-mail costs about 5.8 % SLA (86.4 in-game min × 0.04 + 28.8 × 0.08), the same as an ignored
   challenge of another kind, plus the −50 failure. Fixed, it gives no SLA back: it drained nothing in Warning.
 - Code: `game-core/PhishingEmail.cs`, `game-core/PhishingIncidents.cs`.

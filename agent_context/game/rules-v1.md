@@ -11,13 +11,13 @@ Numbers are starting values; the full tables are in `docs/game-v1.md` §5–§9.
 
 | Value | Range | Key rule |
 |---|---|---|
-| Power | 0–100 % | Battery: start charge from panels, drains all night, solar 06–08. 0 % = UPS 15 s |
+| Power | 0–100 % | Battery: 100 % at 20:00, drains all night, solar 06–08. 0 % = UPS 15 s |
 | Heat | 18–55 °C | 27 warning, 32 throttling, 45 Auto-shutdown (no fire) |
 | Traffic | 0–100 % | > 100 % requests dropped |
 | Disk | 0–100 % | 100 % = app crash |
 | SLA | 0–100 % | The score. Starts at 100 each night |
 
-Cascades: dirty panels → lower start charge; cooling fails → Heat → Auto-shutdown;
+Cascades: dirty or broken panels → slower charge from 06:00 to 08:00; cooling fails → Heat → Auto-shutdown;
 DDoS → load → Heat and Power draw → Electrical fault → Fire.
 
 ## Win and lose

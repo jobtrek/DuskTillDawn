@@ -32,10 +32,6 @@ _Avoid_: crash, overheat fire
 An Incident the player has fixed, but that only counts once the room is back to normal (the cooling failure: below 32 °C with the servers running, or only waiting for power). Its timer is stopped and it stays on the dashboard until then.
 _Avoid_: half-fixed, pending fix, cooling (as a state)
 
-**Start charge**:
-The battery level at 20:00, set by how clean the solar panels were during the day.
-_Avoid_: initial power, day charge
-
 **Busy**:
 The few seconds a player loses after a repair action that fixes nothing while an Incident runs. A busy player cannot repair anything until the time runs out, except reporting a Phishing mail (a wrong report already costs points).
 _Avoid_: cooldown, stun, lockout
