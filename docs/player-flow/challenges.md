@@ -117,8 +117,10 @@ Unplugged cable is not in the v1 list. Dependency (#3), bad update (#4) and sola
 - Tutorial (proposal, to validate with the team): when the player opens the computer for the first
   time on night 1, an Overheating server starts. Arrows show each step: Monitoring, the server
   room, the rack (Restart cooling), then wait below 32 °C and reboot the servers if they shut down.
-  This Overheating server has no time limit, so the player cannot fail the tutorial. The clock,
-  the SLA and the normal spawns keep going, every 180 s from the start of the night.
+  This Overheating server has no time limit, so the player cannot fail the tutorial. The clock
+  and the SLA keep going. The normal spawns start when the guided Incident launches, then come
+  every 180 s, so the Overheating server is always the first spawned Incident. Fake e-mails
+  (Phishing schedule) and Electrical faults do not wait for it: to agree with the team.
 - Code: `game-core/NightPlan.cs`.
 
 ## 5. Fake e-mail (proposal, to validate with the team)

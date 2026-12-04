@@ -5,19 +5,16 @@ public partial class ComputerMarkerController : Node
 {
     private const string ComputerPath = "Company/Desk/MeshInstance3D";
     private const string MenuPath = "Company/Desk/MeshInstance3D/Menu/ComputerMenu";
-    private const string MonitoringIconPath = "Map/Screen/Icons/MonitoringApp/Button";
     private const string RackPath = "DiskRepairSpot";
-    private const string RackChoicePath = "RackChoice";
-    private const string RackButtonsPath = "Root/Panel/Content/Actions/";
     private const string CameraPath = "Player/Camera3D";
 
     private ComputerMarkerApp _app = null!;
     private Main _main = null!;
     private Tutorial _tutorial = null!;
     private DetectPlayerNearComputer _computer = null!;
-    private Control _menu = null!;
+    private ComputerMenu _menu = null!;
     private Control _monitoringIcon = null!;
-    private Node3D _rack = null!;
+    private DiskRepairSpot _rack = null!;
     private RackChoice _rackChoice = null!;
     private Control _restartCooling = null!;
     private Control _rebootServers = null!;
@@ -28,12 +25,12 @@ public partial class ComputerMarkerController : Node
         _main = (Main)GetTree().CurrentScene;
         _tutorial = _main.State.Tutorial;
         _computer = _main.GetNode<DetectPlayerNearComputer>(ComputerPath);
-        _menu = _main.GetNode<Control>(MenuPath);
-        _monitoringIcon = _menu.GetNode<Control>(MonitoringIconPath);
-        _rack = _main.GetNode<Node3D>(RackPath);
-        _rackChoice = _rack.GetNode<RackChoice>(RackChoicePath);
-        _restartCooling = _rackChoice.GetNode<Control>(RackButtonsPath + "RestartCooling");
-        _rebootServers = _rackChoice.GetNode<Control>(RackButtonsPath + "RebootServers");
+        _menu = _main.GetNode<ComputerMenu>(MenuPath);
+        _monitoringIcon = _menu.MonitoringButton;
+        _rack = _main.GetNode<DiskRepairSpot>(RackPath);
+        _rackChoice = _rack.Choice;
+        _restartCooling = _rackChoice.ChoiceButton("RestartCooling");
+        _rebootServers = _rackChoice.ChoiceButton("RebootServers");
 
         _app.Track(_main.GetNode<Camera3D>(CameraPath));
         _computer.ComputerOpened += OnComputerOpened;

@@ -26,6 +26,8 @@ public partial class ComputerMenu : Control
     private Label _mailBadgeLabel = null!;
     private Tween? _openTween;
 
+    public Control MonitoringButton => GetNode<Control>("Map/Screen/Icons/MonitoringApp/Button");
+
     public override void _Ready()
     {
         _map = GetNode<Control>("Map");

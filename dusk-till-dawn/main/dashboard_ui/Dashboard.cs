@@ -130,6 +130,7 @@ public partial class Dashboard : CanvasLayer
     {
         private const string RecoveringLabel = "Recovering";
         private const string ServersOffLabel = "Servers off";
+        private const string NoLimitLabel = "No limit";
 
         private readonly HBoxContainer _box;
         private readonly Label _alert;
@@ -177,6 +178,14 @@ public partial class Dashboard : CanvasLayer
             // The timer is stopped while it recovers: a label instead of a countdown.
             if (waitLabel != null)
             {
+                return;
+            }
+
+            // The tutorial's guided Incident cannot run out, so there is nothing to count down.
+            if (!challenge.HasTimeLimit)
+            {
+                _time.Text = NoLimitLabel;
+                _time.SelfModulate = Colors.White;
                 return;
             }
 
