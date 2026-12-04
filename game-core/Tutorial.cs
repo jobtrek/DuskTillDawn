@@ -6,6 +6,7 @@ public enum TutorialStep
 {
     Intro,
     GoToComputer,
+    GuidedIncident,
 }
 
 // The guided first night: each step waits for one player action before the next one shows.
@@ -23,6 +24,16 @@ public sealed class Tutorial
         }
 
         MoveTo(TutorialStep.GoToComputer);
+    }
+
+    public void OpenComputer()
+    {
+        if (Step != TutorialStep.GoToComputer)
+        {
+            return;
+        }
+
+        MoveTo(TutorialStep.GuidedIncident);
     }
 
     private void MoveTo(TutorialStep next)

@@ -21,7 +21,7 @@ Main (Node3D, main/Main.cs)       owns the one GameState and SoloGame, calls Tic
  ├─ PanelRepairSpot (solar_repair/) Company roof: LightningBolt strikes a SolarPanel, each broken one smokes (PanelDamage) and has its own E zone (not while Busy)
  ├─ FireEffect (fire/)           server room: flickering flames + smoke while a Fire runs
  ├─ ExtinguisherSpot (fire/)     server room wall: E puts the Fire out (not while Busy)
- └─ desk computer                 DetectPlayerNearComputer shows the menu when near
+ └─ desk computer                 DetectPlayerNearComputer shows the menu when near, emits ComputerOpened
      └─ ComputerMenu (computer_ui/)   emits MailPressed / MonitoringPressed / HelpPressed / AdminPressed
          ├─ MailController   → MailApp     (mail_ui/)  ReportPressed → Main.Phishing.Report
          ├─ MonitoringController → MonitorApp (monitor_ui/)

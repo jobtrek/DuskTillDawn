@@ -2,6 +2,8 @@ using Godot;
 
 public partial class DetectPlayerNearComputer : MeshInstance3D
 {
+    [Signal] public delegate void ComputerOpenedEventHandler();
+
     // Assigned in _Ready(), not the constructor, so tell the compiler they won't be null.
     private Control _control = null!;
     private Control _control2 = null!;
@@ -63,6 +65,7 @@ public partial class DetectPlayerNearComputer : MeshInstance3D
         {
             _control2.Show();
             _control.Hide();
+            EmitSignal(SignalName.ComputerOpened);
         }
 
     }
