@@ -7,7 +7,7 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | File | Role |
 |---|---|
 | `GameState.cs` | The single game state: clock, SLA, Heat, Traffic, Disk, Power, Points, `NightStatus`. `Tick(realSeconds)` advances time; `DrainSlaOverTime` turns a per-minute SLA loss into real seconds; the night bonus is paid once at 08:00 |
-| `Challenge.cs` | Abstract Incident (legacy name; the domain term is Incident): alert, `Room`, points, duration, Pending → Running → Succeeded/Failed; `SlaDrainPerMinute` (0.2 by default, virtual) is the SLA lost while it runs when it hits no Server; `Hit(servers)` sets its `Targets` |
+| `Challenge.cs` | Abstract Incident (legacy name; the domain term is Incident): alert, `Room`, points, duration (`HasTimeLimit`: false never fails, for the tutorial), Pending → Running → Succeeded/Failed; `SlaDrainPerMinute` (0.2 by default, virtual) is the SLA lost while it runs when it hits no Server; `Hit(servers)` sets its `Targets` |
 | `SecurityAttack.cs`, `BrokenDisk.cs`, `OverheatingServer.cs`, `Fire.cs`, `UnpluggedCable.cs`, `PhishingEmail.cs`, `ElectricalFault.cs`, `DamagedSolarPanel.cs`, `ExpiredCertificate.cs` | The nine challenges: each one sets its alert, room, points and the `PlayerAction` that fixes it; `BrokenDisk(rack)` hits one random Server of the `ServerRack`; `ExpiredCertificate(certificate)` expires the `Certificate` and is fixed by `ReloadWebServer` only once it is renewed |
 | `ElectricalFaultRisk.cs` | Random Electrical faults, likelier under high power draw; a failed fault launches a Fire |
 | `NightLog.cs` | Samples every 30 in-game min and the night result, as CSV |
@@ -24,7 +24,7 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | `Inbox.cs`, `Mail.cs` | News and Phishing schedule (`emails.json`), arrival, read and phishing-report state; `GameState.ReceiveWarning` adds an Incident's Warning mail (`Challenge.Warning`, linked by `Mail.ChallengeId`) |
 | `PhishingIncidents.cs` | An arriving Phishing mail launches a `PhishingEmail` (one at a time, `NightPlan.FakeEmails` per night); `Report(mailId)` repairs it and returns the points (Warning → Active after 1/5 of its time → Escalated after 4/5: 60 s and 4 min of the usual 5 min); `SendNow` makes one arrive at once for the Demo run |
 | `HeldItem.cs` | What the player carries (one item at a time) |
-| `Tutorial.cs` | Night 1 guided steps (`TutorialStep`: `Intro` → `GoToComputer` → `GuidedIncident`); owned by `GameState.Tutorial`, a fresh one each night; `CloseIntro` and `OpenComputer` move on only from their own step and raise `StepChanged` |
+| `Tutorial.cs`, `GuidedOverheating.cs` | Night 1 guided steps (`TutorialStep`: `Intro` → `GoToComputer` → `GuidedIncident` → `Done`); owned by `GameState.Tutorial`, a fresh one each night; `CloseIntro` and `OpenComputer` move on only from their own step and raise `StepChanged`; `OpenComputer(game, room)` launches an `OverheatingServer` with no time limit and wraps it in `Guided`, whose `Step` (`CheckMonitoring` → `RestartCooling` → `WaitForCooling` → `RebootServers` → `Done`) comes from the Incident and the room |
 
 Built vs v1 ([game/rules-v1.md](../game/rules-v1.md)): 9 challenges, Pending → Running → Succeeded/Failed; `Main` plays night 1 (`NightPlan`) plus `ElectricalFaultRisk` faults.
 

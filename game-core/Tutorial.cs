@@ -7,12 +7,14 @@ public enum TutorialStep
     Intro,
     GoToComputer,
     GuidedIncident,
+    Done,
 }
 
 // The guided first night: each step waits for one player action before the next one shows.
 public sealed class Tutorial
 {
     public TutorialStep Step { get; private set; } = TutorialStep.Intro;
+    public GuidedOverheating? Guided { get; private set; }
 
     public event Action<TutorialStep>? StepChanged;
 
@@ -26,12 +28,17 @@ public sealed class Tutorial
         MoveTo(TutorialStep.GoToComputer);
     }
 
-    public void OpenComputer()
+    public void OpenComputer(Game game, ServerRoom room)
     {
         if (Step != TutorialStep.GoToComputer)
         {
             return;
         }
+
+        var incident = new OverheatingServer(hasTimeLimit: false);
+        incident.Succeeded += _ => MoveTo(TutorialStep.Done);
+        Guided = new GuidedOverheating(incident, room);
+        game.Launch(incident);
 
         MoveTo(TutorialStep.GuidedIncident);
     }

@@ -40,13 +40,14 @@ public abstract class Challenge
     private const double DefaultSlaDrainPerMinute = 0.2;
     private const double DefaultSlaRestoredOnSuccess = 5;
 
-    protected Challenge(string alert, Room room, int points, double durationSeconds)
+    protected Challenge(string alert, Room room, int points, double durationSeconds, bool hasTimeLimit = true)
     {
         Alert = alert;
         Room = room;
         Points = points;
         DurationSeconds = durationSeconds;
         TimeRemaining = durationSeconds;
+        HasTimeLimit = hasTimeLimit;
     }
 
 
@@ -57,6 +58,7 @@ public abstract class Challenge
     public Room Room { get; }
     public int Points { get; }
     public double DurationSeconds { get; }
+    public bool HasTimeLimit { get; }
     public double TimeRemaining { get; private set; }
     public ChallengeState State { get; private set; } = ChallengeState.Pending;
     private PlayerProfile? _fixedBy;
@@ -96,7 +98,7 @@ public abstract class Challenge
 
     public void Tick(double seconds)
     {
-        if (State != ChallengeState.Running)
+        if (State != ChallengeState.Running || !HasTimeLimit)
         {
             return;
         }

@@ -11,7 +11,7 @@ MainMenu (main_menu_ui/)          start scene: MainMenuApp emits StartPressed, M
 Main (Node3D, main/Main.cs)       owns the one GameState and SoloGame, calls Tick() each frame,
  │                                ticks a ChallengeSpawner built from NightPlan (night 1: every 180 s),
  │                                adds NightIntro (night_intro_ui/): the Night 1 popup while Tutorial.Step is Intro
- │                                adds ComputerMarker (computer_marker_ui/): points to the desk while GoToComputer
+ │                                adds ComputerMarker (computer_marker_ui/): points to the desk while GoToComputer, then each GuidedStep
  │                                drives sun/moon/sky, passes Weather to Rain/RainSound/Lightning, adds the
  │                                NightReportPanel (night_report_ui/) shown at 08:00 or on a loss
  ├─ Hud (hud_ui/)                 reads GameState: clock, SLA bar, points, banner
@@ -25,7 +25,7 @@ Main (Node3D, main/Main.cs)       owns the one GameState and SoloGame, calls Tic
  └─ desk computer                 DetectPlayerNearComputer shows the menu when near, emits ComputerOpened
      └─ ComputerMenu (computer_ui/)   emits MailPressed / MonitoringPressed / HelpPressed / AdminPressed
          ├─ MailController   → MailApp     (mail_ui/)  ReportPressed → Main.Phishing.Report
-         ├─ MonitoringController → MonitorApp (monitor_ui/)
+         ├─ MonitoringController → MonitorApp (monitor_ui/)  opening it calls Tutorial.Guided.OpenMonitoring
          └─ AdminController  → AdminApp    (admin_ui/)  ActionPressed → Game.Repair, shows the Busy countdown
 ```
 

@@ -53,6 +53,7 @@ public partial class MonitoringController : Node
         _historyShown.Clear();
         Refresh();
         _app.Show();
+        _state.Tutorial.Guided?.OpenMonitoring();
     }
 
     private void Refresh()
