@@ -1,7 +1,7 @@
 namespace DuskTillDawn.Core;
 
 // A server is too hot. Fixed in steps: restart the cooling in the server room, then wait for the room to recover.
-public sealed class OverheatingServer() : Challenge("Temperature too high", Room.Servers, points: 100, durationSeconds: 75)
+public sealed class OverheatingServer(bool hasTimeLimit = true) : Challenge("Temperature too high", Room.Servers, points: 100, durationSeconds: 75, hasTimeLimit: hasTimeLimit)
 {
     public override WarningText Warning => new("Monitoring", "Server room overheating",
         "Temperature is climbing fast. Check the Heat on Monitoring.");

@@ -10,6 +10,8 @@ public partial class RackChoice : CanvasLayer
 
     [Export] public float FadeDuration = 0.15f;
 
+    private const string ActionsPath = "Root/Panel/Content/Actions";
+
     private Control _root = null!;
     private Tween? _fade;
 
@@ -30,9 +32,14 @@ public partial class RackChoice : CanvasLayer
         }
     }
 
+    public Control ChoiceButton(string action)
+    {
+        return GetNode<Control>($"{ActionsPath}/{action}");
+    }
+
     private void AddChoice(string action)
     {
-        var button = GetNode<Godot.Button>($"Root/Panel/Content/Actions/{action}");
+        var button = GetNode<Godot.Button>($"{ActionsPath}/{action}");
         button.Pressed += () => EmitSignal(SignalName.ChoicePressed, action);
         UiMotion.AddHover(button);
     }

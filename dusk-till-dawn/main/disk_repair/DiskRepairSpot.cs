@@ -17,6 +17,8 @@ public partial class DiskRepairSpot : Node3D
     private RackChoice _choice = null!;
     private bool _playerInRange;
 
+    public RackChoice Choice => _choice;
+
     public override void _Ready()
     {
         var main = (Main)GetTree().CurrentScene;

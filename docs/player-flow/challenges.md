@@ -129,6 +129,13 @@ Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), 
 - Fire spawns on its own from night 4; before that it only comes from Electrical faults (`ElectricalFaultRisk`).
 - Two spawned challenges overlapping on night 5 is not built: one spawned challenge runs at a time, plus at most one Fake e-mail.
 - The game only plays night 1 for now; nights 2 to 5 come with the shop (#64).
+- Tutorial (proposal, to validate with the team): when the player opens the computer for the first
+  time on night 1, an Overheating server starts. Arrows show each step: Monitoring, the server
+  room, the rack (Restart cooling), then wait below 32 °C and reboot the servers if they shut down.
+  This Overheating server has no time limit, so the player cannot fail the tutorial. The clock
+  and the SLA keep going. The normal spawns start when the guided Incident launches, then come
+  every 180 s, so the Overheating server is always the first spawned Incident. Fake e-mails
+  (Phishing schedule) and Electrical faults do not wait for it: to agree with the team.
 - Code: `game-core/NightPlan.cs`.
 
 ## 5. Fake e-mail (proposal, to validate with the team)

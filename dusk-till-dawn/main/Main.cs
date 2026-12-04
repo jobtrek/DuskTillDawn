@@ -179,7 +179,11 @@ public partial class Main : Node3D
             _game.FinishRecovered(_state.ServerRoom);
             _faultRisk.Tick(seconds, _state.ServerRoom.PowerDraw);
             _nightLog.Sample(_state);
-            _spawner.Tick(seconds);
+            // The guided Overheating server is the first Incident of night 1: spawns wait until it launches.
+            if (_state.Tutorial.Step is TutorialStep.GuidedIncident or TutorialStep.Done)
+            {
+                _spawner.Tick(seconds);
+            }
         }
         _state.DrainSlaOverTime(_game.SlaDrainPerMinute + _state.ServerRoom.SlaDrainPerMinute, seconds);
         UpdateSun();
