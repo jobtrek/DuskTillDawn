@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://cx8q5h3il4j2d" path="res://levels/roof/roof.blend" id="5_272bh"]
 [ext_resource type="PackedScene" uid="uid://60wbj0yob4r5" path="res://assets/Company.blend" id="7_4dugh"]
 [ext_resource type="Script" uid="uid://wyxd7bo0g5wd" path="res://main/DetectPlayerNearComputer.cs" id="8_bsumw"]
-[ext_resource type="Script" uid="uid://bvbrlasve5j6w" path="res://main/Button.cs" id="9_grrlh"]
 [ext_resource type="PackedScene" path="res://main/computer_ui/computer_menu.tscn" id="11_cmenu"]
 [ext_resource type="PackedScene" uid="uid://b3u8k7nh0kgqx" path="res://assets/Exterior.blend" id="98_ext"]
 [ext_resource type="PackedScene" path="res://main/hud_ui/hud.tscn" id="99_hud"]
@@ -230,10 +229,6 @@ size = Vector3(0.904, 0.483, 2.012)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rooframpTip"]
 size = Vector3(0.87, 0.2, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_grrlh"]
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_3s6sg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("sky_shader")
@@ -2314,46 +2309,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.8968, -0.182, 22.9587)
 FlamesA = [NodePath("../Company/FlameLarge_A"), NodePath("../Company/FlameSmall_A")]
 FlamesB = [NodePath("../Company/FlameLarge_B"), NodePath("../Company/FlameSmall_B")]
 Fires = [NodePath("../Company/BatteryRackFrame_002/FireParticles"), NodePath("../Company/BatteryRackFrame_001/FireParticles2")]
-
-[node name="Node" type="Node" parent="." unique_id=749536896]
-
-[node name="Control" type="Control" parent="Node" unique_id=1382574531]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 121.0
-offset_bottom = 34.0
-
-[node name="Button" type="Button" parent="Node/Control" unique_id=1694428873]
-layout_mode = 0
-offset_left = 186.0
-offset_top = 58.0
-offset_right = 306.0
-offset_bottom = 89.0
-text = "Press me to print something"
-script = ExtResource("9_grrlh")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=323902682]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.20969, 0.30087233, 16.424913)
-mesh = SubResource("BoxMesh_grrlh")
-
-[node name="Control" type="Control" parent="MeshInstance3D" unique_id=1734160088]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="Label" type="Label" parent="MeshInstance3D/Control" unique_id=1967974964]
-layout_mode = 0
-offset_left = 426.0
-offset_top = 66.0
-offset_right = 562.0
-offset_bottom = 89.0
-text = "Display Whatever"
-
-[node name="Area3D" type="Area3D" parent="MeshInstance3D" unique_id=1971599954]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/Area3D" unique_id=1116510056]
-shape = SubResource("BoxShape3D_3s6sg")
 
 [editable path="Basement_Levels"]
 [editable path="roof"]
