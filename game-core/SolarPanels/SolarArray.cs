@@ -14,11 +14,28 @@ public sealed class SolarArray
         _random = random ?? new Random();
         for (int i = 1; i <= 9; i++)
         {
-            _panels.Add(new SolarPanel($"PANEL-{i:00}"));
+            // Some panels sit where more dust lands, so they do not all get dirty at the same time.
+            double dustPerHour = SolarPanel.AverageDustPerHour * (0.5 + _random.NextDouble());
+            _panels.Add(new SolarPanel($"PANEL-{i:00}", dustPerHour));
         }
     }
 
     public IReadOnlyList<SolarPanel> All => _panels;
+
+    // Share of the full roof's power the panels give: a broken panel gives nothing.
+    public double Output(IEnumerable<SolarPanel> broken)
+    {
+        var brokenSet = broken.ToHashSet();
+        return _panels.Average(p => brokenSet.Contains(p) ? 0 : p.Output);
+    }
+
+    public void GatherDust(double inGameHours)
+    {
+        foreach (SolarPanel panel in _panels)
+        {
+            panel.GatherDust(inGameHours);
+        }
+    }
 
     public SolarPanel PickRandom()
     {

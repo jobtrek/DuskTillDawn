@@ -46,7 +46,7 @@ public partial class Main : Node3D
         _incidents = new StoreInstancesOfIncidents(plan.Kinds);
         _spawner = new ChallengeSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
         _faultRisk = new ElectricalFaultRisk(_game);
-        _state.ServerRoom.StartNight(panelCleanliness: 1);
+        _state.ServerRoom.StartNight();
     }
 
     private const string MailSchedulePath = "res://main/mail_ui/emails.json";
@@ -174,7 +174,7 @@ public partial class Main : Node3D
         if (_state.Status == NightStatus.Running)
         {
             _game.Tick(seconds);
-            _state.ServerRoom.Tick(seconds, _state.HourOfDay, _game);
+            _state.ServerRoom.Tick(seconds, _state.HourOfDay, _game, _state.SolarPanels.Output(_game.BrokenPanels));
             // After the room tick, so a Recovering Incident sees this frame's heat and server status.
             _game.FinishRecovered(_state.ServerRoom);
             _faultRisk.Tick(seconds, _state.ServerRoom.PowerDraw);

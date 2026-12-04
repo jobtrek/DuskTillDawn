@@ -17,7 +17,7 @@ A customer company hosted on a Server. When its Server breaks, the SLA drains by
 _Avoid_: customer, user, tenant
 
 **Solar panel**:
-One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the battery. Lightning in a Storm can break any intact panel, even during other Incidents; the player repairs each broken panel by standing next to it.
+One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the battery. Lightning in a Storm can break any intact panel, even during other Incidents; the player repairs each broken panel by standing next to it. Dust makes panels dirty during the night; the player sweeps a dirty panel the same way. Dirty and broken panels charge the battery less.
 _Avoid_: solar cell, module, PV
 
 **Electrical fault**:

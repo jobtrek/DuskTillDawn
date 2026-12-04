@@ -93,13 +93,28 @@ In two-player mode, both players get the same challenge at the same time. The fi
 - Why: renewing a certificate is not enough in real life either; the server keeps the old one until it reloads.
 - Code: `game-core/Certificate.cs` (Renew), `game-core/Game.cs` (`RenewCertificate`), `game-core/ExpiredCertificate.cs` (Reload counts only once renewed); buttons: `dusk-till-dawn/main/admin_ui/`.
 
+### Dirty and damaged solar panels (proposal, to validate with the team)
+
+- The panels charge the battery only from 06:00 to 08:00 (0.5 % per in-game minute when the whole roof is clean).
+- Dust settles on every panel all night: 0.06 cleanliness per in-game hour on average, 0.03 to 0.09 depending on the panel.
+  So the first panels turn dirty around 23:20, the last ones around 06:00.
+- A panel is **dirty** below 70 % clean. A fully dirty panel gives 40 % of its power (−60 %); a broken panel gives 0.
+- The charge follows the average of the nine panels: 3 broken panels on a clean roof = 2/3 of the charge.
+- **E** next to a dirty panel sweeps it back to 100 % clean. Instant, not a repair: it never makes the player Busy,
+  but does not work while Busy. A broken panel needs its repair first (E repairs it), then a sweep if it is dirty.
+- Dirt is not a challenge: no timer, no points, no Warning mail. The only cost is a slower charge at dawn.
+- Why: cascade #1 of `docs/game-v1.md` §5. A trip to the roof before 06:00 pays back in battery.
+- Code: `game-core/SolarPanels/SolarPanel.cs` (dust, sweep), `SolarArray.cs` (`Output`), `game-core/ServerRoom.cs` (charge);
+  roof: `dusk-till-dawn/main/solar_repair/PanelRepairSpot.cs`.
+
 ## 4. Challenges per night (proposal, to validate with the team)
 
 Our six challenges mapped to the v1 incidents (`docs/game-v1.md` §8):
 Security attack = DDoS (#2), Broken hard drive = Failing hard drive (#7),
 Overheating server and Fire = Cooling failure → fire (#6), Fake e-mail = Phishing (#8).
 Expired certificate = TLS (#1), built; its nights wait for #166.
-Unplugged cable is not in the v1 list. Dependency (#3), bad update (#4) and solar panels (#5) are not built yet.
+Unplugged cable is not in the v1 list. Dependency (#3) and bad update (#4) are not built yet.
+Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), outside the spawner.
 
 | Night | Challenges | One new challenge every | Fake e-mails | v1 table (§9) |
 |---|---|---|---|---|
