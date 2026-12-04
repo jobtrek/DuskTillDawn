@@ -16,6 +16,8 @@ Part of [where-to-change.md](where-to-change.md). Paths from the repo root. `dtd
 | "Wrong action: busy N s" wording (admin console, rack, roof panel, extinguisher prompts) | `dtd/main/BusyText.cs` |
 | When the computer opens (player nearby, E; emits `ComputerOpened`) | `dtd/main/DetectPlayerNearComputer.cs` |
 | Dashboard (HUD panel: points, failures, running challenges) | `dtd/main/dashboard_ui/Dashboard.cs`, `dashboard.tscn` |
+| When the computer opens (player nearby) | `dtd/main/DetectPlayerNearComputer.cs` |
+| Dashboard (HUD panel: points, failures, running and Recovering challenges) | `dtd/main/dashboard_ui/Dashboard.cs`, `dashboard.tscn` |
 | HUD: clock, SLA bar, points, banner / night report at 08:00 | `dtd/main/hud_ui/Hud.cs`, `SlaBar.cs`, `hud.tscn` / `dtd/main/night_report_ui/`, `game-core/NightReport.cs`, when: `Main.cs` |
 | UI pixel textures | `scripts/gen_computer_ui_textures.py` → `dtd/main/computer_ui/textures/` (HUD: `dtd/main/hud_ui/textures/`; marker arrow: `scripts/gen_marker_texture.py`) |
 
