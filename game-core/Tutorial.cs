@@ -7,6 +7,7 @@ public enum TutorialStep
     Intro,
     GoToComputer,
     GuidedIncident,
+    PointsExplained,
     Done,
 }
 
@@ -36,11 +37,21 @@ public sealed class Tutorial
         }
 
         var incident = new OverheatingServer(hasTimeLimit: false);
-        incident.Succeeded += _ => MoveTo(TutorialStep.Done);
+        incident.Succeeded += _ => MoveTo(TutorialStep.PointsExplained);
         Guided = new GuidedOverheating(incident, room);
         game.Launch(incident);
 
         MoveTo(TutorialStep.GuidedIncident);
+    }
+
+    public void ClosePointsPopup()
+    {
+        if (Step != TutorialStep.PointsExplained)
+        {
+            return;
+        }
+
+        MoveTo(TutorialStep.Done);
     }
 
     private void MoveTo(TutorialStep next)

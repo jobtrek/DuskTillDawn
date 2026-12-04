@@ -6,6 +6,7 @@ Part of [where-to-change.md](where-to-change.md). Paths from the repo root. `dtd
 |---|---|
 | Main menu (Start button) / what Start does; start scene in `dtd/project.godot` | `dtd/main/main_menu_ui/MainMenuApp.cs`, `main_menu.tscn` / `MainMenuController.cs` |
 | Night 1 tutorial popup (text, look) / when it shows and closes | `dtd/main/night_intro_ui/night_intro.tscn` (text also in `docs/player-flow/night-1-popup.md`), `NightIntroApp.cs` / `NightIntroController.cs`, `game-core/Tutorial.cs` |
+| Tutorial points popup (text, look) / when it shows and closes | `dtd/main/points_popup_ui/points_popup.tscn`, `PointsPopupApp.cs` / `PointsPopupController.cs`, `game-core/Tutorial.cs` |
 | Tutorial marker to the computer, the Monitoring icon, the rack and its buttons (look, edge margin, bob) / where it points and its label at each step | `dtd/main/computer_marker_ui/ComputerMarkerApp.cs`, `computer_marker.tscn` / `ComputerMarkerController.cs` |
 | Mail window (view) / its logic | `dtd/main/mail_ui/MailApp.cs` / `MailController.cs` |
 | Monitoring window (Metrics and Servers tabs, history graph: `HistoryGraph.cs`) / its logic; how much history | `dtd/main/monitor_ui/MonitorApp.cs` / `MonitoringController.cs`; `game-core/GameState.cs` (`SampleEveryInGameMinutes`, `HistoryInGameHours`) |

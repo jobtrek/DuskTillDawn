@@ -60,6 +60,10 @@ _Avoid_: screen, program
 The small HUD panel (top right) with points, failures and every running Incident. Not the computer's Monitoring app.
 _Avoid_: monitoring (for the HUD panel)
 
+**Points**:
+The player's only currency. Earned by fixing Incidents and surviving nights, lost on failures; spent in the shop.
+_Avoid_: score, coins, money
+
 **Asset table**:
 `game-assets/INDEX.md`. A generated index of every Element, rebuilt from the Specs by `voxel-sdk index`. Never edited by hand.
 _Avoid_: asset list, master list
