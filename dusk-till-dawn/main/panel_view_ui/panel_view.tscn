@@ -98,9 +98,32 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Glass" type="TextureRect" parent="Root/Panel/Content"]
+[node name="Body" type="HBoxContainer" parent="Root/Panel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Tray" type="Control" parent="Root/Panel/Content/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.3
+mouse_filter = 2
+
+[node name="TrayFill" type="ColorRect" parent="Root/Panel/Content/Body/Tray"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.03, 0.05, 0.8)
+
+[node name="Glass" type="TextureRect" parent="Root/Panel/Content/Body"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 texture = ExtResource("4_glass")
@@ -108,11 +131,21 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="Hint" type="Label" parent="Root/Panel/Content"]
+unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.55)
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "Hold left-click and rub the dirt off · Esc to close"
 horizontal_alignment = 1
+
+[node name="Pieces" type="Control" parent="Root/Panel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="BlockReveal" type="Control" parent="Root/Panel"]
 unique_name_in_owner = true

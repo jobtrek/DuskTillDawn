@@ -24,6 +24,7 @@ public class LightningDamageTests
         {
             var panel = new DamagedSolarPanel();
             panel.Start();
+            MakeReady(panel);
 
             panel.Repair(new PlayerProfile("Bilal"), action);
 
@@ -101,6 +102,7 @@ public class LightningDamageTests
         weather.ForceStrike();
         var first = (DamagedSolarPanel)game.Challenges[0];
         var second = (DamagedSolarPanel)game.Challenges[1];
+        MakeReady(first);
 
         bool repaired = game.RepairPanel(game.Players[0], first.Target!);
 
@@ -128,6 +130,7 @@ public class LightningDamageTests
     {
         var (weather, game, _) = CreateWorld(AlwaysHits);
         weather.ForceStrike();
+        MakeReady((DamagedSolarPanel)game.Challenges[0]);
         game.Repair(game.Players[0], PlayerAction.RepairPanel);
 
         weather.ForceStrike();
@@ -139,6 +142,15 @@ public class LightningDamageTests
     public void By_default_some_strikes_hit_and_some_miss()
     {
         Assert.InRange(LightningDamage.DefaultHitChance, 0.01, 0.99);
+    }
+
+    private static void MakeReady(DamagedSolarPanel panel)
+    {
+        panel.PutOut();
+        foreach (var piece in panel.Pieces)
+        {
+            panel.Place(piece, piece);
+        }
     }
 
     private static (WeatherSystem Weather, SoloGame Game, SolarArray Panels) CreateWorld(double hitChance)

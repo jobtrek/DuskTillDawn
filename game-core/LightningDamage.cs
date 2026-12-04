@@ -39,6 +39,6 @@ public sealed class LightningDamage
             return;
         }
 
-        _game.Launch(new DamagedSolarPanel(panel));
+        _game.Launch(new DamagedSolarPanel(panel, _random));
     }
 }

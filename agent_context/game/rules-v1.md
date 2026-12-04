@@ -1,6 +1,6 @@
 # Game rules (v1)
 
-Numbers are starting values; the full tables are in `docs/game-v1.md` §5–§9.
+Numbers are starting values; the full tables (fix steps, upgrades, nights) are in `docs/game-v1.md` §5–§9.
 
 ## Time
 
@@ -37,4 +37,4 @@ DDoS → load → Heat and Power draw → Electrical fault → Fire.
 
 TLS cert, DDoS, vulnerable dependency, bad update, phishing mail (Control room); dirty solar panels (Roof); cooling failure, Electrical fault → Fire, failing drive (Basement).
 Dirty panel: E opens the Panel view with 3–5 dirt patches; hold left-click and rub each off (~0.5 s). Clean only once every patch is gone; Esc keeps the progress; the clock keeps running.
-Fix steps, upgrades, night table: `docs/game-v1.md` §8–§9.
+Damaged panel (30 s): it burns first; E with the server room extinguisher puts it out (without it: "Put out the fire first"). Then E opens the Panel view: drag its 2–4 missing pieces from the tray into their holes (one hole each, no rotation; a wrong piece flies back, no penalty). Fixed only when the fire is out and every piece is in; Esc keeps the progress. The panel fire is a step of this Incident, never a Fire Incident.
