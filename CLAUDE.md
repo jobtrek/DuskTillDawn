@@ -28,5 +28,6 @@ These rules are imported (`@`), so they load with this file in every session.
 | Find where code lives | `agent_context/architecture/overview.md` |
 | Open a PR | `agent_context/rules/pr-guide.md` |
 | Review a teammate's PR | `/game-pr-review <PR number>` |
+| Implement a board issue | `/create-feature <issue number>` |
 
 Keep docs in sync with code, and flag docs that disagree with it (`agent_context/rules/ai-usage.md`).
