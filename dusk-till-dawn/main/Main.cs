@@ -37,7 +37,7 @@ public partial class Main : Node3D
 
     public Main()
     {
-        _state = new GameState();
+        _state = new GameState(playTutorial: true);
         _game = new SoloGame(_state.Player);
         _lightningDamage = new LightningDamage(_state.Weather, _game, _state.SolarPanels, new Random());
         _game.ChallengeSucceeded += challenge => _state.RestoreSla(challenge.SlaRestoredOnSuccess);
@@ -179,10 +179,14 @@ public partial class Main : Node3D
             _state.ServerRoom.Tick(seconds, _state.HourOfDay, _game, _state.SolarPanels.Output(_game.BrokenPanels));
             // After the room tick, so a Recovering Incident sees this frame's heat and server status.
             _game.FinishRecovered(_state.ServerRoom);
-            _faultRisk.Tick(seconds, _state.ServerRoom.PowerDraw);
+            // No random fault while the tutorial holds the night: the player is still learning.
+            if (!_state.Tutorial.IsRunning)
+            {
+                _faultRisk.Tick(seconds, _state.ServerRoom.PowerDraw);
+            }
             _nightLog.Sample(_state);
-            // The guided Overheating server is the first Incident of night 1: spawns wait until it launches.
-            if (_state.Tutorial.Step is TutorialStep.GuidedIncident or TutorialStep.PointsExplained or TutorialStep.Done)
+            // The night waits for the tutorial: no spawned Incident until the points popup closes.
+            if (!_state.Tutorial.IsRunning)
             {
                 _spawner.Tick(seconds);
             }
@@ -383,6 +387,7 @@ public partial class Main : Node3D
         }
         else if (key.Keycode == Key.F10)
         {
+            _state.Tutorial.Skip();
             _state.Tick(double.MaxValue);
         }
 
