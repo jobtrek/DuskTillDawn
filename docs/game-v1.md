@@ -148,7 +148,7 @@ Survive night 5 and you win the run.
 ### Points and shop
 
 - Points per solved incident (see data file) plus **+200** for surviving the night plus **+1 per SLA %** left.
-- Shop opens between nights. Items are the counter-upgrades from the table in section 8.
+- Shop opens after night 2. Items are the counter-upgrades from the table in section 8.
 - Rule: a counter-upgrade removes or shortens its incident, but **never removes the lesson**. Example: after buying auto-renewal, the TLS incident can no longer happen, and the shop explains why.
 - Price range: 300 to 1500 points. Expect about 700 points per night, so the player can afford 1–2 upgrades per night.
 - Upgrades persist for the rest of the run. Losing resets everything.

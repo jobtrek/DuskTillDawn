@@ -23,6 +23,7 @@ public partial class Main : Node3D
     private const string NightReportScenePath = "res://main/night_report_ui/night_report.tscn";
     private const string NightIntroScenePath = "res://main/night_intro_ui/night_intro.tscn";
     private const string ComputerMarkerScenePath = "res://main/computer_marker_ui/computer_marker.tscn";
+    private const string PointsPopupScenePath = "res://main/points_popup_ui/points_popup.tscn";
     private const double NightReportSeconds = 15;
     private NightReportPanel _nightReportPanel = null!;
     private NightReport? _nightReport;
@@ -100,6 +101,7 @@ public partial class Main : Node3D
         AddChild(_nightReportPanel);
         AddChild(GD.Load<PackedScene>(NightIntroScenePath).Instantiate());
         AddChild(GD.Load<PackedScene>(ComputerMarkerScenePath).Instantiate());
+        AddChild(GD.Load<PackedScene>(PointsPopupScenePath).Instantiate());
         _dashboard = GetNodeOrNull<Dashboard>("Dashboard");
         _computerMenu = GetNodeOrNull<Control>("Company/Desk/MeshInstance3D/Menu/ComputerMenu");
         _state.Inbox.LoadSchedule(FileAccess.GetFileAsString(MailSchedulePath));
@@ -180,7 +182,7 @@ public partial class Main : Node3D
             _faultRisk.Tick(seconds, _state.ServerRoom.PowerDraw);
             _nightLog.Sample(_state);
             // The guided Overheating server is the first Incident of night 1: spawns wait until it launches.
-            if (_state.Tutorial.Step is TutorialStep.GuidedIncident or TutorialStep.Done)
+            if (_state.Tutorial.Step is TutorialStep.GuidedIncident or TutorialStep.PointsExplained or TutorialStep.Done)
             {
                 _spawner.Tick(seconds);
             }
