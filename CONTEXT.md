@@ -49,7 +49,7 @@ The short presentation mode: three Incidents one after the other (Fire, traffic 
 _Avoid_: level, stage, challenge mode
 
 **App**:
-A program on the desk computer: Mail, Monitoring or Admin. The player opens it from the computer's desktop and closes it with Esc or its close button.
+A program on the desk computer: Mail, Monitoring, Admin or Blackjack. The player opens it from the computer's desktop and closes it with Esc or its close button.
 _Avoid_: screen, program
 
 **Dashboard**:

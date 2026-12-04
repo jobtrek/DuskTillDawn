@@ -2,7 +2,7 @@
 
 Plain C# class library, namespace `DuskTillDawn.Core`. No Godot types. Holds the
 game state and rules so they run and test without the engine.
-Servers, roof panels, server room, weather and sky: [game-core-world.md](game-core-world.md).
+Servers, roof panels, server room, weather and sky: [game-core-world.md](game-core-world.md). Blackjack: [game-core-blackjack.md](game-core-blackjack.md).
 
 | File | Role |
 |---|---|
