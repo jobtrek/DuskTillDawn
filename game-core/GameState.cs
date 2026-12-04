@@ -32,6 +32,7 @@ public sealed class GameState(int? seed = null)
     public SolarArray SolarPanels { get; } = new(seed is null ? null : new Random(seed.Value));
     public double Sla { get; private set; } = 100;
     public ServerRoom ServerRoom { get; } = new();
+    public Certificate Certificate { get; } = new();
     public ValueHistory PowerHistory { get; } = new(HistorySamples);
     public ValueHistory HeatHistory { get; } = new(HistorySamples);
     public ValueHistory TrafficHistory { get; } = new(HistorySamples);

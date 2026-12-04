@@ -98,6 +98,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.33
 
+[node name="Certificates" type="Label" parent="Body/Tabs"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+text = "Certificates"
+
 [node name="Firewall" type="Label" parent="Body/Tabs"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
@@ -127,6 +133,35 @@ visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Wrong action: busy 5 s"
+
+[node name="Certificates" type="VBoxContainer" parent="Body/Panel/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Status" type="Label" parent="Body/Panel/Sections/Certificates"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "shop.example: expires in 30 d"
+
+[node name="RenewCertificate" type="Button" parent="Body/Panel/Sections/Certificates"]
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_action")
+theme_override_styles/hover = SubResource("StyleBoxFlat_action")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_action")
+text = "Renew"
+
+[node name="ReloadWebServer" type="Button" parent="Body/Panel/Sections/Certificates"]
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_action")
+theme_override_styles/hover = SubResource("StyleBoxFlat_action")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_action")
+text = "Reload web server"
 
 [node name="Firewall" type="VBoxContainer" parent="Body/Panel/Sections"]
 layout_mode = 2

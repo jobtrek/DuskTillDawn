@@ -134,6 +134,18 @@ public abstract class Game
         return fixedSomething;
     }
 
+    // Renewing is the first step of the certificate fix, not a repair: it never makes the player busy, but a busy player cannot do it.
+    public bool RenewCertificate(PlayerProfile player, Certificate certificate)
+    {
+        if (player.IsBusy)
+        {
+            return false;
+        }
+
+        certificate.Renew();
+        return true;
+    }
+
     // Some tools only handle one problem per use (one extinguisher, one fire): the oldest running one is fixed.
     public bool RepairOne(PlayerProfile player, PlayerAction action)
     {

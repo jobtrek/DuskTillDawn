@@ -7,8 +7,8 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | File | Role |
 |---|---|
 | `GameState.cs` | The single game state: clock, SLA, Heat, Traffic, Disk, Power, Points, `NightStatus`. `Tick(realSeconds)` advances time; `DrainSlaOverTime` turns a per-minute SLA loss into real seconds; the night bonus is paid once at 08:00 |
-| `Challenge.cs` | Abstract Incident (legacy name; the domain term is Incident): alert, `Room`, points, duration, Pending → Running → (Recovering →) Succeeded/Failed; a fix with `NeedsRecovery` waits in Recovering (timer stopped) until `IsRecovered(room)`, then `TryFinishRecovery` pays it; `SlaDrainPerMinute` (0.2 by default, virtual) is the SLA lost while it runs when it hits no Server; `Hit(servers)` sets its `Targets` |
-| `SecurityAttack.cs`, `BrokenDisk.cs`, `OverheatingServer.cs` (recovers below 32 °C with servers running, or only waiting for power), `Fire.cs`, `UnpluggedCable.cs`, `PhishingEmail.cs`, `ElectricalFault.cs`, `DamagedSolarPanel.cs` | The eight challenges: each one sets its alert, room, points and the `PlayerAction` that fixes it; `BrokenDisk(rack)` hits one random Server of the `ServerRack` |
+| `Challenge.cs` | Abstract Incident (legacy name; the domain term is Incident): alert, `Room`, points, duration, Pending → Running → Succeeded/Failed; `SlaDrainPerMinute` (0.2 by default, virtual) is the SLA lost while it runs when it hits no Server; `Hit(servers)` sets its `Targets` |
+| `SecurityAttack.cs`, `BrokenDisk.cs`, `OverheatingServer.cs`, `Fire.cs`, `UnpluggedCable.cs`, `PhishingEmail.cs`, `ElectricalFault.cs`, `DamagedSolarPanel.cs`, `ExpiredCertificate.cs` | The nine challenges: each one sets its alert, room, points and the `PlayerAction` that fixes it; `BrokenDisk(rack)` hits one random Server of the `ServerRack`; `ExpiredCertificate(certificate)` expires the `Certificate` and is fixed by `ReloadWebServer` only once it is renewed |
 | `ElectricalFaultRisk.cs` | Random Electrical faults, likelier under high power draw; a failed fault launches a Fire |
 | `NightLog.cs` | Samples every 30 in-game min and the night result, as CSV |
 | `ValueHistory.cs` | The last samples of one value, oldest first; `GameState` keeps one per Monitoring value (`PowerHistory`…`SlaHistory`), sampled every 5 in-game min, 2 in-game hours kept |
@@ -18,7 +18,7 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | `StoreInstancesOfIncidents.cs` | Holds the incident factories and picks one at random (`PickRandom`); optional `Random` for a fixed seed |
 | `PlayerProfile.cs` | Name, points (never below 0), held item, busy time after a wrong action (`MakeBusy`, `IsBusy`, `BusySecondsLeft`, `Tick`) |
 | `PointsRule.cs` | Points for a challenge: +50 % for a fast repair, −50 % for every player on a failure; `NightBonus` gives +200 plus 1 per SLA % for a won night |
-| `Game.cs` | Abstract game: players, challenges, failures, solved. `Tick` moves the players' busy time and the challenges; `FinishRecovered(room)` finishes Recovering ones; `Repair` returns whether it fixed something, refuses a busy player, and makes the player busy for `WrongActionBusySeconds` (5 s) when it fixes nothing while a challenge runs; `SlaDrainPerMinute` = distinct Clients on broken Servers × `SlaDrainPerClient` (each Client once), plus the flat drain of running ones with no Targets; sets each target's `Server.Status` to Down while it runs, Ok once it is fixed or failed; raises `ChallengeLaunched` (Main sends it to `GameState.ReceiveWarning`); each mode says when it is lost or finished |
+| `Game.cs` | Abstract game: players, challenges, failures, solved. `Tick` moves the players' busy time and the challenges; `Repair` returns whether it fixed something, refuses a busy player, and makes the player busy for `WrongActionBusySeconds` (5 s) when it fixes nothing while a challenge runs; `RenewCertificate` is the certificate fix's first step: refused while busy, never a wrong action; `SlaDrainPerMinute` = distinct Clients on broken Servers × `SlaDrainPerClient` (each Client once), plus the flat drain of running ones with no Targets; sets each target's `Server.Status` to Down while it runs, Ok once it is fixed or failed; raises `ChallengeLaunched` (Main sends it to `GameState.ReceiveWarning`); each mode says when it is lost or finished |
 | `SoloGame.cs` | One player; lost after 3 failed challenges |
 | `DuoGame.cs` | Two-player race: ends after `ChallengeCount` challenges, `Winner` has the most points (null on a tie). Parked (contract: 1 player), not wired in Godot |
 | `Inbox.cs`, `Mail.cs` | News and Phishing schedule (`emails.json`), arrival, read and phishing-report state; `GameState.ReceiveWarning` adds an Incident's Warning mail (`Challenge.Warning`, linked by `Mail.ChallengeId`) |
@@ -26,7 +26,7 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | `HeldItem.cs` | What the player carries (one item at a time) |
 | `Tutorial.cs` | Night 1 guided steps (`TutorialStep`: `Intro` → `GoToComputer`); owned by `GameState.Tutorial`, a fresh one each night; `CloseIntro` moves on and raises `StepChanged` |
 
-Built vs v1 ([game/rules-v1.md](../game/rules-v1.md)): 8 challenges, Pending → Running → (Recovering →) Succeeded/Failed; `Main` plays night 1 (`NightPlan`) plus `ElectricalFaultRisk` faults.
+Built vs v1 ([game/rules-v1.md](../game/rules-v1.md)): 9 challenges, Pending → Running → Succeeded/Failed; `Main` plays night 1 (`NightPlan`) plus `ElectricalFaultRisk` faults.
 
 ## Rules for changes
 
