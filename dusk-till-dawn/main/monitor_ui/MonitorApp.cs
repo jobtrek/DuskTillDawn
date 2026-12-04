@@ -36,7 +36,7 @@ public partial class MonitorApp : Control
     private BlockReveal _reveal = null!;
     private Tween? _openTween;
 
-    private sealed record Row(ColorRect Fill, Label Value, string Unit);
+    private sealed record Row(ColorRect Fill, HistoryGraph Graph, Label Value, string Unit);
     private sealed record ServerRow(Label Status, Label Clients, Label Load);
 
     public override void _Ready()
@@ -91,6 +91,12 @@ public partial class MonitorApp : Control
         row.Value.Modulate = color;
         row.Fill.AnchorRight = danger;
         row.Fill.Color = color;
+    }
+
+    // Each danger (0..1) is one sample of the last in-game hours, oldest first, drawn in the bar's colours.
+    public void SetHistory(Metric metric, IReadOnlyList<float> dangers)
+    {
+        _rows[metric].Graph.SetDangers(dangers, DangerColor);
     }
 
     public void SetServers(IReadOnlyList<Server> servers)
@@ -151,13 +157,21 @@ public partial class MonitorApp : Control
         fill.AnchorRight = 0f;
         line.AddChild(bar);
 
+        var graph = new HistoryGraph
+        {
+            CustomMinimumSize = new Vector2(120, 22),
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        line.AddChild(graph);
+
         var value = MakeLabel("", 14);
         value.CustomMinimumSize = new Vector2(64, 0);
         value.HorizontalAlignment = HorizontalAlignment.Right;
         line.AddChild(value);
 
         _list.AddChild(line);
-        _rows[metric] = new Row(fill, value, unit);
+        _rows[metric] = new Row(fill, graph, value, unit);
     }
 
     private static (HBoxContainer Line, ServerRow Row) MakeServerLine(
