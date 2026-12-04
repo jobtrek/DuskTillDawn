@@ -13,6 +13,7 @@ Part of [where-to-change.md](where-to-change.md). Paths from the repo root. `dtd
 | Desk computer menu, app icons, signals; block reveal | `dtd/main/computer_ui/ComputerMenu.cs`, `computer_menu.tscn`; `BlockReveal.cs` |
 | Shared UI motion (hover, App window open, lift-the-map open, Esc close, HUD pop and slide-in, loss/gain tints) | `dtd/main/UiMotion.cs` |
 | Rack choice popup (3 buttons, Esc to cancel) | `dtd/main/rack_choice_ui/rack_choice.tscn`, `RackChoice.cs`; shown by `dtd/main/disk_repair/DiskRepairSpot.cs` |
+| Panel view (dirty roof panel close-up, sponge, foam/crumb/sparkle effects, Esc to close) | `dtd/main/panel_view_ui/panel_view.tscn`, `PanelView.cs`; textures: `scripts/gen_panel_view_textures.py`; shown by `dtd/main/solar_repair/PanelRepairSpot.cs` |
 | "Wrong action: busy N s" wording (admin console, rack, roof panel, extinguisher prompts) | `dtd/main/BusyText.cs` |
 | When the computer opens (player nearby, E; emits `ComputerOpened`) | `dtd/main/DetectPlayerNearComputer.cs` |
 | Dashboard (HUD panel: points, failures, running and Recovering challenges) | `dtd/main/dashboard_ui/Dashboard.cs`, `dashboard.tscn` |

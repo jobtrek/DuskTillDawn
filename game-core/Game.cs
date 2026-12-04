@@ -171,14 +171,14 @@ public abstract class Game
         .Where(c => c.State == ChallengeState.Running && c.Target != null)
         .Select(c => c.Target!);
 
-    public bool SweepPanel(PlayerProfile player, SolarPanel panel)
+    public bool RubPanel(PlayerProfile player, SolarPanel panel, DirtPatch patch, double seconds)
     {
         if (player.IsBusy || BrokenPanels.Contains(panel))
         {
             return false;
         }
 
-        return panel.TrySweep();
+        return panel.Rub(patch, seconds);
     }
 
     public bool RepairPanel(PlayerProfile player, SolarPanel panel)

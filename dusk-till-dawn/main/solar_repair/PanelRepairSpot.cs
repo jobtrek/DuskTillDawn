@@ -5,11 +5,11 @@ using Godot;
 
 // The solar panels on the Company roof. Each lightning hit breaks one more panel: it smokes and
 // looks burnt, and the player walks up to that panel and presses E to repair just that one.
-// Dust also settles on every panel during the night; E on a dirty panel sweeps it.
+// Dust also settles on every panel during the night; E on a dirty panel opens the Panel view to rub it clean.
 public partial class PanelRepairSpot : Node3D
 {
     private const string RepairAction = "repair";
-    private const string SweepText = "Press E to sweep the panel";
+    private const string CleanText = "Press E to clean the panel";
     private const float MaxDirtAlpha = 0.75f;
     private static readonly Color DirtColor = new(0.42f, 0.36f, 0.27f);
 
@@ -17,14 +17,20 @@ public partial class PanelRepairSpot : Node3D
     [Export] public Node3D[] Slots { get; set; } = [];
     [Export] public Node3D CleanModel { get; set; } = null!;
     [Export] public Node3D DamagedModel { get; set; } = null!;
+    [Export] public Node3D DirtyModel { get; set; } = null!;
 
-    private sealed record PanelSlot(Node3D Clean, GeometryInstance3D Damaged, Area3D Zone, PanelDamage Damage, StandardMaterial3D Dirt);
+    // Roof spots with no SolarPanel behind them: they always show a clean panel.
+    [Export] public Node3D[] CleanDecor { get; set; } = [];
+
+    private sealed record PanelSlot(Node3D Clean, Node3D Dirty, GeometryInstance3D Damaged, Area3D Zone, PanelDamage Damage, StandardMaterial3D Dirt);
 
     private readonly Dictionary<SolarPanel, PanelSlot> _slots = [];
     private Game _game = null!;
     private InteractionPrompt _prompt = null!;
     private string _repairText = "";
     private LightningBolt _bolt = null!;
+    private PanelView _view = null!;
+    private SolarPanel? _openPanel;
 
     // Soot over a struck panel, so it reads as burnt from the isometric camera.
     private static readonly StandardMaterial3D Scorch = new()
@@ -41,6 +47,9 @@ public partial class PanelRepairSpot : Node3D
         _prompt = GetNode<InteractionPrompt>("InteractionPrompt");
         _repairText = _prompt.Text;
         _bolt = GetNode<LightningBolt>("Bolt");
+        _view = GetNode<PanelView>("PanelView");
+        _view.PatchRubbed += OnPatchRubbed;
+        _view.CloseRequested += CloseView;
         _game.ChallengeLaunched += OnChallengeLaunched;
 
         IReadOnlyList<SolarPanel> panels = main.State.SolarPanels.All;
@@ -65,6 +74,13 @@ public partial class PanelRepairSpot : Node3D
             slot.Visible = false;
         }
 
+        DirtyModel.Visible = false;
+        foreach (Node3D decor in CleanDecor)
+        {
+            CopyOnto(CleanModel, decor).Visible = true;
+            decor.Visible = false;
+        }
+
         if (!InputMap.HasAction(RepairAction))
         {
             InputMap.AddAction(RepairAction);
@@ -81,7 +97,8 @@ public partial class PanelRepairSpot : Node3D
         foreach ((SolarPanel panel, PanelSlot slot) in _slots)
         {
             bool isBroken = broken.Contains(panel);
-            slot.Clean.Visible = !isBroken;
+            slot.Clean.Visible = !isBroken && !panel.IsDirty;
+            slot.Dirty.Visible = !isBroken && panel.IsDirty;
             slot.Damaged.Visible = isBroken;
             slot.Dirt.AlbedoColor = DirtColor with { A = MaxDirtAlpha * (float)(1 - panel.Cleanliness) };
             if (isBroken)
@@ -98,13 +115,20 @@ public partial class PanelRepairSpot : Node3D
                 continue;
             }
 
-            Node3D? player = slot.Zone.GetOverlappingBodies().FirstOrDefault(body => body is CharacterBody3D);
+            Node3D? player = PlayerIn(slot);
             float distance = player?.GlobalPosition.DistanceTo(slot.Clean.GlobalPosition) ?? float.MaxValue;
             if (distance < closest)
             {
                 closest = distance;
                 reachable = panel;
             }
+        }
+
+        if (_openPanel != null)
+        {
+            UpdateView(broken);
+            _prompt.Visible = false;
+            return;
         }
 
         _prompt.Visible = reachable != null;
@@ -117,7 +141,7 @@ public partial class PanelRepairSpot : Node3D
         bool repair = broken.Contains(reachable);
         _prompt.SetText(profile.IsBusy
             ? BusyText.For(profile.BusySecondsLeft)
-            : repair ? _repairText : SweepText);
+            : repair ? _repairText : CleanText);
         if (profile.IsBusy || !Input.IsActionJustPressed(RepairAction))
         {
             return;
@@ -129,8 +153,54 @@ public partial class PanelRepairSpot : Node3D
         }
         else
         {
-            _game.SweepPanel(profile, reachable);
+            _openPanel = reachable;
+            _view.Show();
         }
+    }
+
+    // The view stays open only while the player stands at that panel and it still needs cleaning.
+    private void UpdateView(HashSet<SolarPanel> broken)
+    {
+        SolarPanel panel = _openPanel!;
+        if (!panel.IsDirty)
+        {
+            _openPanel = null;
+            _view.FinishCleaned();
+            return;
+        }
+
+        if (broken.Contains(panel) || PlayerIn(_slots[panel]) == null)
+        {
+            CloseView();
+            return;
+        }
+
+        _view.ShowPanel(panel.Name, panel.Patches);
+    }
+
+    private void OnPatchRubbed(int patch, double seconds)
+    {
+        if (_openPanel == null || patch >= _openPanel.Patches.Count)
+        {
+            return;
+        }
+
+        DirtPatch dirt = _openPanel.Patches[patch];
+        if (_game.RubPanel(_game.Players[0], _openPanel, dirt, seconds) && dirt.Dirt <= 0)
+        {
+            _view.PlayPatchCleaned(patch);
+        }
+    }
+
+    private void CloseView()
+    {
+        _openPanel = null;
+        _view.Hide();
+    }
+
+    private static Node3D? PlayerIn(PanelSlot slot)
+    {
+        return slot.Zone.GetOverlappingBodies().FirstOrDefault(body => body is CharacterBody3D);
     }
 
     // A C# event keeps a reference to this node, so stop listening before Godot frees it.
@@ -150,6 +220,7 @@ public partial class PanelRepairSpot : Node3D
     private PanelSlot BuildSlot(Node3D roofSlot, Area3D zoneTemplate, PanelDamage damageTemplate)
     {
         Node3D clean = CopyOnto(CleanModel, roofSlot);
+        Node3D dirty = CopyOnto(DirtyModel, roofSlot);
         var damaged = (GeometryInstance3D)CopyOnto(DamagedModel, roofSlot);
         damaged.MaterialOverlay = Scorch;
 
@@ -159,9 +230,12 @@ public partial class PanelRepairSpot : Node3D
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             AlbedoColor = DirtColor with { A = 0 },
         };
-        if (clean is GeometryInstance3D cleanMesh)
+        foreach (Node3D look in new[] { clean, dirty })
         {
-            cleanMesh.MaterialOverlay = dirt;
+            if (look is GeometryInstance3D mesh)
+            {
+                mesh.MaterialOverlay = dirt;
+            }
         }
 
         var zone = (Area3D)zoneTemplate.Duplicate();
@@ -172,7 +246,7 @@ public partial class PanelRepairSpot : Node3D
         var damage = (PanelDamage)damageTemplate.Duplicate();
         AddChild(damage);
 
-        return new PanelSlot(clean, damaged, zone, damage, dirt);
+        return new PanelSlot(clean, dirty, damaged, zone, damage, dirt);
     }
 
     private static Node3D CopyOnto(Node3D model, Node3D slot)

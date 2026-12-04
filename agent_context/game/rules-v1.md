@@ -35,6 +35,6 @@ DDoS → load → Heat and Power draw → Electrical fault → Fire.
 
 ## The 8 Incidents
 
-TLS cert, DDoS, vulnerable dependency, bad update, phishing mail (Control room);
-dirty solar panels (Roof); cooling failure, Electrical fault → Fire, failing drive (Basement).
+TLS cert, DDoS, vulnerable dependency, bad update, phishing mail (Control room); dirty solar panels (Roof); cooling failure, Electrical fault → Fire, failing drive (Basement).
+Dirty panel: E opens the Panel view with 3–5 dirt patches; hold left-click and rub each off (~0.5 s). Clean only once every patch is gone; Esc keeps the progress; the clock keeps running.
 Fix steps, upgrades, night table: `docs/game-v1.md` §8–§9.
