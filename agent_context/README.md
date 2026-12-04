@@ -10,6 +10,7 @@ Read this index, then open only the file your task needs. Terms: [CONTEXT.md](..
 | Writing C# / Godot code | [rules/code.md](rules/code.md) |
 | What agents may and may not write | [rules/ai-usage.md](rules/ai-usage.md) |
 | Commits, PRs, branches | [rules/git.md](rules/git.md) |
+| PR title and description format | [rules/pr-guide.md](rules/pr-guide.md) |
 | Writing a user story or task | [rules/user-stories.md](rules/user-stories.md) |
 
 ## By task
