@@ -12,7 +12,8 @@ Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`.
 - One bullet per change, in plain English
 - Name the system or file area it touches
 
-**Human check:** what a person runs in the game to confirm it works.
+**Human check:**
+- One bullet per step a person runs in the game to confirm it works
 
 Closes #<issue number>
 
@@ -24,6 +25,9 @@ Title: `feat: panel view to clean dirt off solar panels`
 - New panel view lets the player wipe the dirt off
 - HUD shows when a panel is dirty
 
-**Human check:** start a night, wait for a panel to get dirty, open the panel view and clean it. Output goes back up.
+**Human check:**
+- Start a night and wait for a panel to get dirty
+- Open the panel view and clean it
+- Output goes back up
 
 Closes #<n>
