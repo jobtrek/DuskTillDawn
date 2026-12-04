@@ -166,6 +166,21 @@ public abstract class Game
         return false;
     }
 
+    public IEnumerable<SolarPanel> BrokenPanels => _challenges
+        .OfType<DamagedSolarPanel>()
+        .Where(c => c.State == ChallengeState.Running && c.Target != null)
+        .Select(c => c.Target!);
+
+    public bool SweepPanel(PlayerProfile player, SolarPanel panel)
+    {
+        if (player.IsBusy || BrokenPanels.Contains(panel))
+        {
+            return false;
+        }
+
+        return panel.TrySweep();
+    }
+
     public bool RepairPanel(PlayerProfile player, SolarPanel panel)
     {
         if (player.IsBusy)

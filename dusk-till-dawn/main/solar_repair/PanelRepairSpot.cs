@@ -5,16 +5,20 @@ using Godot;
 
 // The solar panels on the Company roof. Each lightning hit breaks one more panel: it smokes and
 // looks burnt, and the player walks up to that panel and presses E to repair just that one.
+// Dust also settles on every panel during the night; E on a dirty panel sweeps it.
 public partial class PanelRepairSpot : Node3D
 {
     private const string RepairAction = "repair";
+    private const string SweepText = "Press E to sweep the panel";
+    private const float MaxDirtAlpha = 0.75f;
+    private static readonly Color DirtColor = new(0.42f, 0.36f, 0.27f);
 
     // One roof slot per SolarPanel, in the same order as GameState.SolarPanels (PANEL-01 first).
     [Export] public Node3D[] Slots { get; set; } = [];
     [Export] public Node3D CleanModel { get; set; } = null!;
     [Export] public Node3D DamagedModel { get; set; } = null!;
 
-    private sealed record PanelSlot(Node3D Clean, GeometryInstance3D Damaged, Area3D Zone, PanelDamage Damage);
+    private sealed record PanelSlot(Node3D Clean, GeometryInstance3D Damaged, Area3D Zone, PanelDamage Damage, StandardMaterial3D Dirt);
 
     private readonly Dictionary<SolarPanel, PanelSlot> _slots = [];
     private Game _game = null!;
@@ -70,11 +74,7 @@ public partial class PanelRepairSpot : Node3D
 
     public override void _Process(double delta)
     {
-        var broken = _game.Challenges
-            .OfType<DamagedSolarPanel>()
-            .Where(c => c.State == ChallengeState.Running && c.Target != null)
-            .Select(c => c.Target!)
-            .ToHashSet();
+        var broken = _game.BrokenPanels.ToHashSet();
 
         SolarPanel? reachable = null;
         float closest = float.MaxValue;
@@ -83,13 +83,21 @@ public partial class PanelRepairSpot : Node3D
             bool isBroken = broken.Contains(panel);
             slot.Clean.Visible = !isBroken;
             slot.Damaged.Visible = isBroken;
-            if (!isBroken)
+            slot.Dirt.AlbedoColor = DirtColor with { A = MaxDirtAlpha * (float)(1 - panel.Cleanliness) };
+            if (isBroken)
+            {
+                slot.Damage.ShowAt(slot.Clean.GlobalPosition);
+            }
+            else
             {
                 slot.Damage.Stop();
+            }
+
+            if (!isBroken && !panel.IsDirty)
+            {
                 continue;
             }
 
-            slot.Damage.ShowAt(slot.Clean.GlobalPosition);
             Node3D? player = slot.Zone.GetOverlappingBodies().FirstOrDefault(body => body is CharacterBody3D);
             float distance = player?.GlobalPosition.DistanceTo(slot.Clean.GlobalPosition) ?? float.MaxValue;
             if (distance < closest)
@@ -106,12 +114,22 @@ public partial class PanelRepairSpot : Node3D
         }
 
         PlayerProfile profile = _game.Players[0];
+        bool repair = broken.Contains(reachable);
         _prompt.SetText(profile.IsBusy
             ? BusyText.For(profile.BusySecondsLeft)
-            : _repairText);
-        if (!profile.IsBusy && Input.IsActionJustPressed(RepairAction))
+            : repair ? _repairText : SweepText);
+        if (profile.IsBusy || !Input.IsActionJustPressed(RepairAction))
+        {
+            return;
+        }
+
+        if (repair)
         {
             _game.RepairPanel(profile, reachable);
+        }
+        else
+        {
+            _game.SweepPanel(profile, reachable);
         }
     }
 
@@ -135,6 +153,17 @@ public partial class PanelRepairSpot : Node3D
         var damaged = (GeometryInstance3D)CopyOnto(DamagedModel, roofSlot);
         damaged.MaterialOverlay = Scorch;
 
+        var dirt = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = DirtColor with { A = 0 },
+        };
+        if (clean is GeometryInstance3D cleanMesh)
+        {
+            cleanMesh.MaterialOverlay = dirt;
+        }
+
         var zone = (Area3D)zoneTemplate.Duplicate();
         AddChild(zone);
         Vector3 at = roofSlot.GlobalPosition;
@@ -143,7 +172,7 @@ public partial class PanelRepairSpot : Node3D
         var damage = (PanelDamage)damageTemplate.Duplicate();
         AddChild(damage);
 
-        return new PanelSlot(clean, damaged, zone, damage);
+        return new PanelSlot(clean, damaged, zone, damage, dirt);
     }
 
     private static Node3D CopyOnto(Node3D model, Node3D slot)

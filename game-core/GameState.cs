@@ -99,6 +99,10 @@ public sealed class GameState(int? seed = null)
         }
 
         Weather.Tick(realSeconds);
+        if (Status == NightStatus.Running)
+        {
+            SolarPanels.GatherDust(realSeconds / RealSecondsPerInGameHour);
+        }
 
         _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
 

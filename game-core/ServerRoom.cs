@@ -58,8 +58,6 @@ public sealed class ServerRoom
     private const double SolarStartHour = 6;
     private const double SolarEndHour = 8;
     private const double SolarChargePerMinute = 0.5;
-    private const double DirtyPanelsMaxCut = 0.6;
-    private const double DirtyStartCharge = 50;
     private const double PowerBackBattery = 5;
 
     private const double ServersDownSlaDrainPerMinute = 1;
@@ -70,7 +68,6 @@ public sealed class ServerRoom
     public double Battery { get; private set; } = 100;
     public double Traffic { get; private set; } = NormalTraffic;
     public int Stage { get; private set; } = 1;
-    public double PanelCleanliness { get; private set; } = 1;
     public bool EcoMode { get; private set; }
     public ServerStatus Status { get; private set; } = ServerStatus.Running;
 
@@ -96,11 +93,9 @@ public sealed class ServerRoom
     // 1 on a normal night; above 1 the electrical equipment works harder and faults get likelier.
     public double PowerDraw => DrainPerMinute(Traffic) / BaselineDrainPerMinute;
 
-    // Cleaner panels during the day mean a fuller battery at 20:00.
-    public void StartNight(double panelCleanliness)
+    public void StartNight()
     {
-        PanelCleanliness = Math.Clamp(panelCleanliness, 0, 1);
-        Battery = DirtyStartCharge + (100 - DirtyStartCharge) * PanelCleanliness;
+        Battery = 100;
         Heat = CooledHeat;
         Traffic = NormalTraffic;
         EcoMode = false;
@@ -113,7 +108,8 @@ public sealed class ServerRoom
         Stage = stage;
     }
 
-    public void Tick(double realSeconds, double hourOfDay, Game game)
+    // solarOutput: share of the full roof's power the panels give (dirt and broken panels lower it).
+    public void Tick(double realSeconds, double hourOfDay, Game game, double solarOutput = 1)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
 
@@ -123,7 +119,7 @@ public sealed class ServerRoom
 
         Traffic = ServersServing ? Math.Min(demand, Capacity()) : 0;
         UpdateHeat(minutes, coolingBroken);
-        UpdateBattery(minutes, hourOfDay);
+        UpdateBattery(minutes, hourOfDay, Math.Clamp(solarOutput, 0, 1));
         UpdateStatus(realSeconds);
     }
 
@@ -206,7 +202,7 @@ public sealed class ServerRoom
         return drain;
     }
 
-    private void UpdateBattery(double minutes, double hourOfDay)
+    private void UpdateBattery(double minutes, double hourOfDay, double solarOutput)
     {
         double change = 0;
         if (Status != ServerStatus.ShutDownCleanly && Status != ServerStatus.Crashed && Status != ServerStatus.ShutDownByHeat)
@@ -216,8 +212,7 @@ public sealed class ServerRoom
 
         if (hourOfDay >= SolarStartHour && hourOfDay < SolarEndHour)
         {
-            double cut = DirtyPanelsMaxCut * (1 - PanelCleanliness);
-            change += SolarChargePerMinute * (1 - cut) * minutes;
+            change += SolarChargePerMinute * solarOutput * minutes;
         }
 
         Battery = Math.Clamp(Battery + change, 0, 100);
