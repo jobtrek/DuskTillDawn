@@ -11,6 +11,7 @@ Paths from the repo root. `dtd/` = `dusk-till-dawn/`. Open these first, search o
 | Incident spawn rate / which incident spawns (random order) / per night | `game-core/ChallengeSpawner.cs` / `game-core/StoreInstancesOfIncidents.cs` / `game-core/NightPlan.cs`; current night in `dtd/main/Main.cs` |
 | Demo run: 3 Incidents easy → hard (Fire, traffic attack, Phishing mail), order, time limits | `game-core/ChallengeLadder.cs` (`Demo`) |
 | Cooling failure steps (when it counts as fixed: below 32 °C, servers running) | `game-core/OverheatingServer.cs` (`IsRecovered`); Recovering state: `game-core/Challenge.cs`; rule in `docs/player-flow/challenges.md` |
+| Blackjack: deck shuffle, card values, dealer rule, hands per night, points per win | `game-core/Blackjack/` ([game-core-blackjack.md](game-core-blackjack.md)) |
 | Player name, points, held item, busy time | `game-core/PlayerProfile.cs` |
 | Points rule (fast bonus, failure penalty) | `game-core/PointsRule.cs`; rule in `docs/player-flow/challenges.md` |
 | Wrong repair action: busy time (5 s), which repairs a busy player cannot do | `game-core/Game.cs` (`WrongActionBusySeconds`, `Repair`, `RenewCertificate`) |

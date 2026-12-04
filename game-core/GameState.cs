@@ -77,6 +77,9 @@ public sealed class GameState(int? seed = null)
 
     public Tutorial Tutorial { get; } = new();
 
+    // A fresh table each night, so the 5-hand limit resets with the night.
+    public BlackjackTable Blackjack { get; } = new();
+
     public event Action<Mail>? MailReceived;
 
     public string ClockText

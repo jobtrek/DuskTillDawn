@@ -1,8 +1,7 @@
 # Godot project (`dusk-till-dawn/`)
 
 Godot 4.7.2 .NET, C#, `net8.0`, nullable on. Start scene: `main/main_menu_ui/main_menu.tscn` (main menu); Start loads `main/main.tscn`; uses `game-core` via `DuskTillDawn.csproj`.
-Autoload: `MCPGameBridge` (dev tooling for the Godot MCP, configured in root `.mcp.json`; set
-`GODOT_PATH` if Godot isn't at the default path. Addon `addons/godot_mcp/` is git-ignored).
+No autoloads. Godot MCP: root `.mcp.json`; set `GODOT_PATH` if Godot isn't at the default path.
 
 ## Runtime flow
 
