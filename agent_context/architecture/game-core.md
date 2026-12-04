@@ -11,7 +11,8 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | `SecurityAttack.cs`, `BrokenDisk.cs`, `OverheatingServer.cs`, `Fire.cs`, `UnpluggedCable.cs`, `PhishingEmail.cs`, `ElectricalFault.cs`, `DamagedSolarPanel.cs`, `ExpiredCertificate.cs` | The nine challenges: each one sets its alert, room, points and the `PlayerAction` that fixes it; `BrokenDisk(rack)` hits one random Server of the `ServerRack`; `ExpiredCertificate(certificate)` expires the `Certificate` and is fixed by `ReloadWebServer` only once it is renewed |
 | `ElectricalFaultRisk.cs` | Random Electrical faults, likelier under high power draw; a failed fault launches a Fire |
 | `NightLog.cs` | Samples every 30 in-game min and the night result, as CSV |
-| `ChallengeSpawner.cs` | Launches a challenge every interval (default 20 s), kinds in turn, driven by `Tick`; skips a kind still running or that ended less than one interval ago; stops when the game is finished. `Main` passes one random-pick kind, so one spawned incident runs at a time (plus at most one Fake e-mail) |
+| `ValueHistory.cs` | The last samples of one value, oldest first; `GameState` keeps one per Monitoring value (`PowerHistory`…`SlaHistory`), sampled every 5 in-game min, 2 in-game hours kept |
+| `ChallengeSpawner.cs` | Launches a challenge every interval (default 20 s), kinds in turn, driven by `Tick`; skips a kind still running or that ended less than one interval ago (a Recovering one counts as ended, so new Incidents keep coming); stops when the game is finished. `Main` passes one random-pick kind, so one spawned incident runs at a time (plus at most one Fake e-mail) |
 | `ChallengeLadder.cs` | Demo run: Ladder steps from Easy to Hard (`Demo`: Fire 90 s, `SecurityAttack` 75 s, Phishing mail 60 s). Listens to `Game` events: fixed → `StepWon` (UI calls `Continue`), failed → `Lost` (`Start` again). Not wired in Godot yet |
 | `NightPlan.cs` | Per night (1 to 5): which challenges can spawn, the spawn interval (180 s down to 75 s) and how many Phishing mails become Fake e-mails; table in `docs/player-flow/challenges.md` §4 |
 | `StoreInstancesOfIncidents.cs` | Holds the incident factories and picks one at random (`PickRandom`); optional `Random` for a fixed seed |
@@ -23,6 +24,7 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | `Inbox.cs`, `Mail.cs` | News and Phishing schedule (`emails.json`), arrival, read and phishing-report state; `GameState.ReceiveWarning` adds an Incident's Warning mail (`Challenge.Warning`, linked by `Mail.ChallengeId`) |
 | `PhishingIncidents.cs` | An arriving Phishing mail launches a `PhishingEmail` (one at a time, `NightPlan.FakeEmails` per night); `Report(mailId)` repairs it and returns the points (Warning → Active after 1/5 of its time → Escalated after 4/5: 60 s and 4 min of the usual 5 min); `SendNow` makes one arrive at once for the Demo run |
 | `HeldItem.cs` | What the player carries (one item at a time) |
+| `Tutorial.cs` | Night 1 guided steps (`TutorialStep`: `Intro` → `GoToComputer`); owned by `GameState.Tutorial`, a fresh one each night; `CloseIntro` moves on and raises `StepChanged` |
 
 Built vs v1 ([game/rules-v1.md](../game/rules-v1.md)): 9 challenges, Pending → Running → Succeeded/Failed; `Main` plays night 1 (`NightPlan`) plus `ElectricalFaultRisk` faults.
 

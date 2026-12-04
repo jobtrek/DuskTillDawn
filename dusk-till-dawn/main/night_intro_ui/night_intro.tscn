@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/night_intro_ui/NightIntroApp.cs" id="0_app"]
+[ext_resource type="Script" path="res://main/night_intro_ui/NightIntroController.cs" id="3_controller"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="1_reveal"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/frame.png" id="2_frame"]
+
+[sub_resource type="Theme" id="Theme_intro"]
+default_font_size = 14
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ok"]
+bg_color = Color(0.32, 0.47, 0.75, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.06, 0.06, 0.08, 1)
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[node name="NightIntro" type="CanvasLayer"]
+layer = 2
+visible = false
+script = ExtResource("0_app")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_intro")
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.3
+anchor_top = 0.2
+anchor_right = 0.7
+anchor_bottom = 0.78
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="ColorRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.06, 0.06, 0.08, 1)
+
+[node name="Frame" type="NinePatchRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("2_frame")
+draw_center = false
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Night 1"
+horizontal_alignment = 1
+
+[node name="Goal" type="Label" parent="Root/Panel/Content"]
+layout_mode = 2
+text = "You are the only sysadmin on the night shift. Keep the company online from 20:00 to 08:00."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Rules" type="Label" parent="Root/Panel/Content"]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Things will break. Check the computer to see what is wrong, then walk to the right floor to fix it. Every fix earns points. If the SLA drops to 0 %, the company goes bankrupt."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Ok" type="Button" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_ok")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ok")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ok")
+text = "Start the shift"
+
+[node name="BlockReveal" type="Control" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+script = ExtResource("1_reveal")
+
+[node name="NightIntroController" type="Node" parent="."]
+script = ExtResource("3_controller")

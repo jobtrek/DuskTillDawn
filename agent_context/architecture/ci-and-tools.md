@@ -21,6 +21,7 @@ Run steps 2–4 locally before saying C# work is done.
 |---|---|
 | `run-fast.sh [speed]` | Build and launch the game with the clock sped up (default ×20) |
 | `gen_computer_ui_textures.py` | Regenerate desk computer pixel textures |
+| `gen_marker_texture.py` | Regenerate the tutorial marker arrow (uses gen_computer_ui_textures helpers) |
 | `migrate_specs.py` | One-off spec migration, already run. Do not rerun |
 
 ## Issue templates (`.github/ISSUE_TEMPLATE/`)

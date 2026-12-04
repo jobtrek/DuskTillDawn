@@ -214,3 +214,14 @@ Cut from the bottom first:
 4. Voxel art (use grey-box)
 
 Never cut: SLA, the three-floor walk, the dashboard, and the shop.
+
+## 14. Tutorial 
+
+When a player starts the game, they see the main menu with Start, then the Night 1 popup, then
+the arrow to the computer, then the guided OverheatingServer, then the points and shop popup.
+
+Rules:
+
+1. Time keeps running during the tutorial
+2. The tutorial plays on every game start for now
+3. The arrows come before the AI helper
