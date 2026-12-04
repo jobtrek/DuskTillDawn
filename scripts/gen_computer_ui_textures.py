@@ -122,6 +122,26 @@ ADMIN = """
 """
 
 
+BLACKJACK = """
+................
+..kkkkkkkkk.....
+..kwwwwwwwk.....
+..kwrwwwwwkkkkk.
+..kwwwwwwwkbbbk.
+..kwwrwrwwkbwbk.
+..kwrrrrrwkbbbk.
+..kwrrrrrwkbwbk.
+..kwwrrrwwkbbbk.
+..kwwwrwwwkbwbk.
+..kwwwwwwwkbbbk.
+..kwwwwwrwkbwbk.
+..kwwwwwwwkbbbk.
+..kkkkkkkkkbbbk.
+..........kkkkk.
+................
+"""
+
+
 def icons() -> None:
     base = {".": CLEAR, "k": INK}
     write_png(OUT / "icon_mail.png", from_ascii(MAIL, {
@@ -135,6 +155,9 @@ def icons() -> None:
     }))
     write_png(OUT / "icon_admin.png", from_ascii(ADMIN, {
         **base, "b": hex_rgba("5278bf"), "r": hex_rgba("c4553a"),
+    }))
+    write_png(OUT / "icon_blackjack.png", from_ascii(BLACKJACK, {
+        **base, "w": hex_rgba("f4f1e8"), "r": hex_rgba("e0304a"), "b": hex_rgba("2f6b3f"),
     }))
 
 

@@ -148,9 +148,9 @@ layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
 theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("StyleBoxFlat_action")
-theme_override_styles/hover = SubResource("StyleBoxFlat_action")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_action")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("3_button")
+theme_override_styles/pressed = ExtResource("3_button")
 text = "Renew"
 
 [node name="ReloadWebServer" type="Button" parent="Body/Panel/Sections/Certificates"]
@@ -158,9 +158,9 @@ layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
 theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("StyleBoxFlat_action")
-theme_override_styles/hover = SubResource("StyleBoxFlat_action")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_action")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("3_button")
+theme_override_styles/pressed = ExtResource("3_button")
 text = "Reload web server"
 
 [node name="Firewall" type="VBoxContainer" parent="Body/Panel/Sections"]

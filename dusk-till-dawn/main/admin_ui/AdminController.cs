@@ -32,6 +32,7 @@ public partial class AdminController : Node
         // Only one app window at a time: the other apps sit in the same spot.
         menu.MailPressed += () => _app.Hide();
         menu.MonitoringPressed += () => _app.Hide();
+        menu.BlackjackPressed += () => _app.Hide();
         menu.VisibilityChanged += () =>
         {
             if (!menu.IsVisibleInTree())
