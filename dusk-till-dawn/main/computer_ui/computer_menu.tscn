@@ -14,6 +14,9 @@
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_admin.png" id="12_admin"]
 [ext_resource type="PackedScene" path="res://main/admin_ui/admin_app.tscn" id="13_adminapp"]
 [ext_resource type="Script" path="res://main/admin_ui/AdminController.cs" id="14_adminctl"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_blackjack.png" id="15_blackjack"]
+[ext_resource type="PackedScene" path="res://main/blackjack_ui/blackjack_app.tscn" id="16_blackjackapp"]
+[ext_resource type="Script" path="res://main/blackjack_ui/BlackjackController.cs" id="17_blackjackctl"]
 
 [node name="ComputerMenu" type="Control"]
 texture_filter = 1
@@ -243,6 +246,28 @@ theme_override_font_sizes/font_size = 14
 text = "Admin"
 horizontal_alignment = 1
 
+[node name="BlackjackApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Button" type="TextureButton" parent="Map/Screen/Icons/BlackjackApp"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Blackjack"
+texture_normal = ExtResource("15_blackjack")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Map/Screen/Icons/BlackjackApp"]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 14
+text = "Blackjack"
+horizontal_alignment = 1
+
 [node name="MailApp" parent="Map/Screen" instance=ExtResource("8_mailapp")]
 visible = false
 layout_mode = 1
@@ -252,6 +277,10 @@ visible = false
 layout_mode = 1
 
 [node name="AdminApp" parent="Map/Screen" instance=ExtResource("13_adminapp")]
+visible = false
+layout_mode = 1
+
+[node name="BlackjackApp" parent="Map/Screen" instance=ExtResource("16_blackjackapp")]
 visible = false
 layout_mode = 1
 
@@ -273,3 +302,6 @@ script = ExtResource("10_monctl")
 
 [node name="AdminController" type="Node" parent="."]
 script = ExtResource("14_adminctl")
+
+[node name="BlackjackController" type="Node" parent="."]
+script = ExtResource("17_blackjackctl")

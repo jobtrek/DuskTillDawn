@@ -10,6 +10,7 @@ Part of [where-to-change.md](where-to-change.md). Paths from the repo root. `dtd
 | Mail window (view) / its logic | `dtd/main/mail_ui/MailApp.cs` / `MailController.cs` |
 | Monitoring window (Metrics and Servers tabs, history graph: `HistoryGraph.cs`) / its logic; how much history | `dtd/main/monitor_ui/MonitorApp.cs` / `MonitoringController.cs`; `game-core/GameState.cs` (`SampleEveryInGameMinutes`, `HistoryInGameHours`) |
 | Admin window (Certificates: Renew, Reload web server; traffic filter, Power: faulty circuit, Eco Mode, Graceful shutdown, busy countdown after a wrong action) / what each does | `dtd/main/admin_ui/AdminApp.cs` / `AdminController.cs` |
+| Blackjack window (cards, Deal, Hit, Stand; card deal-in, hole-card flip and result pop after Hit or Stand) / its logic; rules (5 hands a night, 100 points a win, dealer draws below 17) | `dtd/main/blackjack_ui/BlackjackApp.cs`, `blackjack_app.tscn` / `BlackjackController.cs`; `game-core/Blackjack/BlackjackTable.cs` |
 | Desk computer menu, app icons, signals; block reveal | `dtd/main/computer_ui/ComputerMenu.cs`, `computer_menu.tscn`; `BlockReveal.cs` |
 | Shared UI motion (hover, App window open, lift-the-map open, Esc close, HUD pop and slide-in, loss/gain tints) | `dtd/main/UiMotion.cs` |
 | Rack choice popup (3 buttons, Esc to cancel) | `dtd/main/rack_choice_ui/rack_choice.tscn`, `RackChoice.cs`; shown by `dtd/main/disk_repair/DiskRepairSpot.cs` |
