@@ -17,15 +17,15 @@ A customer company hosted on a Server. When its Server breaks, the SLA drains by
 _Avoid_: customer, user, tenant
 
 **Solar panel**:
-One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the battery. Lightning in a Storm can break any intact panel, even during other Incidents; the player repairs each broken panel by standing next to it. Dust makes panels dirty during the night; the player cleans a dirty panel in the Panel view. Dirty and broken panels charge the battery less.
+One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the battery. Lightning in a Storm can break any intact panel, even during other Incidents: the broken panel burns and loses 2–4 pieces of glass. The player puts the fire out with the server room extinguisher, then puts the pieces back in the Panel view. Dust makes panels dirty during the night; the player cleans a dirty panel in the Panel view. Dirty and broken panels charge the battery less.
 _Avoid_: solar cell, module, PV
 
 **Panel view**:
-The close-up of one dirty Solar panel, opened with E next to it. The player rubs its 3–5 dirt patches off with a sponge; the panel is clean only when every patch is gone. Leaving keeps the progress.
+The close-up of one Solar panel, opened with E next to it. On a dirty panel the player rubs its 3–5 dirt patches off with a sponge; the panel is clean only when every patch is gone. On a broken panel whose fire is out, the player drags each missing piece from the tray into its own hole. Leaving keeps the progress.
 _Avoid_: cleaning minigame, sweep screen
 
 **Electrical fault**:
-An Incident in the Basement power equipment. If ignored it escalates into a Fire. It is the only cause of Fire; heat alone never starts one.
+An Incident in the Basement power equipment. If ignored it escalates into a Fire. It is the only cause of a Fire Incident; heat alone never starts one. A broken Solar panel also burns, but that fire is a step of the broken-panel Incident, not a Fire Incident.
 _Avoid_: short circuit, electrical fire (for the Warning stage)
 
 **Auto-shutdown**:

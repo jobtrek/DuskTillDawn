@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://main/solar_repair/PanelDamage.cs" id="1_damage"]
+[ext_resource type="PackedScene" path="res://main/fire/fire_particles.tscn" id="2_fire"]
 
 [sub_resource type="Gradient" id="Gradient_smoke"]
 offsets = PackedFloat32Array(0, 0.15, 1)
@@ -96,3 +97,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 light_color = Color(1, 0.75, 0.4, 1)
 light_energy = 0.0
 omni_range = 4.5
+
+[node name="Fire" parent="." instance=ExtResource("2_fire")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+visible = false

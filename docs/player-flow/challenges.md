@@ -100,8 +100,10 @@ In two-player mode, both players get the same challenge at the same time. The fi
   So the first panels turn dirty around 23:20, the last ones around 06:00.
 - A panel is **dirty** below 70 % clean. A fully dirty panel gives 40 % of its power (−60 %); a broken panel gives 0.
 - The charge follows the average of the nine panels: 3 broken panels on a clean roof = 2/3 of the charge.
-- **E** next to a dirty panel sweeps it back to 100 % clean. Instant, not a repair: it never makes the player Busy,
-  but does not work while Busy. A broken panel needs its repair first (E repairs it), then a sweep if it is dirty.
+- **E** next to a dirty panel opens the Panel view: rub off its 3–5 dirt patches. Not a repair: it never makes the player Busy,
+  but does not work while Busy. A broken panel needs its repair first, then a cleaning if it is dirty.
+- A broken panel burns: **E** with the server room extinguisher puts it out ("Put out the fire first" without it).
+  Then **E** opens the Panel view: drag its 2–4 missing pieces into their holes. A wrong piece flies back, no penalty. 30 s.
 - Dirt is not a challenge: no timer, no points, no Warning mail. The only cost is a slower charge at dawn.
 - Why: cascade #1 of `docs/game-v1.md` §5. A trip to the roof before 06:00 pays back in battery.
 - Code: `game-core/SolarPanels/SolarPanel.cs` (dust, sweep), `SolarArray.cs` (`Output`), `game-core/ServerRoom.cs` (charge);

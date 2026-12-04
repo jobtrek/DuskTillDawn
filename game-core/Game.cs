@@ -181,26 +181,49 @@ public abstract class Game
         return panel.Rub(patch, seconds);
     }
 
-    public bool RepairPanel(PlayerProfile player, SolarPanel panel)
+    public DamagedSolarPanel? DamageOn(SolarPanel panel)
     {
-        if (player.IsBusy)
+        return _challenges
+            .OfType<DamagedSolarPanel>()
+            .FirstOrDefault(c => c.State == ChallengeState.Running && c.Target == panel);
+    }
+
+    // The roof has no extinguisher of its own: the player carries the server room one up the stairs.
+    public bool PutOutPanel(PlayerProfile player, SolarPanel panel)
+    {
+        if (player.IsBusy || player.Holding != HeldItem.Extinguisher)
         {
             return false;
         }
 
-        for (var i = 0; i < _challenges.Count; i++)
+        return DamageOn(panel)?.PutOut() ?? false;
+    }
+
+    // A wrong piece costs nothing: it just goes back to the tray. The last right piece fixes the panel.
+    public bool PlacePiece(PlayerProfile player, SolarPanel panel, PanelPiece piece, PanelPiece hole)
+    {
+        if (player.IsBusy || DamageOn(panel) is not { } damaged || !damaged.Place(piece, hole))
         {
-            if (_challenges[i] is DamagedSolarPanel damaged && damaged.Target == panel)
-            {
-                if (damaged.Repair(player, PlayerAction.RepairPanel))
-                {
-                    RefreshServerStatus();
-                    return true;
-                }
-            }
+            return false;
         }
 
-        return false;
+        if (damaged.AllPiecesPlaced)
+        {
+            RepairPanel(player, panel);
+        }
+
+        return true;
+    }
+
+    public bool RepairPanel(PlayerProfile player, SolarPanel panel)
+    {
+        if (player.IsBusy || DamageOn(panel) is not { } damaged || !damaged.Repair(player, PlayerAction.RepairPanel))
+        {
+            return false;
+        }
+
+        RefreshServerStatus();
+        return true;
     }
 
     // Some fixes only count once the room is back to normal (see ChallengeState.Recovering); Main calls this after each room tick.

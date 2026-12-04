@@ -3,13 +3,16 @@ using System.Linq;
 using DuskTillDawn.Core;
 using Godot;
 
-// The solar panels on the Company roof. Each lightning hit breaks one more panel: it smokes and
-// looks burnt, and the player walks up to that panel and presses E to repair just that one.
-// Dust also settles on every panel during the night; E on a dirty panel opens the Panel view to rub it clean.
+// The solar panels on the Company roof. Each lightning hit breaks one more panel: it burns until the player
+// brings the server room extinguisher up and puts it out, then E opens the Panel view to put the missing
+// pieces back. Dust also settles on every panel during the night; E on a dirty panel opens the Panel view to rub it clean.
 public partial class PanelRepairSpot : Node3D
 {
     private const string RepairAction = "repair";
     private const string CleanText = "Press E to clean the panel";
+    private const string FixText = "Press E to fix the panel";
+    private const string PutOutText = "Press E to put out the fire";
+    private const string NeedExtinguisherText = "Put out the fire first";
     private const float MaxDirtAlpha = 0.75f;
     private static readonly Color DirtColor = new(0.42f, 0.36f, 0.27f);
 
@@ -27,10 +30,10 @@ public partial class PanelRepairSpot : Node3D
     private readonly Dictionary<SolarPanel, PanelSlot> _slots = [];
     private Game _game = null!;
     private InteractionPrompt _prompt = null!;
-    private string _repairText = "";
     private LightningBolt _bolt = null!;
     private PanelView _view = null!;
     private SolarPanel? _openPanel;
+    private bool _openForRepair;
 
     // Soot over a struck panel, so it reads as burnt from the isometric camera.
     private static readonly StandardMaterial3D Scorch = new()
@@ -45,11 +48,11 @@ public partial class PanelRepairSpot : Node3D
         var main = (Main)GetTree().CurrentScene;
         _game = main.Game;
         _prompt = GetNode<InteractionPrompt>("InteractionPrompt");
-        _repairText = _prompt.Text;
         _bolt = GetNode<LightningBolt>("Bolt");
         _view = GetNode<PanelView>("PanelView");
         _view.PatchRubbed += OnPatchRubbed;
         _view.CloseRequested += CloseView;
+        _view.PieceDropped += OnPieceDropped;
         _game.ChallengeLaunched += OnChallengeLaunched;
 
         IReadOnlyList<SolarPanel> panels = main.State.SolarPanels.All;
@@ -103,7 +106,7 @@ public partial class PanelRepairSpot : Node3D
             slot.Dirt.AlbedoColor = DirtColor with { A = MaxDirtAlpha * (float)(1 - panel.Cleanliness) };
             if (isBroken)
             {
-                slot.Damage.ShowAt(slot.Clean.GlobalPosition);
+                slot.Damage.ShowAt(slot.Clean.GlobalPosition, _game.DamageOn(panel)?.IsBurning == true);
             }
             else
             {
@@ -138,44 +141,110 @@ public partial class PanelRepairSpot : Node3D
         }
 
         PlayerProfile profile = _game.Players[0];
-        bool repair = broken.Contains(reachable);
+        DamagedSolarPanel? damage = _game.DamageOn(reachable);
+        bool burning = damage?.IsBurning == true;
+        bool hasExtinguisher = profile.Holding == HeldItem.Extinguisher;
+        if (burning && !hasExtinguisher)
+        {
+            _prompt.SetText(NeedExtinguisherText);
+            return;
+        }
+
         _prompt.SetText(profile.IsBusy
             ? BusyText.For(profile.BusySecondsLeft)
-            : repair ? _repairText : CleanText);
+            : burning ? PutOutText : damage != null ? FixText : CleanText);
         if (profile.IsBusy || !Input.IsActionJustPressed(RepairAction))
         {
             return;
         }
 
-        if (repair)
+        if (burning)
         {
-            _game.RepairPanel(profile, reachable);
+            _game.PutOutPanel(profile, reachable);
         }
         else
         {
             _openPanel = reachable;
+            _openForRepair = damage != null;
             _view.Show();
         }
     }
 
-    // The view stays open only while the player stands at that panel and it still needs cleaning.
+    // The view stays open only while the player stands at that panel and it still needs what the view was opened for.
     private void UpdateView(HashSet<SolarPanel> broken)
     {
         SolarPanel panel = _openPanel!;
-        if (!panel.IsDirty)
+        if (PlayerIn(_slots[panel]) == null)
         {
-            _openPanel = null;
-            _view.FinishCleaned();
+            CloseView();
             return;
         }
 
-        if (broken.Contains(panel) || PlayerIn(_slots[panel]) == null)
+        if (_openForRepair)
+        {
+            UpdateRepairView(panel);
+            return;
+        }
+
+        if (!panel.IsDirty)
+        {
+            _openPanel = null;
+            _view.FinishFixed();
+            return;
+        }
+
+        if (broken.Contains(panel))
         {
             CloseView();
             return;
         }
 
         _view.ShowPanel(panel.Name, panel.Patches);
+    }
+
+    // The damage ends either fixed (the glass flashes) or failed when its time ran out (the view just closes).
+    private void UpdateRepairView(SolarPanel panel)
+    {
+        if (_game.DamageOn(panel) is { } damage)
+        {
+            _view.ShowRepair(panel.Name, damage.Pieces);
+            return;
+        }
+
+        bool fixedIt = _game.Challenges.OfType<DamagedSolarPanel>()
+            .LastOrDefault(c => c.Target == panel)?.State == ChallengeState.Succeeded;
+        _openPanel = null;
+        if (fixedIt)
+        {
+            _view.FinishFixed();
+        }
+        else
+        {
+            _view.Hide();
+        }
+    }
+
+    private void OnPieceDropped(int piece, int hole)
+    {
+        if (_openPanel == null || _game.DamageOn(_openPanel) is not { } damage
+            || piece >= damage.Pieces.Count || hole >= damage.Pieces.Count)
+        {
+            return;
+        }
+
+        PlayerProfile profile = _game.Players[0];
+        if (profile.IsBusy)
+        {
+            _view.ReturnPiece(piece);
+        }
+        else if (_game.PlacePiece(profile, _openPanel, damage.Pieces[piece], damage.Pieces[hole]))
+        {
+            _view.PlayPieceInserted(piece);
+        }
+        else
+        {
+            _view.PlayWrongPiece(piece);
+        }
     }
 
     private void OnPatchRubbed(int patch, double seconds)
