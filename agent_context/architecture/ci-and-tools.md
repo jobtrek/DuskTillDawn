@@ -37,4 +37,4 @@ match `docs/contract.md`.
 | `blender-voxel-py` | Build a voxel model in headless Blender |
 | `csharp-godot` | C# in Godot API reference |
 | `game-pr-review` | Review a teammate's PR (code + docs), post inline comments |
-| `create-feature` | Implement a Ready board issue: scope checks, plan, code, done check |
+| `create-feature` | Implement a Ready board issue: scope checks, plan to `.claude/plans/<N>.md`, `/clear`, code, done check |
