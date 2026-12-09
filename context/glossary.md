@@ -21,7 +21,7 @@ One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the 
 _Avoid_: solar cell, module, PV
 
 **Close-up**:
-A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub). The clock keeps running and leaving with Esc keeps the progress. Opened without the needed part, it only shows what to bring. The Close-ups are the Panel view, Rack view, Breaker view and AC view.
+A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub). The clock keeps running and leaving with Esc keeps the progress. The Close-ups are the Panel view and the Rack view; the Breaker view and AC view are planned.
 _Avoid_: minigame, repair screen, repair view
 
 **Panel view**:
@@ -29,15 +29,15 @@ The Close-up of one Solar panel, opened with E next to it. On a dirty panel the 
 _Avoid_: cleaning minigame, sweep screen
 
 **Rack view**:
-The Close-up of the server rack, opened with "Open the rack" at the rack. A Server that is down or has something dead in it shows its name in red. The player slides that Server out on its rails, takes its lid off, pulls the dead Server part and puts a spare from the tray in its place, then closes the lid and the Server slides back in. A healthy part pulled by mistake costs nothing: it goes back in. Later: a loose cable goes into the port with its Server's label, and each Server that is off gets its power button pressed.
+The Close-up of the server rack, opened with "Open the rack" at the rack. A Server that is down or has something dead in it shows its name in red. The player slides that Server out on its rails, takes its lid off, pulls the dead Server part and puts a spare from the tray in its place (the tray never runs out), then closes the lid and the Server slides back in. A healthy part pulled by mistake costs nothing: it goes back in. Later: a loose cable goes into the port with its Server's label, and each Server that is off gets its power button pressed.
 _Avoid_: server screen, drive minigame
 
 **Breaker view**:
-The Close-up of the Basement breaker panel. The player finds the sparking circuit, switches it off, swaps its burnt fuse for a carried spare fuse and switches it back on. A circuit switched off cuts its Servers; they stay off until rebooted in the Rack view.
+Planned: the Close-up of the Basement breaker panel. The player finds the sparking circuit, switches it off, swaps its burnt fuse for a carried spare fuse and switches it back on. A circuit switched off cuts its Servers; they stay off until rebooted in the Rack view.
 _Avoid_: fuse box, PDU screen
 
 **AC view**:
-The Close-up of the Basement air conditioner. Its panel shows an error code that names the cause, different each time (clogged filter, tripped breaker, stuck fan); the player fixes that cause, then switches the AC off and on.
+Planned: the Close-up of the Basement air conditioner. Its panel shows an error code that names the cause, different each time (clogged filter, tripped breaker, stuck fan); the player fixes that cause, then switches the AC off and on.
 _Avoid_: cooling screen
 
 **Hardware failure**:
@@ -49,11 +49,11 @@ One of the parts inside a Server that can die and be swapped by hand: the CPU, a
 _Avoid_: component, hardware, module
 
 **Spare-parts shelf**:
-The Basement shelf where the player takes a spare drive or a spare fuse, one in hand at a time. Taking a part while holding something swaps them. Never runs out.
+Planned: the Basement shelf where the player takes a spare fuse, one in hand at a time. Spare Server parts and drives come from the Rack view's tray instead. Taking a part while holding something swaps them. Never runs out.
 _Avoid_: inventory, stock, storage
 
 **Electrical fault**:
-An Incident in the Basement power equipment. Fixed in the Breaker view. If ignored it escalates into a Fire, and the fault stays: putting the Fire out does not fix it. It is the only cause of a Fire Incident; heat alone never starts one. A broken Solar panel also burns, but that fire is a step of the broken-panel Incident, not a Fire Incident.
+An Incident in the Basement power equipment. Fixed by cutting the faulty circuit at the rack (planned: in the Breaker view). If ignored it escalates into a Fire, and the fault stays: putting the Fire out does not fix it. It is the only cause of a Fire Incident; heat alone never starts one. A broken Solar panel also burns, but that fire is a step of the broken-panel Incident, not a Fire Incident.
 _Avoid_: short circuit, electrical fire (for the Warning stage)
 
 **Auto-shutdown**:
@@ -65,7 +65,7 @@ An Incident the player has fixed, but that only counts once the room is back to 
 _Avoid_: half-fixed, pending fix, cooling (as a state)
 
 **Busy**:
-The few seconds a player loses after a computer repair action that fixes nothing while an Incident runs. A wrong move in a Close-up never makes the player Busy: it breaks the thing touched instead. A busy player cannot repair anything until the time runs out, except reporting a Phishing mail (a wrong report already costs points).
+The few seconds a player loses after a computer repair action that fixes nothing while an Incident runs. A wrong move in a Close-up never makes the player Busy and costs nothing. A busy player cannot repair anything until the time runs out, except reporting a Phishing mail (a wrong report already costs points).
 _Avoid_: cooldown, stun, lockout
 
 **Eco Mode**:
