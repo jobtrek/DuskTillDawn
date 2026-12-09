@@ -8,6 +8,15 @@ disable-model-invocation: true
 
 Usage: `/create-feature <issue number>`. No number → ask for it. Repo `jobtrek/DuskTillDawn`, board = project 115 (owner `jobtrek`).
 
+Two sessions: one plans (steps 0–4) and writes `.claude/plans/<N>.md`. The user runs `/clear`, then a fresh session builds from that file (steps 5–8) without re-reading the docs.
+
+## 0. Plan file or new plan
+
+- `.claude/plans/<N>.md` exists → ask once: build from it, or delete it and replan?
+  - **Build**: read only the plan. Run `git diff --stat <plan commit> origin/main -- <plan files>` (after `git fetch`). Any file changed → stop, list them, ask: build anyway or replan. Then go to step 5.
+  - **Replan**: delete the file, continue below.
+- Planning: working tree not clean (`git status --porcelain`) → refuse, ask the user to commit or stash. Else `git switch main && git pull`.
+
 ## 1. Load the issue
 
 ```bash
@@ -39,9 +48,18 @@ The user picks stop → stop. No code.
 
 Show a few phrases on what you will do (logic in `game-core`, what the nodes show), then a list of the files you will create or change, docs included. Add a warning line for soft issues: an open `Depends on` issue, or no "Done when" (then state the done check you will use). Wait for approval.
 
+Approved → write `.claude/plans/<N>.md`. The builder reads nothing else, so make it self-contained:
+
+- Issue number, title, branch name, and `git rev-parse HEAD` (the plan commit).
+- Per file: path, create or change, the exact change (signatures, signals, where in the file).
+- Rules that apply, quoted (from `code.md`, the `architecture/` file, `create-ui` or `assets/README.md` if touched).
+- Docs to update, the done check (every "To do" / "Done when" line), and the commands to run.
+
+Then stop and tell the user: "`/clear`, then `/create-feature <N>`" (switch model with `/model` first if they want). Do not build in this session.
+
 ## 5. Start
 
-1. `git switch main && git pull`, then `git switch -c feat/<slug>` (`fix/<slug>` for a bug).
+1. `git switch main && git pull`, then `git switch -c <branch from plan>` (`feat/<slug>`, or `fix/<slug>` for a bug).
 2. Move the card to In progress:
 
 ```bash
@@ -51,7 +69,7 @@ gh project item-edit --project-id PVT_kwDOBPiTl84BqICI --id $ITEM --field-id PVT
 
 ## 6. Implement
 
-Follow `agent_context/rules/code.md` and the plan. Route sub-tasks through the `CLAUDE.md` table (UI → `create-ui`, Elements → `agent_context/assets/README.md`). Library or engine API → `find-docs` first. Tests only if the issue asks, written first. Never commit.
+Follow the plan file; open `agent_context/rules/code.md` only if the plan doesn't cover a case. Route sub-tasks through the `CLAUDE.md` table (UI → `create-ui`, Elements → `agent_context/assets/README.md`). Library or engine API → `find-docs` first. Tests only if the issue asks, written first. Never commit.
 
 ## 7. Done check
 
@@ -63,4 +81,4 @@ All must hold:
 
 ## 8. Report
 
-Checklist from step 7 (ticked), changed files, and what the player can now do. No commit, no PR: the real review happens on the PR with `/game-pr-review`.
+Checklist from step 7 (ticked), changed files, and what the player can now do. No commit, no PR: the real review happens on the PR with `/game-pr-review`. Keep `.claude/plans/<N>.md` until the branch is merged; the user deletes it.
