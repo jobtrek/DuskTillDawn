@@ -50,6 +50,7 @@ public partial class Hud : CanvasLayer
     private GameState _state = null!;
     private Game _game = null!;
     private bool? _isNight;
+    private int _clockMinute = -1;
     private double _sla = double.NaN;
     private int? _points;
     private string? _message;
@@ -184,7 +185,12 @@ public partial class Hud : CanvasLayer
 
     private void ShowClock(GameState state)
     {
-        _clockValue.Text = state.ClockText;
+        int minute = (int)state.MinutesSinceNightStart;
+        if (minute != _clockMinute)
+        {
+            _clockMinute = minute;
+            _clockValue.Text = state.ClockText;
+        }
 
         double hour = state.HourOfDay;
         bool night = hour >= NightStartHour || hour < NightEndHour;

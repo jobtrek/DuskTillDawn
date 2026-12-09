@@ -55,6 +55,7 @@ public partial class RackView : CanvasLayer
     private Label _hint = null!;
     private Control _stage = null!;
     private Camera3D _camera = null!;
+    private SubViewport _viewport = null!;
     private Node3D _rackStage = null!;
     private Button _back = null!;
     private Button _closeLid = null!;
@@ -135,6 +136,7 @@ public partial class RackView : CanvasLayer
         _hint = GetNode<Label>("%Hint");
         _stage = GetNode<Control>("%Stage");
         _camera = GetNode<Camera3D>("%Camera");
+        _viewport = GetNode<SubViewport>("%Stage/Viewport");
         _rackStage = GetNode<Node3D>("%RackStage");
         _back = GetNode<Button>("%Back");
         _closeLid = GetNode<Button>("%CloseLid");
@@ -153,6 +155,7 @@ public partial class RackView : CanvasLayer
         UiMotion.AddHover(_closeLid);
         _stage.GuiInput += OnStageInput;
         VisibilityChanged += OnVisibilityChanged;
+        _viewport.RenderTargetUpdateMode = Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -709,6 +712,8 @@ public partial class RackView : CanvasLayer
 
     private void OnVisibilityChanged()
     {
+        // The view stays in the scene all night but is open only a few times: render the close-up only while open.
+        _viewport.RenderTargetUpdateMode = Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
         if (!Visible)
         {
             return;

@@ -87,7 +87,7 @@ billboard_keep_scale = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_rain"]
 material = SubResource("StandardMaterial3D_rain")
-size = Vector2(0.03, 0.6)
+size = Vector2(0.04, 0.6)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
 radius = 0.25
@@ -270,11 +270,15 @@ shape = SubResource("ConcavePolygonShape3D_grrlh")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=709862064]
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="MoonLight3D" type="DirectionalLight3D" parent="." unique_id=2012649102]
 light_color = Color(0.45, 0.55, 1, 1)
 light_energy = 0.25
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="Moon" type="Node3D" parent="." unique_id=1407629838]
 visible = false
@@ -288,7 +292,7 @@ environment = SubResource("Environment_world")
 
 [node name="Rain" type="GPUParticles3D" parent="." unique_id=85633913]
 emitting = false
-amount = 4000
+amount = 2000
 lifetime = 1.2
 visibility_aabb = AABB(-20, -35, -20, 40, 40, 40)
 process_material = SubResource("ParticleProcessMaterial_rain")

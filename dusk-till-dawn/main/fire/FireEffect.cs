@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DuskTillDawn.Core;
 using Godot;
 
@@ -15,11 +16,25 @@ public partial class FireEffect : Node3D
     private GpuParticles3D _smoke = null!;
     private double _flickerTimer;
     private bool _showA = true;
+    private readonly List<GpuParticles3D> _fireParticles = [];
+    private bool? _shownBurning;
+    private bool _shownA;
 
     public override void _Ready()
     {
         _game = ((Main)GetTree().CurrentScene).Game;
         _smoke = GetNode<GpuParticles3D>("Smoke");
+        foreach (Node3D fire in Fires)
+        {
+            foreach (Node child in fire.GetChildren())
+            {
+                if (child is GpuParticles3D particles)
+                {
+                    _fireParticles.Add(particles);
+                }
+            }
+        }
+
         ShowFire(burning: false);
     }
 
@@ -41,6 +56,13 @@ public partial class FireEffect : Node3D
 
     private void ShowFire(bool burning)
     {
+        if (burning == _shownBurning && _showA == _shownA)
+        {
+            return;
+        }
+
+        _shownBurning = burning;
+        _shownA = _showA;
         foreach (Node3D flame in FlamesA)
         {
             flame.Visible = burning && _showA;
@@ -54,13 +76,11 @@ public partial class FireEffect : Node3D
         foreach (Node3D fire in Fires)
         {
             fire.Visible = burning;
-            foreach (Node child in fire.GetChildren())
-            {
-                if (child is GpuParticles3D particles)
-                {
-                    particles.Emitting = burning;
-                }
-            }
+        }
+
+        foreach (GpuParticles3D particles in _fireParticles)
+        {
+            particles.Emitting = burning;
         }
 
         _smoke.Emitting = burning;
