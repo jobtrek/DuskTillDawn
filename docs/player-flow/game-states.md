@@ -11,7 +11,7 @@ flowchart TD
     B --> C["An alert appears on the dashboard"]
     C --> D["They read the problem"]
     D --> E["They go down to the server room"]
-    E --> F["They do the incident to repair"]
+    E --> F["They fix the incident"]
     F -->|"Succeeded in time"| G["The problem is fixed<br/>They earn points"]
     F -->|"Failed or too late"| H["The server breaks down<br/>They lose points"]
     G --> I["They wait for the next alert"]
@@ -27,7 +27,7 @@ flowchart TD
 flowchart TD
     A["Both players start the game"] --> B["An attack appears<br/>on both dashboards"]
     B --> C["Both players go<br/>to the server room"]
-    C --> D["Both do the same incident<br/>at the same time"]
+    C --> D["Both fix the same incident<br/>at the same time"]
     D -->|"Player 1 finishes first"| E["Player 1 earns the points"]
     D -->|"Player 2 finishes first"| F["Player 2 earns the points"]
     D -->|"Nobody finishes in time"| G["The server breaks down<br/>Nobody wins"]

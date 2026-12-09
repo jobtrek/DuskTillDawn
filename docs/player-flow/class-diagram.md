@@ -13,7 +13,7 @@ flowchart TD
     Game["<b>Game</b> (abstract)<br/>Starts incidents<br/>Says if the game is over"]
     Solo["<b>SoloGame</b><br/>Ends after 3 failures"]
     Duo["<b>DuoGame</b><br/>Ends after the last incident<br/>Gives the winner"]
-    Player["<b>PlayerProfile</b><br/>Name, points, room<br/>Moves, does an incident"]
+    Player["<b>PlayerProfile</b><br/>Name, points, room<br/>Moves, fixes an incident"]
     Server["<b>Server</b><br/>Number, state<br/>Breaks down, gets repaired"]
     Incident["<b>Incident</b> (abstract)<br/>Alert, room, points, time<br/>Succeeded or failed"]
 

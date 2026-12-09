@@ -9,7 +9,7 @@ Completes the [game diagram](game-states.md). The incidents come from [incidents
 flowchart LR
     J1["Player 1"] --> U1(["Read an alert on the dashboard"])
     J1 --> U2(["Move between rooms"])
-    J1 --> U3(["Do an incident to repair"])
+    J1 --> U3(["Fix an incident"])
     J1 --> U4(["See their points"])
     J2["Player 2 (two-player mode)"] --> U1
     J2 --> U2
@@ -111,7 +111,7 @@ In two-player mode, both players get the same incident at the same time. The fir
 
 ## 4. Incidents per night (proposal, to validate with the team)
 
-Our six incidents mapped to the v1 incidents (`docs/game-v1.md` §8):
+Our six implemented incidents mapped to the v1 incidents (`docs/game-v1.md` §8):
 Security attack = DDoS (#2), Broken hard drive = Failing hard drive (#7),
 Overheating server and Fire = Cooling failure → fire (#6), Fake e-mail = Phishing (#8).
 Expired certificate = TLS (#1), built; its nights wait for #166.
