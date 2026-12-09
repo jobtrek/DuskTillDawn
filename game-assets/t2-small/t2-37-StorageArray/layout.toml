@@ -1,0 +1,142 @@
+# StorageArray layout, 3U 16-bay disk shelf. Front to back: drive cage (22 vox), backplane, fan wall, SAS cables, PSUs + controllers.
+# Interior parts sink from chassis.top so they sit on the tray floor (floor = 1 voxel, tray = 17).
+[palette]
+mobo = [0.02, 0.09, 0.16]
+
+[chassis]
+size = [43.75, 70.31, 13.28]
+shape = "hollow"
+thickness = 0.78
+open = ["top"]
+
+[backplane]
+on = "chassis.top"
+gap = -12.5
+size = [41.41, 0.78, 11.72]
+y = "flush-front"
+offset_y = 17.19
+
+["rack ear left"]
+on = "chassis.left"
+y = "flush-front"
+
+["rack ear right"]
+on = "chassis.right"
+y = "flush-front"
+
+["drive caddies"]
+on = "chassis.front"
+gap = -17.19
+size = [9.38, 17.19, 2.34]
+align = ["left", "bottom"]
+offset_x = 2.34
+offset_z = 0.78
+repeat = { x = 4, pitch_x = 10.16, z = 4, pitch_z = 3.12 }
+
+["caddy handles"]
+on = "chassis.front"
+gap = -0.78
+size = [4.69, 0.78, 0.78]
+align = ["left", "bottom"]
+offset_x = 3.12
+offset_z = 1.56
+repeat = { x = 4, pitch_x = 10.16, z = 4, pitch_z = 3.12 }
+
+["caddy leds"]
+on = "chassis.front"
+gap = -0.78
+size = [1.56, 0.78, 0.78]
+align = ["left", "bottom"]
+offset_x = 8.59
+offset_z = 1.56
+repeat = { x = 4, pitch_x = 10.16, z = 4, pitch_z = 3.12 }
+
+["fan modules"]
+on = "chassis.top"
+gap = -12.5
+size = [9.38, 3.12, 9.38]
+y = "flush-front"
+offset_y = 17.97
+repeat = { x = 4, pitch_x = 10.16 }
+
+["fan handles"]
+on = "chassis.top"
+gap = -3.12
+size = [6.25, 1.56, 0.78]
+y = "flush-front"
+offset_y = 18.75
+repeat = { x = 4, pitch_x = 10.16 }
+
+["sas cables"]
+on = "chassis.top"
+gap = -12.5
+size = [1.56, 33.59, 1.56]
+y = "flush-front"
+offset_y = 21.88
+repeat = { x = 4, pitch_x = 4.69 }
+
+["power supplies"]
+on = "chassis.top"
+gap = -12.5
+size = [9.38, 17.19, 5.47]
+y = "flush-back"
+repeat = { x = 2, pitch_x = 31.25 }
+
+["controller modules"]
+on = "chassis.top"
+gap = -12.5
+size = [18.75, 14.84, 5.47]
+y = "flush-back"
+repeat = { z = 2, pitch_z = 6.25 }
+
+["sas ports"]
+on = "chassis.back"
+gap = -1.56
+size = [3.12, 1.56, 1.56]
+align = "bottom"
+offset_z = 2.34
+repeat = { x = 4, pitch_x = 4.69, z = 2, pitch_z = 6.25 }
+
+["psu handles"]
+on = "chassis.back"
+gap = -0.78
+size = [4.69, 0.78, 1.56]
+align = "bottom"
+offset_z = 1.56
+repeat = { x = 2, pitch_x = 31.25 }
+
+["psu inlets"]
+on = "chassis.back"
+gap = -0.78
+size = [3.12, 0.78, 2.34]
+align = "bottom"
+offset_z = 3.12
+repeat = { x = 2, pitch_x = 31.25 }
+
+[lid]
+states = ["Closed"]
+on = "chassis.top"
+gap = -0.78
+size = [43.75, 70.31, 0.78]
+
+["lid vents"]
+states = ["Closed"]
+on = "chassis.top"
+gap = -0.78
+y = "flush-front"
+offset_y = 17.97
+repeat = { x = 12, pitch_x = 3.12 }
+
+["service label"]
+states = ["Closed"]
+on = "chassis.top"
+gap = -0.78
+size = [7.81, 5.47, 0.78]
+align = "right"
+y = "flush-back"
+offset_x = -3.12
+offset_y = -3.12
+
+[states.Failed]
+"caddy leds#6" = { key = "led_red" }
+"caddy leds#7" = { key = "led_orange" }

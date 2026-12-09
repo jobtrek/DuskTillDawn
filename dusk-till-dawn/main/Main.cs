@@ -60,6 +60,20 @@ public partial class Main : Node3D
 
     private const float MoonDistance = 900f;
 
+    // One in-game minute: the sky changes too slowly for a smaller step to show.
+    private const double SkyStepHours = 1.0 / 60;
+    private const float SkyStepRain = 0.01f;
+    private double _skyHour = double.NaN;
+    private float _skyRain;
+
+    private static readonly StringName SkyTopColor = "sky_top_color";
+    private static readonly StringName SkyHorizonColor = "sky_horizon_color";
+    private static readonly StringName SunDirection = "sun_direction";
+    private static readonly StringName SunColor = "sun_color";
+    private static readonly StringName SunSizeDegrees = "sun_size_degrees";
+    private static readonly StringName SunVisibility = "sun_visibility";
+    private static readonly StringName StarVisibility = "star_visibility";
+
     // Tunable in the Inspector (select the Main node). The daytime values live on the nodes themselves:
     // the lights' Energy and Color, and the WorldEnvironment's sky colours and energies.
     [ExportGroup("Sunrise & Sunset")]
@@ -230,13 +244,14 @@ public partial class Main : Node3D
 
     private void LaunchDebugIncident()
     {
-        Incident incident = (_debugIncidentCount % 6) switch
+        Incident incident = (_debugIncidentCount % 7) switch
         {
             0 => new BrokenDisk(_state.Servers),
             1 => new SecurityAttack(),
             2 => new OverheatingServer(),
             3 => new ElectricalFault(),
             4 => new ExpiredCertificate(_state.Certificate),
+            5 => new HardwareFailure(_state.Servers),
             _ => new Fire(),
         };
         _debugIncidentCount++;
@@ -276,18 +291,43 @@ public partial class Main : Node3D
         float whiteness = (float)Math.Clamp(sun.ElevationDegrees / SunWhiteFromDegrees, 0, 1);
         _sun.LightColor = SunHorizonColor.Lerp(Colors.White, whiteness);
 
+        // Any sky uniform change rebuilds the sky's radiance cubemap, so the sky only follows the clock in steps.
+        if (SkyIsCurrent(rain))
+        {
+            UpdateAmbient(fade, rain);
+            return;
+        }
+
         // Sky: dark at night, blue by day, with an orange horizon while the sun is low.
         Color dayHorizon = SunHorizonColor.Lerp(_daySkyHorizonColor, whiteness);
-        _skyMaterial.SetShaderParameter("sky_top_color", _rainLook.Greyed(NightSkyTopColor.Lerp(_daySkyTopColor, (float)fade), rain));
-        _skyMaterial.SetShaderParameter("sky_horizon_color", _rainLook.Greyed(NightSkyHorizonColor.Lerp(dayHorizon, (float)fade), rain));
+        _skyMaterial.SetShaderParameter(SkyTopColor, _rainLook.Greyed(NightSkyTopColor.Lerp(_daySkyTopColor, (float)fade), rain));
+        _skyMaterial.SetShaderParameter(SkyHorizonColor, _rainLook.Greyed(NightSkyHorizonColor.Lerp(dayHorizon, (float)fade), rain));
 
         // Sun disk at its real position (not the clamped beam), stars come out as the daylight fades.
-        _skyMaterial.SetShaderParameter("sun_direction", SkyDirection(sun.AzimuthDegrees, sun.ElevationDegrees));
-        _skyMaterial.SetShaderParameter("sun_color", _sun.LightColor);
-        _skyMaterial.SetShaderParameter("sun_size_degrees", MoonSizeDegrees);
-        _skyMaterial.SetShaderParameter("sun_visibility", DiskVisibility(sun.IsUp, sun.ElevationDegrees));
-        _skyMaterial.SetShaderParameter("star_visibility", 1f - (float)fade);
+        _skyMaterial.SetShaderParameter(SunDirection, SkyDirection(sun.AzimuthDegrees, sun.ElevationDegrees));
+        _skyMaterial.SetShaderParameter(SunColor, _sun.LightColor);
+        _skyMaterial.SetShaderParameter(SunSizeDegrees, MoonSizeDegrees);
+        _skyMaterial.SetShaderParameter(SunVisibility, DiskVisibility(sun.IsUp, sun.ElevationDegrees));
+        _skyMaterial.SetShaderParameter(StarVisibility, 1f - (float)fade);
 
+        UpdateAmbient(fade, rain);
+    }
+
+    private bool SkyIsCurrent(float rain)
+    {
+        double hour = _state.HourOfDay;
+        if (Math.Abs(hour - _skyHour) < SkyStepHours && Math.Abs(rain - _skyRain) < SkyStepRain)
+        {
+            return true;
+        }
+
+        _skyHour = hour;
+        _skyRain = rain;
+        return false;
+    }
+
+    private void UpdateAmbient(double fade, float rain)
+    {
         // By day the ambient light comes from the sky. At night the sky is almost black, so it blends
         // to a fixed moonlit blue instead: dark, but bright enough to see where you are going.
         _environment.AmbientLightSkyContribution = (float)fade;

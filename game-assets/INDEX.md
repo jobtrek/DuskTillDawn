@@ -15,6 +15,9 @@ Priority: **V1** = needed for the first playable. **UP** = needed when that upgr
 | [t1-06](t1-tiny/t1-06-Mug/spec.md) | **Mug** | Control + Basement | 11×8×9 → 14×10×12 | F | _Full, _Empty | handle, rim · coffee surface, logo label, base ring, chip wear | V1 |
 | [t1-07](t1-tiny/t1-07-HardDrive/spec.md) | **HardDrive** | Basement | 10×15×3 → 13×19×4 | F | _Healthy, _Failed | metal casing, label, label text lines · green pcb layer, corner screws, black connector block, gold connector pins, status led | V1 |
 | [t1-08](t1-tiny/t1-08-PhotoFrame/spec.md) | **PhotoFrame** | Basement | 12×4×15 → 15×5×19 | F | one | frame, stand · photo, pet | UP |
+| [t1-09](t1-tiny/t1-09-CpuChip/spec.md) | **CpuChip** | Basement | 9.4×7.8×2.3 → 12×10×3 | F | _Healthy, _Failed | heat spreader, retention frame, socket lever · gold contacts, corner mark, spreader label, socket led | V1 |
+| [t1-10](t1-tiny/t1-10-RamModule/spec.md) | **RamModule** | Basement | 13.3×3.1×1.6 → 17×4×2 | F | _Healthy, _Failed | memory chips, gold edge contacts · label, status tick | V1 |
+| [t1-11](t1-tiny/t1-11-CoolingFan/spec.md) | **CoolingFan** | Basement | 8×8×3.1 → 10×10×4 | F | _Spinning, _Failed | blades, blade cross · corner screws, hub cap, status LED, cable plug | V1 |
 
 ## T2: Small (15-60 cm)
 
@@ -54,6 +57,9 @@ Priority: **V1** = needed for the first playable. **UP** = needed when that upgr
 | [t2-32](t2-small/t2-32-Scanner/spec.md) | **Scanner** | Basement | 50×39.06×46.88 → 64×50×60 | F | one | turntable, scan head, control panel · lens, laser emitter, start button, stop button, warning sticker, base label | V1 |
 | [t2-33](t2-small/t2-33-Package/spec.md) | **Package** | Basement | 40.62×31.25×25 → 26×20×16 | S | one | tape · label, label text, fragile mark | V1 |
 | [t2-34](t2-small/t2-34-WarningSign/spec.md) | **WarningSign** | Generator | 37.5×4.69×50 → 24×3×32 | S | one | header, hazard triangle · header text, flame icon, text lines, border, bolts | V1 |
+| [t2-35](t2-small/t2-35-ServerNode/spec.md) | **ServerNode** | Basement | 48.4×70.3×8.6 → 62×90×11 | F | _Open, _Closed | rack ear left, rack ear right, drive carriers, fan modules, cpu heatsinks, power supplies, dimm boards, pcie risers, lid · carrier seams, carrier latches, carrier leds, fan rotors, dimm chips, heatsink fins, psu handles, psu inlets, rear ports, lid vents, service label | V1 |
+| [t2-36](t2-small/t2-36-NetworkSwitch/spec.md) | **NetworkSwitch** | Basement | 48.4×29.7×4.7 → 62×38×6 | F | _On, _Off, _Failed | rack ear left, rack ear right, rj45 ports, sfp cages · link leds, status leds, ear slots, top vents, label, rear fan grilles, rear inlet | V1 |
+| [t2-37](t2-small/t2-37-StorageArray/spec.md) | **StorageArray** | Basement | 48.4×70.3×13.3 → 62×90×17 | F | _Open, _Closed, _Failed | rack ear left, rack ear right, drive caddies, fan modules, power supplies, controller modules, lid · caddy handles, caddy leds, fan handles, sas cables, sas ports, psu handles, psu inlets, lid vents, service label | V1 |
 
 ## T3: Medium (60 cm-1.3 m)
 
@@ -78,6 +84,7 @@ Priority: **V1** = needed for the first playable. **UP** = needed when that upgr
 | [t3-17](t3-medium/t3-17-Vines/spec.md) | **Vines** | All | 22×3×120 → 28×4×154 | F | one | stem, leaf left, leaf right · bud | UP |
 | [t3-18](t3-medium/t3-18-InspectionBench/spec.md) | **InspectionBench** | Basement | 175×75×140.62 → 112×48×90 | S | one | drawer unit, pegboard, mat, light bar · drawer handle, hooks, outlet panel, power led, alarm led, label plate, label mark | V1 |
 | [t3-18](t3-medium/t3-18-WarehouseRack/spec.md) | **WarehouseRack** | Basement | 120×60×180 → 77×38×115 | S | one | decks · side ties, side ties, load labels | UP |
+| [t3-19](t3-medium/t3-19-ServerRack/spec.md) | **ServerRack** | Basement | 60.9×79.7×120.3 → 78×102×154 | F | _Ok, _Warn, _Failed | casters, top plate, side panels, rack rails, blanking panels · rail holes, storage drives, storage leds, server drives, server leds, switch ports, switch leds, top led, rack label | V1 |
 
 ## T4: Large (over 1.3 m)
 

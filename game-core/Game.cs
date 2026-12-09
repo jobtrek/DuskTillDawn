@@ -167,6 +167,46 @@ public sealed class Game
         return false;
     }
 
+    public HardwareFailure? FailureIn(Server server)
+    {
+        return _incidents
+            .OfType<HardwareFailure>()
+            .FirstOrDefault(failure => failure.State == IncidentState.Running && failure.Server == server);
+    }
+
+    // Swapping a healthy part fixes nothing but costs nothing either: the player just sees the part was fine.
+    public bool SwapPart(PlayerProfile player, Server server, ServerPart part)
+    {
+        if (player.IsBusy || FailureIn(server) is not { } failure || failure.Part != part)
+        {
+            return false;
+        }
+
+        bool fixedIt = failure.Repair(player, PlayerAction.ReplacePart);
+        RefreshServerStatus();
+        return fixedIt;
+    }
+
+    public BrokenDisk? DiskFailedIn(Server server)
+    {
+        return _incidents
+            .OfType<BrokenDisk>()
+            .FirstOrDefault(disk => disk.State == IncidentState.Running && disk.Targets.Contains(server));
+    }
+
+    // The dead drive sits in one Server: a spare slid into any other Server fixes nothing.
+    public bool SwapDisk(PlayerProfile player, Server server)
+    {
+        if (player.IsBusy || DiskFailedIn(server) is not { } disk)
+        {
+            return false;
+        }
+
+        bool fixedIt = disk.Repair(player, PlayerAction.ReplaceDisk);
+        RefreshServerStatus();
+        return fixedIt;
+    }
+
     public IEnumerable<SolarPanel> BrokenPanels => _incidents
         .OfType<DamagedSolarPanel>()
         .Where(c => c.State == IncidentState.Running && c.Target != null)

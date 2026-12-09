@@ -25,6 +25,9 @@
 [ext_resource type="AudioStream" path="res://main/weather/sounds/thunder_sounds.tres" id="108_thunder"]
 [ext_resource type="PackedScene" path="res://main/solar_repair/panel_repair_spot.tscn" id="109_panelspot"]
 [ext_resource type="Shader" uid="uid://dak754rs84iae" path="res://main/sky/sky.gdshader" id="sky_shader"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Ok.glb" id="110_rackok"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Warn.glb" id="111_rackwarn"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Failed.glb" id="112_rackfailed"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_v0o3d"]
 size = Vector2(300, 300)
@@ -84,7 +87,7 @@ billboard_keep_scale = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_rain"]
 material = SubResource("StandardMaterial3D_rain")
-size = Vector2(0.03, 0.6)
+size = Vector2(0.04, 0.6)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
 radius = 0.25
@@ -267,11 +270,15 @@ shape = SubResource("ConcavePolygonShape3D_grrlh")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=709862064]
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="MoonLight3D" type="DirectionalLight3D" parent="." unique_id=2012649102]
 light_color = Color(0.45, 0.55, 1, 1)
 light_energy = 0.25
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="Moon" type="Node3D" parent="." unique_id=1407629838]
 visible = false
@@ -285,7 +292,7 @@ environment = SubResource("Environment_world")
 
 [node name="Rain" type="GPUParticles3D" parent="." unique_id=85633913]
 emitting = false
-amount = 4000
+amount = 2000
 lifetime = 1.2
 visibility_aabb = AABB(-20, -35, -20, 40, 40, 40)
 process_material = SubResource("ParticleProcessMaterial_rain")
@@ -1769,8 +1776,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7328796, 2.159728, -7.49043
 
 [node name="BatteryRackFrame_001" parent="Company" index="9" unique_id=1811371524]
 transform = Transform3D(-0.99914134, 0, 0.04143116, 0, 1, 0, -0.04143116, 0, -0.99914134, 0.22677612, -3.187932, -3.0777512)
+visible = false
 
-[node name="FireParticles2" parent="Company/BatteryRackFrame_001" index="0" unique_id=543384121 instance=ExtResource("104_fireparticles")]
+[node name="ServerRack" type="Node3D" parent="Company" unique_id=1702548801]
+transform = Transform3D(-0.99914134, 0, 0.04143116, 0, 1, 0, -0.04143116, 0, -0.99914134, 0.22677612, -3.187932, -3.0777512)
+
+[node name="ServerRack_Ok" parent="Company/ServerRack" unique_id=1702548802 instance=ExtResource("110_rackok")]
+
+[node name="ServerRack_Warn" parent="Company/ServerRack" unique_id=1702548803 instance=ExtResource("111_rackwarn")]
+visible = false
+
+[node name="ServerRack_Failed" parent="Company/ServerRack" unique_id=1702548804 instance=ExtResource("112_rackfailed")]
+visible = false
+
+[node name="FireParticles2" parent="Company/ServerRack" unique_id=543384121 instance=ExtResource("104_fireparticles")]
 transform = Transform3D(0.99998957, 0, -0.0046221428, 0, 1, 0, 0.0046221428, 0, 0.99998957, 0.014762878, 0.86288846, 0.011035919)
 
 [node name="BatteryRackFrame_002" parent="Company" index="10" unique_id=1082971824]
@@ -1893,9 +1912,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -3.32, 0.00345230
 
 [node name="HardDrive_Failed" parent="Company" index="49" unique_id=1589881995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2268, -2.0077, -3.0778)
+visible = false
 
 [node name="HardDrive_Healthy" parent="Company" index="50" unique_id=1968775980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2268, -2.0077, -3.0778)
+visible = false
 
 [node name="HeadphonesThermos" parent="Company" index="51" unique_id=1561658263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.465416, -2.7043724, -8.197187)
@@ -2264,8 +2285,11 @@ shape = SubResource("BoxShape3D_rooframpTip")
 
 [node name="Dashboard" parent="." unique_id=1702548749 instance=ExtResource("100_dashboard")]
 
-[node name="DiskRepairSpot" parent="." unique_id=1702548750 node_paths=PackedStringArray("HealthyDisk", "FailedDisk") instance=ExtResource("101_diskspot")]
+[node name="DiskRepairSpot" parent="." unique_id=1702548750 node_paths=PackedStringArray("RackOk", "RackWarn", "RackFailed", "HealthyDisk", "FailedDisk") instance=ExtResource("101_diskspot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.2344, 0.9823, 22.9703)
+RackOk = NodePath("../Company/ServerRack/ServerRack_Ok")
+RackWarn = NodePath("../Company/ServerRack/ServerRack_Warn")
+RackFailed = NodePath("../Company/ServerRack/ServerRack_Failed")
 HealthyDisk = NodePath("../Company/HardDrive_Healthy")
 FailedDisk = NodePath("../Company/HardDrive_Failed")
 
@@ -2286,7 +2310,7 @@ FireSpot = NodePath("../Company/BatteryRackFrame_002/FireParticles")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.8968, -0.182, 22.9587)
 FlamesA = [NodePath("../Company/FlameLarge_A"), NodePath("../Company/FlameSmall_A")]
 FlamesB = [NodePath("../Company/FlameLarge_B"), NodePath("../Company/FlameSmall_B")]
-Fires = [NodePath("../Company/BatteryRackFrame_002/FireParticles"), NodePath("../Company/BatteryRackFrame_001/FireParticles2")]
+Fires = [NodePath("../Company/BatteryRackFrame_002/FireParticles"), NodePath("../Company/ServerRack/FireParticles2")]
 
 [editable path="Basement_Levels"]
 [editable path="roof"]

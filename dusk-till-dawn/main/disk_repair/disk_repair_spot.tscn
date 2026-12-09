@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://main/disk_repair/DiskRepairSpot.cs" id="1_spot"]
 [ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="2_prompt"]
 [ext_resource type="PackedScene" path="res://main/rack_choice_ui/rack_choice.tscn" id="3_choice"]
+[ext_resource type="PackedScene" path="res://main/rack_view_ui/rack_view.tscn" id="4_view"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
 size = Vector3(1.8, 2.5, 1.8)
@@ -19,3 +20,5 @@ shape = SubResource("BoxShape3D_zone")
 Text = "Press E to use the rack"
 
 [node name="RackChoice" parent="." instance=ExtResource("3_choice")]
+
+[node name="RackView" parent="." instance=ExtResource("4_view")]
