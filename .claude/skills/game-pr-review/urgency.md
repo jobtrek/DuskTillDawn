@@ -20,14 +20,14 @@ Check top to bottom. The first match wins. If the finding sits between two level
 - A linked issue's "done when" is not met
 
 **Fix in PR**
-- A `agent_context/rules/code.md` rule is broken (braces, comments, scene ownership)
+- A `context/rules/code.md` rule is broken (braces, comments, scene ownership)
 - A doc contradicts the code or another doc
 - A map is not updated for a changed feature, file, folder or term
 - A linked issue's to-do item is missing and the PR gives no reason
 - The PR links no issue
 
 **Follow-up**
-- An `agent_context/` file is over 40 lines
+- An `context/` file is over 40 lines
 - Naming or structure that will hurt later
 
 Nits a linter catches still get no comment.

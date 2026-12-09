@@ -1,7 +1,7 @@
 # Asset pipeline (`game-assets/`)
 
 Turns a hand-written description of each Element into a voxel model for Godot.
-Terms (Element, Spec, Part, Layout, Grid, State, Tier): [CONTEXT.md](../../CONTEXT.md).
+Terms (Element, Spec, Part, Layout, Grid, State, Tier): [CONTEXT.md](../glossary.md).
 
 ```
 game-assets/<tier>/<id>-<Name>/spec.md      what the Parts are (hand-owned, ≤40 lines)

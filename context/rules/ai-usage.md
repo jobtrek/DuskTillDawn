@@ -15,7 +15,7 @@ The team must understand everything an agent produces.
 
 ## Keep output small
 
-- One AI answer: max 30 lines, no filler. One `agent_context/` file: max 40 lines.
+- One AI answer: max 30 lines, no filler. One `context/` file: max 40 lines.
 - Docs: short, plain English. No duplicated decisions. Small PRs, no giant diffs.
 - Anything AI-generated that goes into the repo gets a pair review before merge.
 
@@ -32,7 +32,7 @@ Build only v1 (`docs/game-v1.md`). `docs/ideas/` is parked: do not build it.
 ## Keep docs in sync
 
 1. New or moved feature, file, folder, system or term: in the same change, update every
-   map that names it (`where-to-change.md`, `overview.md`, `README.md`, `CONTEXT.md`).
+   map that names it (`where-to-change.md`, `overview.md`, `README.md`, `context/glossary.md`).
 2. A file would pass 40 lines: split the topic into a new file, index it in `README.md`.
 3. Human-owned `docs/` files are stale: tell the user, never edit them.
 4. Docs and code disagree: tell the user right away, both claims with `file:line` and which

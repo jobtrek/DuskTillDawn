@@ -30,7 +30,7 @@ Paths from the repo root. `dtd/` = `dusk-till-dawn/`. Open these first, search o
 | A 3D model (Element) | `game-assets/<tier>/<id>-<Name>/` → read [../assets/README.md](../assets/README.md) |
 | Voxel SDK checks and build | `game-assets/sdk/src/voxel_sdk/` |
 | CI | `.github/workflows/ci.yml` |
-| Words and their meaning | `CONTEXT.md` |
+| Words and their meaning | `context/glossary.md` |
 | v1 numbers (rates, prices, nights) | `docs/game-v1.md` (human-owned) |
 
 Not found here? Add the row after you find it.

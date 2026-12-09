@@ -1,7 +1,7 @@
 # Agent context
 
 Everything an agent needs to work on DuskTillDawn. One topic per file, 40 lines max.
-Read this index, then open only the file your task needs. Terms: [CONTEXT.md](../CONTEXT.md).
+Read this index, then open only the file your task needs. Terms: [CONTEXT.md](glossary.md).
 
 ## Always
 

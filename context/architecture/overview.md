@@ -7,7 +7,7 @@ DuskTillDawn/
 ├─ game-assets/        Voxel Elements (spec + layout) and the voxel SDK → asset-pipeline.md
 ├─ scripts/            One-off and dev scripts                          → ci-and-tools.md
 ├─ docs/               Human-owned: contract, game-v1, ADRs, specs, ideas
-├─ agent_context/      This folder: rules and maps for agents
+├─ context/      This folder: rules and maps for agents
 └─ .claude/skills/     Project skills: create-ui, create-feature, blender-voxel-py, csharp-godot, game-pr-review
 ```
 
