@@ -14,7 +14,7 @@ public sealed class PhishingEmail(double durationSeconds = 120)
     : Incident("New urgent message", Room.Control, points: 100, durationSeconds)
 {
     // Warning for the first fifth of its time, Escalated for the last fifth: 24 s and 96 s of the usual 2 min,
-    // so a shorter one (the demo run's Hard step) goes through every stage too.
+    // so a shorter one goes through every stage too.
     private const double ActiveFraction = 0.2;
     private const double EscalatedFraction = 0.8;
     private const double ActiveSlaDrainPerMinute = 0.04;

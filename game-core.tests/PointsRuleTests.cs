@@ -48,22 +48,6 @@ public class PointsRuleTests
     }
 
     [Fact]
-    public void In_a_duo_game_a_failure_costs_both_players()
-    {
-        var first = new PlayerProfile("Bilal");
-        var second = new PlayerProfile("Thomas");
-        first.EarnPoints(200);
-        second.EarnPoints(200);
-        var game = new DuoGame(first, second, challengeCount: 2);
-        game.Launch(new SecurityAttack());
-
-        game.Tick(60);
-
-        Assert.Equal(125, first.Points);
-        Assert.Equal(125, second.Points);
-    }
-
-    [Fact]
     public void Points_never_go_below_zero()
     {
         var player = new PlayerProfile("Bilal");

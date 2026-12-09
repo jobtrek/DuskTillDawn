@@ -9,12 +9,11 @@ Paths from the repo root. `dtd/` = `dusk-till-dawn/`. Open these first, search o
 | Clock, night/day hours, time speed | `game-core/GameState.cs` (constants at top); debug speed: `scripts/run-fast.sh`; balancing log (`user://night_logs/*.csv`): `game-core/NightLog.cs` |
 | Incidents | `game-core/Incident.cs`, one file per incident (`Fire.cs`, …); rules in `docs/player-flow/challenges.md`; Servers and Clients they hit: `game-core/Servers/` |
 | Incident spawn rate / which incident spawns (random order) / per night | `game-core/IncidentSpawner.cs` / `game-core/IncidentPool.cs` / `game-core/NightPlan.cs`; current night in `dtd/main/Main.cs` |
-| Demo run: 3 Incidents easy → hard (Fire, traffic attack, Phishing mail), order, time limits | `game-core/ChallengeLadder.cs` (`Demo`) |
 | Cooling failure steps (when it counts as fixed: below 32 °C, servers running) | `game-core/OverheatingServer.cs` (`IsRecovered`); Recovering state: `game-core/Incident.cs`; the tutorial's guided steps: `game-core/GuidedOverheating.cs`; rule in `docs/player-flow/challenges.md` |
 | Player name, points, held item, busy time | `game-core/PlayerProfile.cs` |
 | Points rule (fast bonus, failure penalty) | `game-core/PointsRule.cs`; rule in `docs/player-flow/challenges.md` |
 | Wrong repair action: busy time (5 s), which repairs a busy player cannot do | `game-core/Game.cs` (`WrongActionBusySeconds`, `Repair`, `RenewCertificate`) |
-| Game modes (solo, duo), end of game, winner | `game-core/Game.cs`, `SoloGame.cs`, `DuoGame.cs` |
+| Game modes (solo), end of game | `game-core/Game.cs`, `SoloGame.cs` |
 | Weather kinds, chances, rain strength, strike rate | `game-core/Weather.cs`, `WeatherSystem.cs`; strike hits a panel: `LightningDamage.cs` |
 | Rain look, light dim, rain sound, lightning flash + thunder | `dtd/main/weather/Rain.cs`, `RainLook.cs` (Inspector values), `RainSound.cs`, `Lightning.cs`, `LightningBolt.cs` (bolt onto the hit panel); sounds in `weather/sounds/` (thunder clips: `thunder_sounds.tres`; sources: `CREDITS.md`) |
 | Sun, moon, sky colours | `game-core/SunPosition.cs`, `MoonPosition.cs`; visuals in `dtd/main/Main.cs`, `dtd/main/sky/sky.gdshader` |
