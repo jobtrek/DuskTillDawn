@@ -1,0 +1,187 @@
+direction: right
+
+title: |md
+  # game-core classes
+  Namespace `DuskTillDawn.Core`. Arrows: inheritance (hollow) and "has / uses".
+| {near: top-center}
+
+GameState: {
+  shape: class
+  "+Sla": double
+  "+Points": int
+  "+Status": NightStatus
+  "+HourOfDay": double
+  "+Tick(realSeconds)"
+  "+ReceiveWarning(incident)"
+  "+DrainSla(percent)"
+  "+RestoreSla(percent)"
+  "+LosePoints(points)"
+}
+
+Game: "Game (abstract)" {
+  shape: class
+  "+Challenges": IReadOnlyList
+  "+Failures": int
+  "+Solved": int
+  "+IsLost": bool
+  "+Launch(challenge)"
+  "+Repair(player, action): bool"
+  "+RubPanel(...)"
+  "+PutOutPanel(...)"
+  "+PlacePiece(...)"
+  "+Tick(seconds)"
+}
+SoloGame: {
+  shape: class
+  "+MaxFailures = 3"
+}
+DuoGame: "DuoGame (parked)" {
+  shape: class
+}
+SoloGame -> Game: {target-arrowhead.shape: triangle}
+DuoGame -> Game: {target-arrowhead.shape: triangle}
+
+Challenge: "Challenge (abstract)" {
+  shape: class
+  "+Alert": string
+  "+Room": Room
+  "+Points": int
+  "+State": ChallengeState
+  "+TimeRemaining": double
+  "+Targets": "Server[]"
+  "+SlaDrainPerMinute": double
+  "+Hit(servers)"
+  "+Repair(player, action): bool"
+}
+Incidents: "9 Incidents" {
+  shape: class
+  "BrokenDisk"
+  "SecurityAttack"
+  "OverheatingServer"
+  "ElectricalFault"
+  "Fire"
+  "UnpluggedCable"
+  "PhishingEmail"
+  "DamagedSolarPanel"
+  "ExpiredCertificate"
+}
+Incidents -> Challenge: {target-arrowhead.shape: triangle}
+
+Spawning: {
+  NightPlan: {shape: class; +SpawnIntervalSeconds; +FakeEmails; +Kinds}
+  ChallengeSpawner: {shape: class; +Tick(seconds)}
+  StoreInstancesOfIncidents: {shape: class; +PickRandom()}
+  PhishingIncidents: {shape: class; +Report(mailId); +SendNow()}
+  ElectricalFaultRisk: {shape: class; +Tick(seconds, powerDraw)}
+  LightningDamage: {shape: class}
+}
+
+PlayerProfile: {
+  shape: class
+  "+Name": string
+  "+Points": int
+  "+HeldItem": HeldItem
+  "+IsBusy": bool
+  "+MakeBusy(seconds)"
+}
+
+ServerRoom: {
+  shape: class
+  "+Heat": double
+  "+Battery": double
+  "+Traffic": double
+  "+Status": ServerStatus
+  "+Tick(...)"
+  "+TryReboot()"
+  "+TryGracefulShutdown()"
+  "+TryTurnOnEcoMode()"
+}
+ServerRack: {
+  shape: class
+  "+PickRandom(): Server"
+}
+Server: {
+  shape: class
+  "+Name"
+  "+Clients"
+  "+Status": ServerHealth
+}
+Certificate: {
+  shape: class
+  "+DaysLeft"
+  "+Expire()"
+  "+Renew()"
+}
+SolarArray: {
+  shape: class
+  "+PickRandom()"
+  "+Output(broken)"
+}
+SolarPanel: {
+  shape: class
+  "+Cleanliness"
+  "+Rub(patch)"
+}
+DirtPatch: {shape: class}
+PanelPiece: {shape: class}
+WeatherSystem: {
+  shape: class
+  "+Kind": WeatherKind
+  "+LightningStruck"
+}
+Inbox: {
+  shape: class
+  "+Mails"
+}
+Mail: {
+  shape: class
+  "+Kind": MailKind
+}
+Tutorial: {
+  shape: class
+  "+Step": TutorialStep
+}
+GuidedOverheating: {
+  shape: class
+  "+Step": GuidedStep
+}
+ValueHistory: {
+  shape: class
+  "+Samples"
+}
+NightReport: {
+  shape: class
+  "+Survived"
+  "+SlaLeft"
+  "+Solved"
+  "+Failed"
+}
+
+GameState -> ServerRoom
+GameState -> ServerRack
+GameState -> SolarArray
+GameState -> Certificate
+GameState -> WeatherSystem
+GameState -> Inbox
+GameState -> Tutorial
+GameState -> PlayerProfile
+GameState -> ValueHistory: "5 histories"
+ServerRack -> Server: 8
+SolarArray -> SolarPanel: 9
+SolarPanel -> DirtPatch: "3-5"
+Inbox -> Mail
+Tutorial -> GuidedOverheating
+Game -> PlayerProfile
+Game -> Challenge: runs
+Challenge -> Server: Targets
+Incidents.DamagedSolarPanel -> PanelPiece: "2-4"
+Incidents.DamagedSolarPanel -> SolarPanel: Target
+Spawning.ChallengeSpawner -> Game: Launch
+Spawning.ChallengeSpawner -> Spawning.StoreInstancesOfIncidents
+Spawning.NightPlan -> Spawning.ChallengeSpawner: configures
+Spawning.PhishingIncidents -> Game
+Spawning.PhishingIncidents -> GameState
+Spawning.ElectricalFaultRisk -> Game
+Spawning.LightningDamage -> Game
+Spawning.LightningDamage -> WeatherSystem
+Spawning.LightningDamage -> SolarArray
