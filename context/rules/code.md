@@ -16,8 +16,11 @@ Hard rules. CI enforces some of them; the rest are on you.
   Godot node. Nodes show state and forward player actions.
 - Player actions go through methods (e.g. `player.TryFix(incident)`), not from
   input code straight into state.
-- UI: the App emits signals, a Controller decides (see
-  [architecture/godot-project.md](../architecture/godot-project.md)).
+- `game-core` has no Godot types. State changes through methods (`DrainSla`, `Tick`),
+  not public setters. Godot reads it through `Main.State`.
+- UI is App + Controller. `*App.cs` (Control) only shows values and emits signals.
+  `*Controller.cs` (Node) listens to those signals, calls `GameState` methods and
+  pushes values back into the App. Only one app window is open at a time.
 
 ## Scenes
 
