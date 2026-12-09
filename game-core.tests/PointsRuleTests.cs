@@ -24,18 +24,18 @@ public class PointsRuleTests
     [Fact]
     public void A_repair_with_exactly_half_the_time_left_is_still_fast()
     {
-        var challenge = new BrokenDisk();
+        var incident = new BrokenDisk();
         var player = new PlayerProfile("Bilal");
-        challenge.Start();
+        incident.Start();
 
-        challenge.Tick(30);
-        challenge.Repair(player, PlayerAction.ReplaceDisk);
+        incident.Tick(30);
+        incident.Repair(player, PlayerAction.ReplaceDisk);
 
         Assert.Equal(150, player.Points);
     }
 
     [Fact]
-    public void A_failure_removes_half_the_challenge_points()
+    public void A_failure_removes_half_the_incident_points()
     {
         var player = new PlayerProfile("Bilal");
         player.EarnPoints(200);

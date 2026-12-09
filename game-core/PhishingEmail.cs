@@ -11,7 +11,7 @@ public enum PhishingStage
 // Ignored, it gets worse (docs/game-v1.md §7): no damage while it is a Warning, the SLA drains once it is
 // Active, and the drain doubles once it is Escalated. Reported early, it pays the fast repair bonus.
 public sealed class PhishingEmail(double durationSeconds = 120)
-    : Challenge("New urgent message", Room.Control, points: 100, durationSeconds)
+    : Incident("New urgent message", Room.Control, points: 100, durationSeconds)
 {
     // Warning for the first fifth of its time, Escalated for the last fifth: 24 s and 96 s of the usual 2 min,
     // so a shorter one (the demo run's Hard step) goes through every stage too.

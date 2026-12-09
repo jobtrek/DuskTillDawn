@@ -2,41 +2,41 @@ using System;
 
 namespace DuskTillDawn.Core;
 
-// Keeps the player busy: a new challenge every interval, the kinds taken in turn.
+// Keeps the player busy: a new incident every interval, the kinds taken in turn.
 // A kind never runs twice at once, and a kind that just ended waits one full interval before it comes back,
 // so a fixed incident does not reappear right after the player fixed it.
 // The game gives it a single kind that picks an incident at random, so only one spawned incident runs at a time
 // (a Fake e-mail from a Phishing mail can run beside it). v1 lets two incidents overlap only on the final night.
-public sealed class ChallengeSpawner
+public sealed class IncidentSpawner
 {
     public const double DefaultIntervalSeconds = 20;
     private const double RoundingMargin = 1e-9;
 
     private readonly Game _game;
-    private readonly Func<Challenge>[] _kinds;
-    private readonly Challenge?[] _lastOfKind;
+    private readonly Func<Incident>[] _kinds;
+    private readonly Incident?[] _lastOfKind;
     private readonly double[] _lastEndedAt;
     private double _elapsedSeconds;
     private double _secondsSinceLast;
     private int _nextKind;
 
-    public ChallengeSpawner(Game game, params Func<Challenge>[] kinds)
+    public IncidentSpawner(Game game, params Func<Incident>[] kinds)
         : this(game, DefaultIntervalSeconds, kinds)
     {
     }
 
-    public ChallengeSpawner(Game game, double intervalSeconds, params Func<Challenge>[] kinds)
+    public IncidentSpawner(Game game, double intervalSeconds, params Func<Incident>[] kinds)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(intervalSeconds);
         if (kinds.Length == 0)
         {
-            throw new ArgumentException("Give at least one kind of challenge.", nameof(kinds));
+            throw new ArgumentException("Give at least one kind of incident.", nameof(kinds));
         }
 
         _game = game;
         IntervalSeconds = intervalSeconds;
         _kinds = kinds;
-        _lastOfKind = new Challenge?[kinds.Length];
+        _lastOfKind = new Incident?[kinds.Length];
         _lastEndedAt = new double[kinds.Length];
     }
 
@@ -51,7 +51,7 @@ public sealed class ChallengeSpawner
             return;
         }
 
-        NoteEndedChallenges();
+        NoteEndedIncidents();
         _elapsedSeconds += seconds;
         _secondsSinceLast += seconds;
 
@@ -63,12 +63,12 @@ public sealed class ChallengeSpawner
         }
     }
 
-    // A Recovering challenge counts as done here: the player's part is over, so the next Incident keeps coming.
-    private void NoteEndedChallenges()
+    // A Recovering incident counts as done here: the player's part is over, so the next Incident keeps coming.
+    private void NoteEndedIncidents()
     {
         for (var i = 0; i < _kinds.Length; i++)
         {
-            if (_lastOfKind[i] is { State: ChallengeState.Succeeded or ChallengeState.Failed or ChallengeState.Recovering }
+            if (_lastOfKind[i] is { State: IncidentState.Succeeded or IncidentState.Failed or IncidentState.Recovering }
                 && double.IsNaN(_lastEndedAt[i]))
             {
                 _lastEndedAt[i] = _elapsedSeconds;
@@ -86,10 +86,10 @@ public sealed class ChallengeSpawner
                 continue;
             }
 
-            Challenge challenge = _kinds[kind]();
-            _lastOfKind[kind] = challenge;
+            Incident incident = _kinds[kind]();
+            _lastOfKind[kind] = incident;
             _lastEndedAt[kind] = double.NaN;
-            _game.Launch(challenge);
+            _game.Launch(incident);
             _nextKind = (kind + 1) % _kinds.Length;
             return;
         }
@@ -97,7 +97,7 @@ public sealed class ChallengeSpawner
 
     private bool IsAvailable(int kind, double now)
     {
-        Challenge? last = _lastOfKind[kind];
+        Incident? last = _lastOfKind[kind];
         if (last == null)
         {
             return true;

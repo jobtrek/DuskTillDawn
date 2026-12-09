@@ -3,7 +3,7 @@ using DuskTillDawn.Core;
 using Godot;
 
 /// <summary>
-/// Small HUD panel (top right): points, failures out of 3 and every running or recovering challenge with its room and timer.
+/// Small HUD panel (top right): points, failures out of 3 and every running or recovering incident with its room and timer.
 /// Main calls ShowGame every frame while the dashboard is visible. The dashboard only reads the game and the room; it never changes them.
 /// </summary>
 public partial class Dashboard : CanvasLayer
@@ -41,7 +41,7 @@ public partial class Dashboard : CanvasLayer
     {
         ShowPoints(game.Players[0].Points);
         ShowFailures(game.Failures, game.IsLost);
-        ShowAlerts(game.Challenges, room);
+        ShowAlerts(game.Incidents, room);
     }
 
     private void ShowPoints(int points)
@@ -80,14 +80,14 @@ public partial class Dashboard : CanvasLayer
         }
     }
 
-    private void ShowAlerts(IReadOnlyList<Challenge> challenges, ServerRoom room)
+    private void ShowAlerts(IReadOnlyList<Incident> incidents, ServerRoom room)
     {
         int shown = 0;
-        for (int i = 0; i < challenges.Count; i++)
+        for (int i = 0; i < incidents.Count; i++)
         {
-            Challenge challenge = challenges[i];
+            Incident incident = incidents[i];
             // A recovering Incident is not Resolved yet, so it stays listed until the room is back to normal.
-            if (challenge.State is not (ChallengeState.Running or ChallengeState.Recovering))
+            if (incident.State is not (IncidentState.Running or IncidentState.Recovering))
             {
                 continue;
             }
@@ -97,7 +97,7 @@ public partial class Dashboard : CanvasLayer
                 _rows.Add(new AlertRow(_alertList));
             }
 
-            _rows[shown].Show(challenge, room);
+            _rows[shown].Show(incident, room);
             shown++;
         }
 
@@ -136,7 +136,7 @@ public partial class Dashboard : CanvasLayer
         private readonly Label _alert;
         private readonly Label _room;
         private readonly Label _time;
-        private Challenge? _challenge;
+        private Incident? _incident;
         private int _seconds = -1;
         private string? _waitLabel;
 
@@ -155,19 +155,19 @@ public partial class Dashboard : CanvasLayer
             parent.AddChild(_box);
         }
 
-        public void Show(Challenge challenge, ServerRoom room)
+        public void Show(Incident incident, ServerRoom room)
         {
             _box.Visible = true;
-            string? waitLabel = WaitLabel(challenge, room);
-            if (challenge != _challenge || waitLabel != _waitLabel)
+            string? waitLabel = WaitLabel(incident, room);
+            if (incident != _incident || waitLabel != _waitLabel)
             {
-                _challenge = challenge;
+                _incident = incident;
                 _waitLabel = waitLabel;
                 _seconds = -1;
                 bool calm = waitLabel == RecoveringLabel;
-                _alert.Text = challenge.Alert;
+                _alert.Text = incident.Alert;
                 _alert.SelfModulate = calm ? Faded : Colors.White;
-                _room.Text = RoomName(challenge.Room);
+                _room.Text = RoomName(incident.Room);
                 if (waitLabel != null)
                 {
                     _time.Text = waitLabel;
@@ -182,14 +182,14 @@ public partial class Dashboard : CanvasLayer
             }
 
             // The tutorial's guided Incident cannot run out, so there is nothing to count down.
-            if (!challenge.HasTimeLimit)
+            if (!incident.HasTimeLimit)
             {
                 _time.Text = NoLimitLabel;
                 _time.SelfModulate = Colors.White;
                 return;
             }
 
-            int seconds = Mathf.CeilToInt(challenge.TimeRemaining);
+            int seconds = Mathf.CeilToInt(incident.TimeRemaining);
             if (seconds == _seconds)
             {
                 return;
@@ -202,9 +202,9 @@ public partial class Dashboard : CanvasLayer
 
         // Recovering is calm (the player did their part); "Servers off" is a symptom that still needs the player.
         // A symptom, never the fix (docs/player-flow/challenges.md, Warning mails).
-        private static string? WaitLabel(Challenge challenge, ServerRoom room)
+        private static string? WaitLabel(Incident incident, ServerRoom room)
         {
-            if (challenge.State != ChallengeState.Recovering)
+            if (incident.State != IncidentState.Recovering)
             {
                 return null;
             }
@@ -215,7 +215,7 @@ public partial class Dashboard : CanvasLayer
         public void Hide()
         {
             _box.Visible = false;
-            _challenge = null;
+            _incident = null;
         }
     }
 }

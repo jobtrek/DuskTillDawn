@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace DuskTillDawn.Core;
 
-public sealed class StoreInstancesOfIncidents
+public sealed class IncidentPool
 {
-    private readonly List<Func<Challenge>> _incidents;
+    private readonly List<Func<Incident>> _incidents;
     private readonly Random _random;
 
-    public StoreInstancesOfIncidents(IEnumerable<Func<Challenge>> incidents, Random? random = null)
+    public IncidentPool(IEnumerable<Func<Incident>> incidents, Random? random = null)
     {
         _incidents = [.. incidents];
         if (_incidents.Count == 0)
@@ -19,7 +19,7 @@ public sealed class StoreInstancesOfIncidents
         _random = random ?? new Random();
     }
 
-    public Challenge PickRandom()
+    public Incident PickRandom()
     {
         return _incidents[_random.Next(_incidents.Count)]();
     }

@@ -80,7 +80,7 @@ public partial class AdminController : Node
         _app.ShowPower(status, _serverRoom.EcoMode, _serverRoom.CanTurnOnEcoMode, _serverRoom.Status == ServerStatus.OnUps);
     }
 
-    // With no challenge running, an admin action does nothing and costs nothing; a wrong one during a challenge
+    // With no incident running, an admin action does nothing and costs nothing; a wrong one during an incident
     // makes the player busy (Game.Repair decides).
     private void OnActionPressed(string system, string action)
     {

@@ -32,7 +32,7 @@ public class ExpiredCertificateTests
         bool fixedIt = game.Repair(player, PlayerAction.ReloadWebServer);
 
         Assert.False(fixedIt);
-        Assert.Equal(ChallengeState.Running, incident.State);
+        Assert.Equal(IncidentState.Running, incident.State);
         Assert.True(player.IsBusy);
     }
 
@@ -45,7 +45,7 @@ public class ExpiredCertificateTests
 
         Assert.True(renewed);
         Assert.False(certificate.IsExpired);
-        Assert.Equal(ChallengeState.Running, incident.State);
+        Assert.Equal(IncidentState.Running, incident.State);
         Assert.False(player.IsBusy);
     }
 
@@ -71,7 +71,7 @@ public class ExpiredCertificateTests
         bool fixedIt = game.Repair(player, PlayerAction.ReloadWebServer);
 
         Assert.True(fixedIt);
-        Assert.Equal(ChallengeState.Succeeded, incident.State);
+        Assert.Equal(IncidentState.Succeeded, incident.State);
         Assert.Equal(pointsBefore + 150, player.Points);
     }
 }

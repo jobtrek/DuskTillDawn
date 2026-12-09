@@ -18,7 +18,7 @@ public sealed class Mail
     public required string Body { get; init; }
 
     // The Incident a Warning mail announces; News and Phishing mails have none.
-    public int? ChallengeId { get; init; }
+    public int? IncidentId { get; init; }
 
     public required TimeOnly ArrivedAt { get; init; }
     public bool IsRead { get; internal set; }

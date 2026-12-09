@@ -44,10 +44,10 @@ public sealed class DuoGame : Game
     private int FinishedChallenges()
     {
         int finished = 0;
-        for (var i = 0; i < Challenges.Count; i++)
+        for (var i = 0; i < Incidents.Count; i++)
         {
-            ChallengeState state = Challenges[i].State;
-            if (state == ChallengeState.Succeeded || state == ChallengeState.Failed)
+            IncidentState state = Incidents[i].State;
+            if (state == IncidentState.Succeeded || state == IncidentState.Failed)
             {
                 finished++;
             }

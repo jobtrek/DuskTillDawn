@@ -1,7 +1,7 @@
 namespace DuskTillDawn.Core;
 
 // The website's certificate ran out. Fixed by renewing it, then reloading the web server so it serves the new one.
-public sealed class ExpiredCertificate : Challenge
+public sealed class ExpiredCertificate : Incident
 {
     private readonly Certificate _certificate;
 

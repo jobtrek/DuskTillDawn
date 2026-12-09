@@ -24,8 +24,8 @@ public sealed class GuidedOverheating
 
     public GuidedStep Step => _overheatingServer.State switch
     {
-        ChallengeState.Succeeded => GuidedStep.Done,
-        ChallengeState.Recovering => _room.CanReboot ? GuidedStep.RebootServers : GuidedStep.WaitForCooling,
+        IncidentState.Succeeded => GuidedStep.Done,
+        IncidentState.Recovering => _room.CanReboot ? GuidedStep.RebootServers : GuidedStep.WaitForCooling,
         _ => _monitoringChecked ? GuidedStep.RestartCooling : GuidedStep.CheckMonitoring,
     };
 

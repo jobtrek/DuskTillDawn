@@ -81,14 +81,14 @@ public partial class Hud : CanvasLayer
         _game = main.Game;
         _state.MailReceived += OnMailReceived;
         _state.SolarPanels.PanelGotDirty += OnPanelGotDirty;
-        _game.ChallengeLaunched += OnChallengeLaunched;
+        _game.IncidentLaunched += OnIncidentLaunched;
     }
 
     public override void _ExitTree()
     {
         _state.MailReceived -= OnMailReceived;
         _state.SolarPanels.PanelGotDirty -= OnPanelGotDirty;
-        _game.ChallengeLaunched -= OnChallengeLaunched;
+        _game.IncidentLaunched -= OnIncidentLaunched;
     }
 
     // The roof is out of sight from the other floors, so the player learns about it here.
@@ -97,9 +97,9 @@ public partial class Hud : CanvasLayer
         ShowRoofToast($"{panel.Name} is dirty");
     }
 
-    private void OnChallengeLaunched(Challenge challenge)
+    private void OnIncidentLaunched(Incident incident)
     {
-        if (challenge is DamagedSolarPanel damaged)
+        if (incident is DamagedSolarPanel damaged)
         {
             ShowRoofToast($"{damaged.Target?.Name ?? "A solar panel"} is damaged");
         }

@@ -1,7 +1,7 @@
 namespace DuskTillDawn.Core;
 
-// How many points a challenge is worth. Reading the dashboard early pays: a fast repair earns
-// a bonus, and a missed challenge costs every player part of its points.
+// How many points an incident is worth. Reading the dashboard early pays: a fast repair earns
+// a bonus, and a missed incident costs every player part of its points.
 public static class PointsRule
 {
     public const int FastRepairBonusPercent = 50;
@@ -11,7 +11,7 @@ public static class PointsRule
     public const int NightSurvivedBonus = 200;
     public const int PointsPerSlaPercent = 1;
 
-    // A repair is fast while at least half of the challenge's time is left.
+    // A repair is fast while at least half of the incident's time is left.
     public static bool IsFastRepair(double timeRemaining, double durationSeconds)
     {
         return timeRemaining >= durationSeconds / 2;

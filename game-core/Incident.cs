@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace DuskTillDawn.Core;
 
-public enum ChallengeState
+public enum IncidentState
 {
     Pending,
     Running,
@@ -34,13 +34,13 @@ public enum PlayerAction
     ReloadWebServer,
 }
 
-public abstract class Challenge
+public abstract class Incident
 {
     private const double RoundingMargin = 1e-9;
     private const double DefaultSlaDrainPerMinute = 0.2;
     private const double DefaultSlaRestoredOnSuccess = 5;
 
-    protected Challenge(string alert, Room room, int points, double durationSeconds, bool hasTimeLimit = true)
+    protected Incident(string alert, Room room, int points, double durationSeconds, bool hasTimeLimit = true)
     {
         Alert = alert;
         Room = room;
@@ -52,7 +52,7 @@ public abstract class Challenge
 
 
 
-    // Set by Game when the challenge joins the night; 0 until then.
+    // Set by Game when the incident joins the night; 0 until then.
     public int Id { get; internal set; }
     public string Alert { get; }
     public Room Room { get; }
@@ -60,13 +60,13 @@ public abstract class Challenge
     public double DurationSeconds { get; }
     public bool HasTimeLimit { get; }
     public double TimeRemaining { get; private set; }
-    public ChallengeState State { get; private set; } = ChallengeState.Pending;
+    public IncidentState State { get; private set; } = IncidentState.Pending;
     private PlayerProfile? _fixedBy;
 
-    // How much SLA the company loses per in-game minute while this challenge is left running.
+    // How much SLA the company loses per in-game minute while this incident is left running.
     public virtual double SlaDrainPerMinute => DefaultSlaDrainPerMinute;
 
-    // How much SLA the company wins back when this challenge is fixed in time.
+    // How much SLA the company wins back when this incident is fixed in time.
     public virtual double SlaRestoredOnSuccess => DefaultSlaRestoredOnSuccess;
 
 
@@ -86,19 +86,19 @@ public abstract class Challenge
     }
 
 
-    public event Action<Challenge>? Succeeded;
+    public event Action<Incident>? Succeeded;
 
     public void Start()
     {
-        if (State == ChallengeState.Pending)
+        if (State == IncidentState.Pending)
         {
-            State = ChallengeState.Running;
+            State = IncidentState.Running;
         }
     }
 
     public void Tick(double seconds)
     {
-        if (State != ChallengeState.Running || !HasTimeLimit)
+        if (State != IncidentState.Running || !HasTimeLimit)
         {
             return;
         }
@@ -108,13 +108,13 @@ public abstract class Challenge
         if (TimeRemaining <= RoundingMargin)
         {
             TimeRemaining = 0;
-            State = ChallengeState.Failed;
+            State = IncidentState.Failed;
         }
     }
 
     public bool Repair(PlayerProfile player, PlayerAction action)
     {
-        if (State != ChallengeState.Running || !IsRightAction(action))
+        if (State != IncidentState.Running || !IsRightAction(action))
         {
             return false;
         }
@@ -122,7 +122,7 @@ public abstract class Challenge
         if (NeedsRecovery)
         {
             _fixedBy = player;
-            State = ChallengeState.Recovering;
+            State = IncidentState.Recovering;
             return true;
         }
 
@@ -133,7 +133,7 @@ public abstract class Challenge
     // The timer stopped at the fix, so the fast bonus is counted from that moment, not from when the room recovered.
     public bool TryFinishRecovery(ServerRoom room)
     {
-        if (State != ChallengeState.Recovering || _fixedBy is not { } player || !IsRecovered(room))
+        if (State != IncidentState.Recovering || _fixedBy is not { } player || !IsRecovered(room))
         {
             return false;
         }
@@ -142,7 +142,7 @@ public abstract class Challenge
         return true;
     }
 
-    /// <summary>Each challenge decides which action fixes it.</summary>
+    /// <summary>Each incident decides which action fixes it.</summary>
     protected abstract bool IsRightAction(PlayerAction action);
 
     // Most fixes count at once; a few (cooling) only count once the room is back to normal.
@@ -155,7 +155,7 @@ public abstract class Challenge
 
     private void Succeed(PlayerProfile player)
     {
-        State = ChallengeState.Succeeded;
+        State = IncidentState.Succeeded;
         player.EarnPoints(PointsRule.RepairReward(Points, TimeRemaining, DurationSeconds));
         Succeeded?.Invoke(this);
     }
