@@ -471,7 +471,19 @@ public partial class RackView : CanvasLayer
 
     private static bool IsDead(RackNode node, Slot kind)
     {
-        return kind == Slot.Drive ? node.DriveFailed : node.FailedPart is { } part && (int)part == (int)kind;
+        return kind == Slot.Drive ? node.DriveFailed : node.FailedPart is { } part && PartOf(kind) == part;
+    }
+
+    // A drive is not a Server part: a dead drive is its own Incident.
+    private static ServerPart? PartOf(Slot kind)
+    {
+        return kind switch
+        {
+            Slot.Cpu => ServerPart.Cpu,
+            Slot.Ram => ServerPart.Ram,
+            Slot.Fan => ServerPart.Fan,
+            _ => null,
+        };
     }
 
     private Node3D PartModel(Slot kind, bool dead, Node3D parent)
@@ -646,15 +658,15 @@ public partial class RackView : CanvasLayer
             return;
         }
 
-        if (_spareIn && _pulled is { } part)
+        if (_spareIn && _pulled is { } slot)
         {
-            if (part == Slot.Drive)
+            if (PartOf(slot) is { } part)
             {
-                EmitSignal(SignalName.DiskSwapped, _openNode.Name);
+                EmitSignal(SignalName.PartSwapped, _openNode.Name, (int)part);
             }
             else
             {
-                EmitSignal(SignalName.PartSwapped, _openNode.Name, (int)part);
+                EmitSignal(SignalName.DiskSwapped, _openNode.Name);
             }
         }
 
