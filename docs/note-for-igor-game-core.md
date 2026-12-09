@@ -5,7 +5,7 @@ Hi Igor, while you're away we're reorganising `game-core/`. **Nothing about the 
 ## Why
 
 - 39 files sat flat in `game-core/`, which made it hard to find anything.
-- The code said `Challenge`, but the glossary (`CONTEXT.md`) says **Incident**.
+- The code said `Challenge`, but the glossary (`context/glossary.md`) says **Incident**.
 - Some classes were never used in v1 (`DuoGame`, the Demo run `ChallengeLadder`).
 
 ## The 4 changes (one PR each, merged in this order)
