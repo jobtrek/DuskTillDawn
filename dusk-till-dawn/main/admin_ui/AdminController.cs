@@ -5,7 +5,7 @@ using Godot;
 // and drives the Power controls of the server room and the website's Certificate.
 public partial class AdminController : Node
 {
-    private SoloGame _game = null!;
+    private Game _game = null!;
     private ServerRoom _serverRoom = null!;
     private Certificate _certificate = null!;
     private AdminApp _app = null!;

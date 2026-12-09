@@ -37,7 +37,7 @@ public partial class Dashboard : CanvasLayer
         PlayAppear();
     }
 
-    public void ShowGame(SoloGame game, ServerRoom room)
+    public void ShowGame(Game game, ServerRoom room)
     {
         ShowPoints(game.Players[0].Points);
         ShowFailures(game.Failures, game.IsLost);
@@ -71,7 +71,7 @@ public partial class Dashboard : CanvasLayer
         bool increased = failures > _failures;
         _failures = failures;
         _lost = lost;
-        _failuresValue.Text = lost ? $"{failures} / {SoloGame.MaxFailures}  GAME OVER" : $"{failures} / {SoloGame.MaxFailures}";
+        _failuresValue.Text = lost ? $"{failures} / {Game.MaxFailures}  GAME OVER" : $"{failures} / {Game.MaxFailures}";
         _failuresValue.SelfModulate = lost ? UiMotion.LossTint : Colors.White;
 
         if (!firstShow && increased)

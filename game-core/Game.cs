@@ -4,9 +4,12 @@ using System.Linq;
 
 namespace DuskTillDawn.Core;
 
-/// <summary>A game holds its players and incidents, moves them every tick and says when it is over.</summary>
-public abstract class Game
+// The Incident referee: launches, repairs and fails Incidents. The night itself (clock, SLA, world, mail) is GameState's.
+public sealed class Game
 {
+    // Three missed Incidents bankrupt the company.
+    public const int MaxFailures = 3;
+
     private readonly List<PlayerProfile> _players;
     private readonly List<Incident> _incidents = [];
 
@@ -16,9 +19,9 @@ public abstract class Game
     // Placeholder until the team validates the number (issue #136).
     public const double WrongActionBusySeconds = 5;
 
-    protected Game(IEnumerable<PlayerProfile> players)
+    public Game(PlayerProfile player)
     {
-        _players = [.. players];
+        _players = [player];
     }
 
     public IReadOnlyList<PlayerProfile> Players => _players;
@@ -29,8 +32,6 @@ public abstract class Game
     public event Action<Incident>? IncidentSucceeded;
     public event Action<Incident>? IncidentFailed;
     public event Action<Incident>? IncidentLaunched;
-
-
 
     public double SlaDrainPerMinute
     {
@@ -74,8 +75,8 @@ public abstract class Game
         return false;
     }
 
-    public abstract bool IsLost { get; }
-    public abstract bool IsFinished { get; }
+    public bool IsLost => Failures >= MaxFailures;
+    public bool IsFinished => IsLost;
 
     /// <summary>Adds an incident that waits until it is launched.</summary>
     public void Add(Incident incident)

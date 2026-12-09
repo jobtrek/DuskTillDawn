@@ -10,14 +10,12 @@ Read it top to bottom: "The dashboard reads the game", "A game contains players"
 %%{init: {"flowchart": {"curve": "linear"}}}%%
 flowchart TD
     Dashboard["<b>Dashboard</b><br/>Shows alerts and points"]
-    Game["<b>Game</b> (abstract)<br/>Starts incidents<br/>Says if the game is over"]
-    Solo["<b>SoloGame</b><br/>Ends after 3 failures"]
+    Game["<b>Game</b><br/>Starts incidents<br/>Ends after 3 failures"]
     Player["<b>PlayerProfile</b><br/>Name, points, room<br/>Moves, fixes an incident"]
     Server["<b>Server</b><br/>Number, state<br/>Breaks down, gets repaired"]
     Incident["<b>Incident</b> (abstract)<br/>Alert, room, points, time<br/>Succeeded or failed"]
 
     Dashboard -->|"reads"| Game
-    Game -->|"can be"| Solo
     Game -->|"contains 1"| Player
     Game -->|"contains 4"| Server
     Game -->|"starts"| Incident
@@ -64,8 +62,8 @@ flowchart TD
 
 | Idea | Where in the diagram |
 |---|---|
-| **Inheritance** | `SoloGame` inherits from `Game`. Each incident inherits from `Incident`. |
-| **Abstract class** | `Game` and `Incident`: never created on their own, only their children. |
+| **Inheritance** | Each incident inherits from `Incident`. |
+| **Abstract class** | `Incident`: never created on its own, only its children. |
 | **Polymorphism** | "Is the game over?": in solo after 3 failures. Another game mode could answer differently. |
 | **Encapsulation** | A player's points only change through a method, never directly. |
 | **Composition** | A `Game` contains its players and its servers. If the game stops, they go away with it. |

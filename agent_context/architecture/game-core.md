@@ -2,6 +2,7 @@
 
 Plain C# class library, namespace `DuskTillDawn.Core`. No Godot types. Holds the
 game state and rules so they run and test without the engine.
+Two roots, kept apart: `GameState` = the night (clock, SLA, world, mail); `Game` = the Incident referee (launch, repair, fail).
 Servers, roof panels, server room, weather and sky: [game-core-world.md](game-core-world.md).
 
 | File | Role |
@@ -17,8 +18,7 @@ Servers, roof panels, server room, weather and sky: [game-core-world.md](game-co
 | `IncidentPool.cs` | Holds the incident factories and picks one at random (`PickRandom`); optional `Random` for a fixed seed |
 | `PlayerProfile.cs` | Name, points (never below 0), held item, busy time after a wrong action (`MakeBusy`, `IsBusy`, `BusySecondsLeft`, `Tick`) |
 | `PointsRule.cs` | Points for an incident: +50 % for a fast repair, −50 % for every player on a failure; `NightBonus` gives +200 plus 1 per SLA % for a won night |
-| `Game.cs` | Abstract game: players, incidents, failures, solved. `Tick` moves the players' busy time and the incidents; `Repair` returns whether it fixed something, refuses a busy player, and makes the player busy for `WrongActionBusySeconds` (5 s) when it fixes nothing while an incident runs; `RenewCertificate` is the certificate fix's first step: refused while busy, never a wrong action; `SlaDrainPerMinute` = distinct Clients on broken Servers × `SlaDrainPerClient` (each Client once), plus the flat drain of running ones with no Targets; sets each target's `Server.Status` to Down while it runs, Ok once it is fixed or failed; raises `IncidentLaunched` (Main sends it to `GameState.ReceiveWarning`); each mode says when it is lost or finished |
-| `SoloGame.cs` | One player; lost after 3 failed incidents |
+| `Game.cs` | The only game mode: one player, incidents, failures, solved; lost (and finished) after `MaxFailures` (3) failed incidents. `Tick` moves the players' busy time and the incidents; `Repair` returns whether it fixed something, refuses a busy player, and makes the player busy for `WrongActionBusySeconds` (5 s) when it fixes nothing while an incident runs; `RenewCertificate` is the certificate fix's first step: refused while busy, never a wrong action; `SlaDrainPerMinute` = distinct Clients on broken Servers × `SlaDrainPerClient` (each Client once), plus the flat drain of running ones with no Targets; sets each target's `Server.Status` to Down while it runs, Ok once it is fixed or failed; raises `IncidentLaunched` (Main sends it to `GameState.ReceiveWarning`) |
 | `Inbox.cs`, `Mail.cs` | News and Phishing schedule (`emails.json`), arrival, read and phishing-report state; `GameState.ReceiveWarning` adds an Incident's Warning mail (`Incident.Warning`, linked by `Mail.IncidentId`) |
 | `PhishingIncidents.cs` | An arriving Phishing mail launches a `PhishingEmail` (one at a time, `NightPlan.FakeEmails` per night); `Report(mailId)` repairs it and returns the points (Warning → Active after 1/5 of its time → Escalated after 4/5: 24 s and 96 s of the usual 2 min) |
 | `HeldItem.cs` | What the player carries (one item at a time) |

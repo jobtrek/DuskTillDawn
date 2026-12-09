@@ -153,10 +153,10 @@ public class LightningDamageTests
         }
     }
 
-    private static (WeatherSystem Weather, SoloGame Game, SolarArray Panels) CreateWorld(double hitChance)
+    private static (WeatherSystem Weather, Game Game, SolarArray Panels) CreateWorld(double hitChance)
     {
         var weather = new WeatherSystem(WeatherKind.Storm, Seed);
-        var game = new SoloGame(new PlayerProfile("Bilal"));
+        var game = new Game(new PlayerProfile("Bilal"));
         var panels = new SolarArray(new Random(Seed));
         _ = new LightningDamage(weather, game, panels, new Random(Seed), hitChance);
         return (weather, game, panels);
