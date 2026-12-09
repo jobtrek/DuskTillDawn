@@ -111,7 +111,7 @@ core: "game-core (plain C#, no Godot types)" {
   incidents -> world.rack: Hit
 }
 
-tests: "game-core.tests (xUnit)"
+tests: "game-core/**/Tests (xUnit)"
 
 assets.glb -> godot: "imported models"
 godot.main -> core.state: "reads / Tick"

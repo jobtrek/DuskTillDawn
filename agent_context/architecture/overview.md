@@ -3,8 +3,7 @@
 ```
 DuskTillDawn/
 ├─ dusk-till-dawn/     Godot 4.7 .NET project: scenes, nodes, UI (C#)  → godot-project.md
-├─ game-core/          Plain C# library: GameState + game rules         → game-core.md
-├─ game-core.tests/    xUnit tests for game-core                        → game-core.md
+├─ game-core/          Plain C# library: rules, tests in each Tests/ dir  → game-core.md
 ├─ game-assets/        Voxel Elements (spec + layout) and the voxel SDK → asset-pipeline.md
 ├─ scripts/            One-off and dev scripts                          → ci-and-tools.md
 ├─ docs/               Human-owned: contract, game-v1, ADRs, specs, ideas
@@ -21,7 +20,7 @@ flowchart LR
     Assets["game-assets<br/>spec.md + layout.toml"] -->|voxel-sdk build → Blender| GLB[".blend / .glb models"]
     GLB --> Godot["dusk-till-dawn<br/>(scenes, UI)"]
     Godot -->|ProjectReference| Core["game-core<br/>(GameState, rules)"]
-    Tests["game-core.tests"] --> Core
+    Tests["game-core/**/Tests<br/>(xUnit)"] --> Core
 ```
 
 ## One rule shapes the code

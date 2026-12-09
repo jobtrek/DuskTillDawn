@@ -34,7 +34,7 @@ game-core/
    └─ Sky/        Weather, WeatherSystem, SunPosition, MoonPosition
 ```
 
-`game-core.tests/` uses the same folders.
+Each domain folder has its own `Tests/` folder (`Incidents/Tests/IncidentTests.cs`). Top-level `Tests/` also holds the test project.
 
 ## Rules to remember
 

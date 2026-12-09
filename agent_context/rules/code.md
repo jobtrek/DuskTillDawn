@@ -28,7 +28,7 @@ Hard rules. CI enforces some of them; the rest are on you.
 
 - When implementing a feature or mechanic, **do not write tests unless asked.**
 - When asked, write the tests **first**, then the code (never tests after the code).
-- Existing tests (`game-core.tests`) must keep passing: run `dotnet test`.
+- Existing tests (each domain's `Tests/` folder in `game-core/`) must keep passing: run `dotnet test`.
 
 ## Before you say done
 
