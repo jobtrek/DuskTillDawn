@@ -2,10 +2,10 @@ namespace DuskTillDawn.Core.Tests;
 
 public class ExpiredCertificateTests
 {
-    private static (SoloGame Game, PlayerProfile Player, Certificate Certificate, ExpiredCertificate Incident) StartIncident()
+    private static (Game Game, PlayerProfile Player, Certificate Certificate, ExpiredCertificate Incident) StartIncident()
     {
         var player = new PlayerProfile("Bilal");
-        var game = new SoloGame(player);
+        var game = new Game(player);
         var certificate = new Certificate();
         var incident = new ExpiredCertificate(certificate);
         game.Launch(incident);

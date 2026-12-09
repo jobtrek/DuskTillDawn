@@ -39,7 +39,7 @@ public class PointsRuleTests
     {
         var player = new PlayerProfile("Bilal");
         player.EarnPoints(200);
-        var game = new SoloGame(player);
+        var game = new Game(player);
         game.Launch(new BrokenDisk());
 
         game.Tick(60);
@@ -51,7 +51,7 @@ public class PointsRuleTests
     public void Points_never_go_below_zero()
     {
         var player = new PlayerProfile("Bilal");
-        var game = new SoloGame(player);
+        var game = new Game(player);
         game.Launch(new SecurityAttack());
 
         game.Tick(60);

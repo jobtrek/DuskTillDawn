@@ -13,7 +13,7 @@ public partial class Hud : CanvasLayer
     private const double NightEndHour = 8;
     private const double SlaDangerPercent = 25;
     private const string SlaLostMessage = "SLA at 0 %: the company is bankrupt";
-    private static readonly string FailuresLostMessage = $"{SoloGame.MaxFailures} incidents missed: the company is bankrupt";
+    private static readonly string FailuresLostMessage = $"{Game.MaxFailures} incidents missed: the company is bankrupt";
 
     [Export] public float AppearDuration = 0.4f;
     [Export] public float PopDuration = 0.25f;
@@ -48,7 +48,7 @@ public partial class Hud : CanvasLayer
     // Mails the current toast is announcing; a second arrival while it shows adds up instead of hiding the first.
     private int _toastMails;
     private GameState _state = null!;
-    private SoloGame _game = null!;
+    private Game _game = null!;
     private bool? _isNight;
     private double _sla = double.NaN;
     private int? _points;

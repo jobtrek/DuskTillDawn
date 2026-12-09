@@ -2,7 +2,7 @@ using System;
 
 namespace DuskTillDawn.Core.Tests;
 
-public class SoloGameTests
+public class GameTests
 {
     private const double IncidentDuration = 60;
 
@@ -14,19 +14,19 @@ public class SoloGameTests
         }
     }
 
-    private static SoloGame NewGame()
+    private static Game NewGame()
     {
-        return new SoloGame(new PlayerProfile("Bilal"));
+        return new Game(new PlayerProfile("Bilal"));
     }
 
-    private static void FailOneIncident(SoloGame game)
+    private static void FailOneIncident(Game game)
     {
         game.Launch(new TestIncident());
         game.Tick(IncidentDuration);
     }
 
     [Fact]
-    public void A_new_solo_game_has_one_player_and_no_failures()
+    public void A_new_game_has_one_player_and_no_failures()
     {
         var game = NewGame();
 

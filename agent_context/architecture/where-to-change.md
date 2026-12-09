@@ -13,7 +13,7 @@ Paths from the repo root. `dtd/` = `dusk-till-dawn/`. Open these first, search o
 | Player name, points, held item, busy time | `game-core/PlayerProfile.cs` |
 | Points rule (fast bonus, failure penalty) | `game-core/PointsRule.cs`; rule in `docs/player-flow/challenges.md` |
 | Wrong repair action: busy time (5 s), which repairs a busy player cannot do | `game-core/Game.cs` (`WrongActionBusySeconds`, `Repair`, `RenewCertificate`) |
-| Game modes (solo), end of game | `game-core/Game.cs`, `SoloGame.cs` |
+| End of game (lost after 3 failed incidents) | `game-core/Game.cs` (`MaxFailures`) |
 | Weather kinds, chances, rain strength, strike rate | `game-core/Weather.cs`, `WeatherSystem.cs`; strike hits a panel: `LightningDamage.cs` |
 | Rain look, light dim, rain sound, lightning flash + thunder | `dtd/main/weather/Rain.cs`, `RainLook.cs` (Inspector values), `RainSound.cs`, `Lightning.cs`, `LightningBolt.cs` (bolt onto the hit panel); sounds in `weather/sounds/` (thunder clips: `thunder_sounds.tres`; sources: `CREDITS.md`) |
 | Sun, moon, sky colours | `game-core/SunPosition.cs`, `MoonPosition.cs`; visuals in `dtd/main/Main.cs`, `dtd/main/sky/sky.gdshader` |

@@ -6,9 +6,9 @@ public class IncidentSpawnerTests
 {
     private const double Interval = 20;
 
-    private static (SoloGame Game, IncidentSpawner Spawner) NewSpawner()
+    private static (Game Game, IncidentSpawner Spawner) NewSpawner()
     {
-        var game = new SoloGame(new PlayerProfile("Bilal"));
+        var game = new Game(new PlayerProfile("Bilal"));
         var spawner = new IncidentSpawner(game, Interval, () => new BrokenDisk(), () => new SecurityAttack());
         return (game, spawner);
     }
@@ -69,7 +69,7 @@ public class IncidentSpawnerTests
     [Fact]
     public void A_recovering_incident_counts_as_done_so_the_next_one_still_arrives()
     {
-        var game = new SoloGame(new PlayerProfile("Bilal"));
+        var game = new Game(new PlayerProfile("Bilal"));
         var spawner = new IncidentSpawner(game, Interval, () => new OverheatingServer());
         spawner.Tick(Interval);
         game.Repair(game.Players[0], PlayerAction.RestartCooling);
@@ -117,7 +117,7 @@ public class IncidentSpawnerTests
     public void No_new_incident_after_the_game_is_over()
     {
         var (game, spawner) = NewSpawner();
-        for (var i = 0; i < SoloGame.MaxFailures; i++)
+        for (var i = 0; i < Game.MaxFailures; i++)
         {
             game.Launch(new BrokenDisk());
             game.Tick(60);
@@ -141,7 +141,7 @@ public class IncidentSpawnerTests
     [Fact]
     public void The_interval_must_be_positive()
     {
-        var game = new SoloGame(new PlayerProfile("Bilal"));
+        var game = new Game(new PlayerProfile("Bilal"));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => new IncidentSpawner(game, 0, () => new BrokenDisk()));
     }
@@ -149,7 +149,7 @@ public class IncidentSpawnerTests
     [Fact]
     public void At_least_one_kind_of_incident_is_needed()
     {
-        var game = new SoloGame(new PlayerProfile("Bilal"));
+        var game = new Game(new PlayerProfile("Bilal"));
 
         Assert.Throws<ArgumentException>(() => new IncidentSpawner(game, Interval));
     }
@@ -157,7 +157,7 @@ public class IncidentSpawnerTests
     [Fact]
     public void Without_an_interval_the_spawner_uses_the_default_one()
     {
-        var spawner = new IncidentSpawner(new SoloGame(new PlayerProfile("Bilal")), () => new BrokenDisk());
+        var spawner = new IncidentSpawner(new Game(new PlayerProfile("Bilal")), () => new BrokenDisk());
 
         Assert.Equal(IncidentSpawner.DefaultIntervalSeconds, spawner.IntervalSeconds);
     }

@@ -6,9 +6,9 @@ public class CoolingStepsTests
 {
     private const double NightHour = 22;
 
-    private static (SoloGame Game, ServerRoom Room, OverheatingServer Incident) StartCoolingFailure()
+    private static (Game Game, ServerRoom Room, OverheatingServer Incident) StartCoolingFailure()
     {
-        var game = new SoloGame(new PlayerProfile("Bilal"));
+        var game = new Game(new PlayerProfile("Bilal"));
         var room = new ServerRoom();
         var incident = new OverheatingServer();
         game.Launch(incident);
@@ -16,7 +16,7 @@ public class CoolingStepsTests
     }
 
     // Same order as Main: the room updates its heat and servers, then the game finishes Recovering Incidents.
-    private static void TickRoom(SoloGame game, ServerRoom room, double seconds)
+    private static void TickRoom(Game game, ServerRoom room, double seconds)
     {
         room.Tick(seconds, NightHour, game);
         game.FinishRecovered(room);
@@ -134,7 +134,7 @@ public class CoolingStepsTests
         var (game, room, incident) = StartCoolingFailure();
         TickRoom(game, room, 40);
         game.Repair(game.Players[0], PlayerAction.RestartCooling);
-        for (var i = 0; i < SoloGame.MaxFailures; i++)
+        for (var i = 0; i < Game.MaxFailures; i++)
         {
             game.Launch(new SecurityAttack());
         }

@@ -8,7 +8,7 @@ public partial class Main : Node3D
     private Hud _hud = null!;
 
     // Incidents and failures (issue #35). The game uses the GameState player, so there is one points source.
-    private readonly SoloGame _game;
+    private readonly Game _game;
     private readonly IncidentSpawner _spawner;
     private readonly LightningDamage _lightningDamage;
     private readonly IncidentPool _incidents;
@@ -32,13 +32,13 @@ public partial class Main : Node3D
     private const int CurrentNight = NightPlan.FirstNight;
 
     public GameState State => _state;
-    public SoloGame Game => _game;
+    public Game Game => _game;
     public PhishingIncidents Phishing { get; }
 
     public Main()
     {
         _state = new GameState();
-        _game = new SoloGame(_state.Player);
+        _game = new Game(_state.Player);
         _lightningDamage = new LightningDamage(_state.Weather, _game, _state.SolarPanels, new Random());
         _game.IncidentSucceeded += incident => _state.RestoreSla(incident.SlaRestoredOnSuccess);
         _game.IncidentLaunched += _state.ReceiveWarning;
