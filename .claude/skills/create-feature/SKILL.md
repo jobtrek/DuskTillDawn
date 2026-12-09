@@ -28,13 +28,13 @@ gh issue view <N> --json number,title,body,labels,state,projectItems,comments
 
 ## 2. Read the yardstick
 
-Read `CLAUDE.md` (its "Read before these tasks" table picks the files), `context/README.md`, `docs/game-v1.md`, `docs/contract.md`, and the `architecture/` file for the area touched. Open the code the issue touches.
+Read `CLAUDE.md` (its "Read before these tasks" table picks the files), `docs/game-v1.md` and `docs/contract.md`. Find the code the issue touches with `rg` (folders: `context/map.md`) and open it.
 
 ## 3. Check, then ask
 
 Collect every problem first, then ask them all in one AskUserQuestion call (one question per problem, quote the issue line and the `file:line` it clashes with). Hard stops:
 
-- **Out of scope**: not in `docs/game-v1.md` / `docs/contract.md`, or listed in `docs/ideas/` or game-v1 "Parked ideas". Options: update game-v1, or stop.
+- **Outside v1**: not in `docs/game-v1.md` / `docs/contract.md`, or listed in `docs/ideas/` or game-v1 "Parked ideas". The team often decides these without Claude, so this is not a stop. Options: build it and record the decision, build it without docs, or stop.
 - **Contradicts code or docs**: the issue disagrees with the code or `context/`. Options: follow the issue (and fix the doc), follow the doc, or stop.
 - **Contradicts itself**: e.g. title says one feature, body another. Options: which one is meant, offer to fix the issue text, or stop.
 
@@ -52,8 +52,8 @@ Approved → write `.claude/plans/<N>.md`. The builder reads nothing else, so ma
 
 - Issue number, title, branch name, and `git rev-parse HEAD` (the plan commit).
 - Per file: path, create or change, the exact change (signatures, signals, where in the file).
-- Rules that apply, quoted (from `code.md`, the `architecture/` file, `create-ui` or `assets/README.md` if touched).
-- Docs to update, the done check (every "To do" / "Done when" line), and the commands to run.
+- Rules that apply, quoted (from `code.md`, `create-ui` or `create-element` if touched).
+- Docs to update (only on a trigger in `ai-usage.md` "When to edit `context/`"; usually none), the done check (every "To do" / "Done when" line), and the commands to run.
 
 Then stop and tell the user: "`/clear`, then `/create-feature <N>`" (switch model with `/model` first if they want). Do not build in this session.
 
@@ -69,7 +69,7 @@ gh project item-edit --project-id PVT_kwDOBPiTl84BqICI --id $ITEM --field-id PVT
 
 ## 6. Implement
 
-Follow the plan file; open `context/rules/code.md` only if the plan doesn't cover a case. Route sub-tasks through the `CLAUDE.md` table (UI → `create-ui`, Elements → `context/assets/README.md`). Library or engine API → `find-docs` first. Tests only if the issue asks, written first. Never commit.
+Follow the plan file; open `context/rules/code.md` only if the plan doesn't cover a case. Route sub-tasks through the `CLAUDE.md` table (UI → `create-ui`, Elements → `create-element`). Library or engine API → `find-docs` first. Tests only if the issue asks, written first. Never commit.
 
 ## 7. Done check
 
@@ -77,7 +77,7 @@ All must hold:
 
 - `dotnet build`, `dotnet test`, `dotnet format --verify-no-changes` pass.
 - Every "To do" and "Done when" line of the issue is met, with evidence (`file:line` or command output).
-- Every map naming a new or moved thing is updated (`ai-usage.md` "Keep docs in sync"); no `context/` file over 40 lines.
+- Docs changed only on a trigger in `ai-usage.md` "When to edit `context/`", in their own `docs:` commit.
 
 ## 8. Report
 

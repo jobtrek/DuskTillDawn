@@ -10,6 +10,7 @@ Read this page first. Open only the file your task needs.
 | Element has no `layout.toml` (hand-written `build.py`) | [hand-written.md](hand-written.md) |
 | Rules every Element follows (grids, axes, detail layers, palette) | [build-rules.md](build-rules.md) |
 | Something fails or looks wrong | [gotchas.md](gotchas.md) |
+| How the pipeline fits together (spec → Blender → Godot) | [pipeline.md](pipeline.md) |
 
 Terms (Element, Spec, Part, Layout, Grid, State): `context/glossary.md`. Layout keys and States: `game-assets/sdk/README.md`.
 

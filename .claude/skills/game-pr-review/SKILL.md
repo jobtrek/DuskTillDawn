@@ -24,8 +24,8 @@ Read every issue the PR names (body, commits, code comments like `#35`): `gh iss
 
 Read the rules before judging; they are the yardstick, not your taste. Read them as they are on the PR's base branch (`git fetch origin <baseRefName>`, then `git show origin/<baseRefName>:<path>`), not your local checkout: a rule the PR author cannot see is not a finding. A path below missing on the base → use the base's own docs (its `CLAUDE.md` says where they live).
 
-- **Technical**: `context/rules/code.md`, `context/rules/git.md`, plus the `architecture/` file for the area touched (`context/README.md` indexes them). Check C# conventions, Godot best practices, logic in `game-core` vs nodes, braces, comments, scene ownership, committed generated files/secrets, failing CI checks.
-- **Docs**: `context/rules/ai-usage.md` ("Keep docs in sync"). For every changed feature, file, folder or term: is each map that names it updated (`where-to-change.md`, `overview.md`, `README.md`, `context/glossary.md`)? Does any changed doc contradict the code, another doc, `docs/contract.md` or `docs/game-v1.md`? Is an `context/` file over 40 lines? Did the PR edit human-owned `docs/` without saying why?
+- **Technical**: `context/rules/code.md`, `context/rules/git.md`. Check C# conventions, Godot best practices, logic in `game-core` vs nodes, braces, comments, scene ownership, committed generated files/secrets, failing CI checks.
+- **Docs**: `context/rules/ai-usage.md` ("When to edit `context/`"). Did the PR edit `context/` without one of its three triggers (doc churn is a finding)? Did a top-level folder change without `context/map.md`? Are doc edits in their own `docs:` commit? Does any changed doc contradict the code, another doc, `docs/contract.md` or `docs/game-v1.md`? Did the PR edit human-owned `docs/` without saying why?
 
 - **Issue**: every to-do item and the "done when" of each linked issue is met, or the PR says why not. A missing item is a conflict with `issue #<N>` (quote its line).
 

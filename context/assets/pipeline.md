@@ -1,7 +1,7 @@
 # Asset pipeline (`game-assets/`)
 
 Turns a hand-written description of each Element into a voxel model for Godot.
-Terms (Element, Spec, Part, Layout, Grid, State, Tier): [CONTEXT.md](../glossary.md).
+Terms (Element, Spec, Part, Layout, Grid, State, Tier): [glossary](../glossary.md).
 
 ```
 game-assets/<tier>/<id>-<Name>/spec.md      what the Parts are (hand-owned, ≤40 lines)
@@ -30,5 +30,3 @@ Blender (blender-voxel-py skill) → .blend / .glb → dusk-till-dawn/levels, as
 
 Layout keys: `game-assets/sdk/README.md`.
 Examples: `t2-small/t2-17-Monitor`, `t2-small/t2-26-PDU` (States), `t1-tiny/t1-06-Mug` (round).
-
-**Before touching any Element:** [../assets/README.md](../assets/README.md).
