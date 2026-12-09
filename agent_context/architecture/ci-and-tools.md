@@ -10,7 +10,7 @@ Runs in `dusk-till-dawn/` on `DuskTillDawn.sln`:
 
 1. `dotnet restore`
 2. `dotnet build`
-3. `dotnet test` (game-core.tests)
+3. `dotnet test` (`game-core/Tests/GameCore.Tests.csproj`)
 4. `dotnet format --verify-no-changes`
 
 Run steps 2–4 locally before saying C# work is done.

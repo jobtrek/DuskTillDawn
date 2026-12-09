@@ -37,7 +37,7 @@ In two-player mode, both players get the same incident at the same time. The fir
 - The player holds one item at a time, in the right hand of the first-person view. Only the extinguisher can be picked up for now.
 - **E** next to the extinguisher picks it up. **E** near the fire with the extinguisher in hand puts it out.
 - **Q** hangs the extinguisher back on its bracket.
-- Code: `game-core/PlayerProfile.cs` (`Holding`), `dusk-till-dawn/main/fire/ExtinguisherSpot.cs`.
+- Code: `game-core/Player/PlayerProfile.cs` (`Holding`), `dusk-till-dawn/main/fire/ExtinguisherSpot.cs`.
 
 ## 3. Points rule (proposal, to validate with the team)
 
@@ -49,7 +49,7 @@ In two-player mode, both players get the same incident at the same time. The fir
 
 - Points never go below 0.
 - The +50 % bonus follows `docs/game-v1.md`: reading the dashboard early pays.
-- Code: `game-core/PointsRule.cs`.
+- Code: `game-core/Player/PointsRule.cs`.
 
 ### Wrong action
 
@@ -57,7 +57,7 @@ In two-player mode, both players get the same incident at the same time. The fir
 - Exception: reporting a mail in the Mail app is not blocked while busy. A wrong report already costs points, so it is not punished twice.
 - Why: guessing every action until one works must cost time, so the player diagnoses first.
 - On screen: "Wrong action: busy N s" on the admin console (repair buttons greyed) and on the rack, roof panel and extinguisher prompts.
-- Code: `game-core/Game.cs` (`Repair`, `WrongActionBusySeconds`), `game-core/PlayerProfile.cs`; text: `dusk-till-dawn/main/BusyText.cs`.
+- Code: `game-core/Game.cs` (`Repair`, `WrongActionBusySeconds`), `game-core/Player/PlayerProfile.cs`; text: `dusk-till-dawn/main/BusyText.cs`.
 
 ### Warning mails
 
@@ -66,7 +66,7 @@ In two-player mode, both players get the same incident at the same time. The fir
 - The dashboard alerts in §2 follow the same rule: a symptom, never a fix.
 - Why: the player diagnoses on the computer first, then walks to the fix. With the Busy rule, guessing costs time.
 - Exception: the Fire mail keeps "Grab an extinguisher". The flames already make the fix obvious.
-- Code: the `Warning` of each Incident in `game-core/` (`SecurityAttack.cs`, `Fire.cs`, …).
+- Code: the `Warning` of each Incident in `game-core/Incidents/` (`SecurityAttack.cs`, `Fire.cs`, …).
 
 ### Rack choice
 
@@ -91,7 +91,7 @@ In two-player mode, both players get the same incident at the same time. The fir
 - Time: 75 s (two steps, like Overheating).
 - Nights: from night 1 (`docs/statistics.md`), to confirm with #166.
 - Why: renewing a certificate is not enough in real life either; the server keeps the old one until it reloads.
-- Code: `game-core/Certificate.cs` (Renew), `game-core/Game.cs` (`RenewCertificate`), `game-core/ExpiredCertificate.cs` (Reload counts only once renewed); buttons: `dusk-till-dawn/main/admin_ui/`.
+- Code: `game-core/World/Servers/Certificate.cs` (Renew), `game-core/Game.cs` (`RenewCertificate`), `game-core/Incidents/ExpiredCertificate.cs` (Reload counts only once renewed); buttons: `dusk-till-dawn/main/admin_ui/`.
 
 ### Dirty and damaged solar panels (proposal, to validate with the team)
 
@@ -106,7 +106,7 @@ In two-player mode, both players get the same incident at the same time. The fir
   Then **E** opens the Panel view: drag its 2–4 missing pieces into their holes. A wrong piece flies back, no penalty. 30 s.
 - Dirt is not an incident: no timer, no points, no Warning mail. The only cost is a slower charge at dawn.
 - Why: cascade #1 of `docs/game-v1.md` §5. A trip to the roof before 06:00 pays back in battery.
-- Code: `game-core/SolarPanels/SolarPanel.cs` (dust, sweep), `SolarArray.cs` (`Output`), `game-core/ServerRoom.cs` (charge);
+- Code: `game-core/World/Roof/SolarPanel.cs` (dust, sweep), `SolarArray.cs` (`Output`), `game-core/World/Servers/ServerRoom.cs` (charge);
   roof: `dusk-till-dawn/main/solar_repair/PanelRepairSpot.cs`.
 
 ## 4. Incidents per night (proposal, to validate with the team)
@@ -138,7 +138,7 @@ Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), 
   and the SLA keep going. The normal spawns start when the guided Incident launches, then come
   every 180 s, so the Overheating server is always the first spawned Incident. Fake e-mails
   (Phishing schedule) and Electrical faults do not wait for it: to agree with the team.
-- Code: `game-core/NightPlan.cs`.
+- Code: `game-core/Night/NightPlan.cs`.
 
 ## 5. Fake e-mail (proposal, to validate with the team)
 
@@ -157,4 +157,4 @@ A Phishing mail starts a Fake e-mail incident when it arrives, if none is runnin
 - A wrong report (a real mail) still costs −25. The Mail app shows "Reported ✓ +150" or "Not phishing −25".
 - Ignored, one Fake e-mail costs about 5.8 % SLA (86.4 in-game min × 0.04 + 28.8 × 0.08), the same as an ignored
   incident of another kind, plus the −50 failure. Fixed, it gives no SLA back: it drained nothing in Warning.
-- Code: `game-core/PhishingEmail.cs`, `game-core/PhishingIncidents.cs`.
+- Code: `game-core/Incidents/PhishingEmail.cs`, `game-core/Incidents/Sources/PhishingIncidents.cs`.

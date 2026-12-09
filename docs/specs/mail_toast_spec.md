@@ -52,7 +52,7 @@ public event Action<Mail>? MailReceived;
 | Position | Anchored bottom-right. Never over the status bar or the end-of-night banner. |
 | Input | `MouseFilter = Ignore`, never steals clicks. |
 
-## Tests (`game-core.tests`)
+## Tests (`game-core/Mail/Tests/`)
 
 1. Tick past a Mail's time: `MailReceived` fires once, unread count +1.
 2. Tick past two Mail times in one tick: the event fires twice, in order.

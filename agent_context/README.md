@@ -22,7 +22,7 @@ Read this index, then open only the file your task needs. Terms: [CONTEXT.md](..
 | Where do I change X? | [architecture/where-to-change.md](architecture/where-to-change.md) (UI: [where-to-change-ui.md](architecture/where-to-change-ui.md)) |
 | Find where code lives | [architecture/overview.md](architecture/overview.md) |
 | Godot project (scenes, UI, controllers) | [architecture/godot-project.md](architecture/godot-project.md) (folders: [godot-folders.md](architecture/godot-folders.md)) |
-| Game logic library | [architecture/game-core.md](architecture/game-core.md) (servers, roof, weather, sky: [game-core-world.md](architecture/game-core-world.md)) |
+| Game logic library | [architecture/game-core.md](architecture/game-core.md) (servers, roof, weather, sky: [game-core-world.md](architecture/game-core-world.md); incidents: [game-core-incidents.md](architecture/game-core-incidents.md); night, player, mail, tutorial: [game-core-night.md](architecture/game-core-night.md)) |
 | 3D voxel models pipeline | [architecture/asset-pipeline.md](architecture/asset-pipeline.md) |
 | CI, scripts, tools | [architecture/ci-and-tools.md](architecture/ci-and-tools.md) |
 | Create / change / delete an Element (model) | [assets/README.md](assets/README.md) |
