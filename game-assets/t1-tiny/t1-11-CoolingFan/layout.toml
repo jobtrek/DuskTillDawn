@@ -1,0 +1,44 @@
+# CoolingFan layout. Frame is an open ring; two crossed blades span it.
+[frame]
+shape = "hollow"
+thickness = 1.56
+open = ["top", "bottom"]
+
+[hub]
+on = "frame.top"
+gap = -3.12
+
+[blades]
+on = "hub.top"
+gap = -1.56
+
+["blade cross"]
+on = "hub.top"
+gap = -1.56
+
+["corner screws"]
+on = "frame.top"
+gap = -0.78
+size = [0.78, 0.78, 0.78]
+repeat = { x = 2, pitch_x = 6.25, y = 2, pitch_y = 6.25 }
+
+["hub cap"]
+on = "hub.top"
+gap = -0.78
+
+["status LED"]
+size = [1.56, 0.78, 1.56]
+on = "frame.front"
+gap = -0.78
+align = "right"
+offset_x = -0.78
+
+["cable plug"]
+on = "frame.back"
+gap = -1.56
+align = "bottom"
+offset_z = 0.78
+[states.Failed]
+"status LED" = { key = "led_red" }
+blades = { key = "rust" }
+"blade cross" = { key = "seam" }

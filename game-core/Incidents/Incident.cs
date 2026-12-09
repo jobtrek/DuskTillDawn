@@ -32,6 +32,7 @@ public enum PlayerAction
     RepairPanel,
     CutFaultyCircuit,
     ReloadWebServer,
+    ReplacePart,
 }
 
 public abstract class Incident

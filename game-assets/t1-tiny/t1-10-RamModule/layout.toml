@@ -1,0 +1,32 @@
+# RamModule layout. Base State Healthy. Edge contacts at the front, chips behind.
+[palette]
+pcb = [0.04, 0.26, 0.1]
+
+["circuit board"]
+
+["memory chips"]
+on = "circuit board.top"
+y = "flush-back"
+align = "left"
+repeat = { x = 5, pitch_x = 2.34 }
+
+["gold edge contacts"]
+on = "circuit board.top"
+y = "flush-front"
+
+[label]
+size = [1.56, 1.56, 0.78]
+on = "circuit board.top"
+y = "flush-back"
+align = "right"
+offset_x = -0.78
+
+["status tick"]
+on = "circuit board.top"
+y = "flush-back"
+align = "right"
+size = [0.78, 1.56, 0.78]
+
+[states.Failed]
+"status tick" = { key = "led_red" }
+"memory chips#3" = { key = "rust" }
