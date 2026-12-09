@@ -1,0 +1,179 @@
+direction: right
+
+title: |md
+  # DuskTillDawn: how it works
+  Godot shows state and forwards actions. `game-core` owns every rule.
+| {near: top-center}
+
+# ---------- Build time ----------
+assets: Asset pipeline (build time) {
+  spec: "game-assets/<tier>/<id>-<Name>\nspec.md + layout.toml\n(hand-owned)"
+  sdk: "voxel-sdk (Python, uv)\ncheck · build · index"
+  buildpy: build.py (generated)
+  blender: Blender\n(blender-voxel-py skill)
+  glb: ".blend / .glb models\nfinal-built-assets/"
+  spec -> sdk: check / build
+  sdk -> buildpy
+  buildpy -> blender
+  blender -> glb
+}
+
+# ---------- game-core ----------
+core: "game-core (plain C#, no Godot types)" {
+  style.fill: "#eef6ff"
+
+  gamestate: GameState {
+    tooltip: "Single source of truth"
+    clock: "Clock 20:00 → 08:00"
+    meters: "SLA · Heat · Traffic\nDisk · Power · Points"
+    status: NightStatus
+    histories: "ValueHistory\n(monitoring graphs)"
+  }
+
+  world: World {
+    serverroom: "ServerRoom\nheat, battery, UPS, eco mode"
+    rack: "Servers/\nServerRack (8) · Server · Health"
+    cert: Certificate
+    solar: "SolarPanels/\nSolarArray (9) · SolarPanel\nDirtPatch · PanelPiece"
+    sky: "Sun/MoonPosition"
+    weather: "WeatherSystem\nClear · Cloudy · Rainy · Storm"
+    lightning: LightningDamage
+  }
+
+  games: Game loop {
+    game: "Game (abstract)\nTick · Repair · RubPanel\nPutOutPanel · PlacePiece\nRenewCertificate"
+    solo: "SoloGame\nlost after 3 failures"
+    duo: "DuoGame (parked)"
+    ladder: "ChallengeLadder (demo,\nnot wired)"
+    solo -> game: extends
+    duo -> game: extends
+  }
+
+  incidents: Incidents (Challenge subclasses) {
+    base: "Challenge\nPending → Running →\nSucceeded / Failed"
+    list: "SecurityAttack · BrokenDisk\nOverheatingServer · Fire\nUnpluggedCable · PhishingEmail\nElectricalFault · DamagedSolarPanel\nExpiredCertificate"
+    list -> base: extends
+  }
+
+  scheduling: Scheduling {
+    plan: "NightPlan\nnight 1–5 table"
+    spawner: "ChallengeSpawner\nlaunch every N s"
+    store: "StoreInstancesOfIncidents\nPickRandom"
+    risk: "ElectricalFaultRisk\nhigh power → faults"
+    phishing: "PhishingIncidents"
+    plan -> spawner
+    store -> spawner: factory
+  }
+
+  mail: Mail {
+    inbox: "Inbox · Mail\nemails.json"
+  }
+
+  player: Player state {
+    profile: "PlayerProfile\npoints · busy time"
+    held: HeldItem
+    rules: "PointsRule\nfast bonus · failure penalty"
+  }
+
+  tutorial: Tutorial {
+    t: "Tutorial\nIntro → GoToComputer →\nGuidedIncident → Done"
+    g: "GuidedOverheating"
+  }
+
+  reporting: Reporting {
+    log: "NightLog (CSV)"
+    report: NightReport
+  }
+
+  gamestate -> world: owns
+  gamestate -> mail
+  gamestate -> tutorial
+  gamestate -> reporting
+  games.game -> incidents.base: runs
+  games.game -> player: points / busy
+  scheduling.spawner -> games.game: launches
+  scheduling.phishing -> mail: arrival
+  scheduling.phishing -> games.game: launches
+  incidents.list -> world.rack: hits Servers
+  world.lightning -> incidents.list: strike launches\nDamagedSolarPanel
+}
+
+# ---------- Godot ----------
+godot: "dusk-till-dawn (Godot 4.7 .NET, C#)" {
+  style.fill: "#f4fbef"
+
+  menu: "MainMenu (start scene)\nMainMenuApp → Controller" 
+
+  main: "Main (Node3D)\nowns GameState + SoloGame\ncalls Tick each frame" {
+    style.stroke-width: 3
+  }
+
+  world3d: 3D world {
+    levels: "Basement_Levels\nimported .blend"
+    playernode: "Player\nCharacterBody3D + camera"
+    sky: "Sun · Moon · Sky shader"
+    fx: "Rain · RainSound · Lightning\nLightningBolt"
+    fire: "FireEffect · ExtinguisherSpot"
+    disk: "DiskRepairSpot → RackChoice"
+    panel: "PanelRepairSpot · PanelDamage\n→ PanelView"
+    computer: "desk computer\nDetectPlayerNearComputer"
+  }
+
+  hud: "Always-on UI" {
+    hud: "Hud · SlaBar"
+    dash: Dashboard
+    intro: NightIntro (tutorial)
+    marker: ComputerMarker (waypoint)
+    reportui: NightReportPanel
+  }
+
+  apps: "Computer apps (App + Controller)" {
+    menu: ComputerMenu
+    mail: "MailController → MailApp"
+    mon: "MonitoringController → MonitorApp\nHistoryGraph"
+    admin: "AdminController → AdminApp"
+    menu -> mail
+    menu -> mon
+    menu -> admin
+  }
+
+  menu -> main: StartPressed\nloads main.tscn
+  main -> world3d: drives
+  main -> hud: pushes state
+  world3d.computer -> apps.menu: ComputerOpened
+  main -> hud.reportui: at 08:00 or loss
+}
+
+# ---------- Tooling ----------
+tools: Tooling {
+  ci: "CI (.github/workflows/ci.yml)\nrestore · build · test · format"
+  tests: "game-core.tests (xUnit)"
+  scripts: "scripts/\nrun-fast.sh · texture gens"
+  skills: ".claude/skills/\ncreate-ui · create-feature\ngame-pr-review · ..."
+  docs: "docs/ (human-owned)\nagent_context/ (agent maps)"
+  ci -> tests: dotnet test
+}
+
+# ---------- Cross-boundary edges ----------
+assets.glb -> godot.world3d.levels: imported
+
+godot.main -> core.gamestate: "creates, Tick(dt)" { style.stroke-width: 3 }
+godot.main -> core.games.game: Tick
+godot.main -> core.scheduling.spawner: Tick
+godot.main -> core.world.serverroom: "Tick(solar output)"
+godot.main -> core.scheduling.phishing
+
+godot.apps.mon -> core.gamestate: reads values {style.stroke-dash: 4}
+godot.apps.mail -> core.scheduling.phishing: Report(mailId)
+godot.apps.admin -> core.games.game: Repair(action)
+godot.world3d.disk -> core.games.game: Repair(choice)
+godot.world3d.fire -> core.games.game: PutOut
+godot.world3d.panel -> core.games.game: RubPanel / PlacePiece
+godot.hud.hud -> core.gamestate: reads {style.stroke-dash: 4}
+core.games.game -> godot.main: "ChallengeLaunched /\nSucceeded events" {style.stroke-dash: 4}
+core.world.lightning -> godot.world3d.fx: LightningStruck {style.stroke-dash: 4}
+
+tools.tests -> core: tests
+legend: |md
+  **Solid** = calls / ownership · **dashed** = reads state or events back
+| {near: bottom-center}

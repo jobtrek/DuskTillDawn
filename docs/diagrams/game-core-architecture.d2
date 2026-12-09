@@ -1,0 +1,91 @@
+direction: right
+
+title: |md
+  # game-core architecture
+  Plain C#, no Godot types. The host (Godot) calls `Tick` and the player-action methods, and listens to events.
+| {near: top-center}
+
+host: "Host (outside game-core)\nGodot Main · tests" {
+  style.fill: "#f4fbef"
+  style.stroke-dash: 4
+}
+
+# ---------- Entry points ----------
+entry: "Entry points (what the host calls)" {
+  style.fill: "#fff7e6"
+
+  state: "GameState\nclock 20:00 → 08:00 · meters\nSla · Heat · Traffic · Disk · Power · Points\nNightStatus Running / Won / Lost" {
+    style.stroke-width: 3
+  }
+  game: "Game (abstract)\nTick · Repair · RubPanel · PutOutPanel\nPlacePiece · RenewCertificate" {
+    style.stroke-width: 3
+  }
+  solo: "SoloGame\nlost after 3 failures"
+  duo: "DuoGame (parked)"
+  solo -> game: extends
+  duo -> game: extends
+}
+
+# ---------- World ----------
+world: "World state (owned by GameState)" {
+  style.fill: "#eef6ff"
+
+  room: "ServerRoom\nheat · battery · traffic · eco mode\nHeatZone · ServerStatus"
+  rack: "Servers/\nServerRack (8) → Server\nServerHealth"
+  cert: Certificate
+  solar: "SolarPanels/\nSolarArray (9) → SolarPanel\nDirtPatch · PanelPiece"
+  weather: "WeatherSystem\nWeatherKind · WeatherProfile"
+  sky: "SunPosition · MoonPosition\n(static helpers)"
+  hist: "ValueHistory ×5\nmonitoring graphs"
+}
+
+# ---------- Incidents ----------
+inc: "Incidents" {
+  style.fill: "#fdf0f0"
+
+  base: "Challenge (abstract)\nPending → Running → Succeeded / Failed\nRoom · PlayerAction"
+  kinds: "SecurityAttack · BrokenDisk · OverheatingServer\nFire · UnpluggedCable · PhishingEmail\nElectricalFault · DamagedSolarPanel\nExpiredCertificate"
+  kinds -> base: extends
+}
+
+# ---------- Scheduling ----------
+sched: "Scheduling (attached to a Game, ticked by the host)" {
+  style.fill: "#f3eefc"
+
+  plan: "NightPlan\nnight 1–5 table"
+  store: "StoreInstancesOfIncidents\nPickRandom"
+  spawner: "ChallengeSpawner\nlaunch every N s"
+  risk: "ElectricalFaultRisk\nhigh power draw → fault"
+  light: "LightningDamage\nstorm strike → DamagedSolarPanel"
+  phish: "PhishingIncidents\nmail + PhishingEmail"
+  ladder: "ChallengeLadder\ndemo, not wired"
+  plan -> spawner: kinds + interval
+  store -> spawner: random incident
+}
+
+# ---------- Player / mail / tutorial / report ----------
+side: "Player · Mail · Tutorial · Report" {
+  style.fill: "#eefaf3"
+
+  player: "PlayerProfile\npoints · busy time · HeldItem"
+  rule: "PointsRule\nfast bonus · failure penalty\nnight bonus"
+  inbox: "Inbox → Mail\nMailKind · WarningText"
+  tut: "Tutorial → GuidedOverheating\nTutorialStep · GuidedStep"
+  log: "NightLog (CSV)\nNightReport"
+}
+
+# ---------- Edges (group level only) ----------
+host -> entry: "Tick · player actions"
+host -> sched: "builds and Ticks"
+entry -> host: "events: ChallengeLaunched / Succeeded / Failed\nMailReceived" {style.stroke-dash: 4}
+
+entry.state -> world: owns
+entry.state -> side: "owns player, inbox, tutorial"
+entry.game -> inc: "runs (Add / Launch / Tick / Repair)"
+inc -> world: "hits servers, panels, certificate"
+inc -> side: "points reward / penalty"
+sched -> entry.game: Launch
+
+legend: |md
+  **Solid** = calls or ownership · **dashed** = events or data going back out
+| {near: bottom-center}

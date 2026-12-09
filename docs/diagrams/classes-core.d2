@@ -1,0 +1,159 @@
+direction: down
+
+classes: {
+  inherits: { target-arrowhead: { shape: triangle; style.filled: false }; style.stroke-width: 2 }
+  composes: { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; style.stroke-width: 2 }
+  aggregates: { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  uses: { style.stroke-dash: 4; target-arrowhead.shape: arrow }
+  creates: { style.stroke-dash: 4; style.stroke: "#b45309"; target-arrowhead.shape: arrow }
+  event: { style.stroke-dash: 2; style.stroke: "#7c3aed"; target-arrowhead.shape: arrow }
+}
+
+legend: |md
+  **Legend** · ▷ hollow triangle = inheritance · ◆ filled diamond = composition (owns, same lifetime)
+  ◇ hollow diamond = aggregation · dashed = uses · orange dashed = creates · purple dotted = event
+| { near: top-center }
+
+
+GameState: {
+  shape: class
+  "+Status": NightStatus
+  "+HourOfDay": double
+  "+Sla / Heat / Traffic / Disk / Power": double
+  "+Servers": ServerRack
+  "+SolarPanels": SolarArray
+  "+ServerRoom": ServerRoom
+  "+Certificate": Certificate
+  "+Weather": WeatherSystem
+  "+Inbox": Inbox
+  "+Tutorial": Tutorial
+  "+Player": PlayerProfile
+  "+PowerHistory … SlaHistory": ValueHistory
+  "+Tick(realSeconds)": void
+  "+ReceiveWarning(challenge)": void
+  "event MailReceived": Mail
+}
+
+# ---- Game hierarchy ----
+Game: "«abstract»\nGame" {
+  shape: class
+  "+Pcanvas": "IReadOnlyList<PlayerProfile>"
+  "+Challenges": "IReadOnlyList<Challenge>"
+  "+BrokenPanels": "IEnumerable<SolarPanel>"
+  "+Tick(seconds)": void
+  "+Repair(player, action)": bool
+  "+RubPanel(...) / PutOutPanel(...)": bool
+  "+PlacePiece(...) / RenewCertificate(...)": bool
+  "+SlaDrainPerMinute": double
+  "+IsLost {abstract}": bool
+  "+IsFinished {abstract}": bool
+  "event ChallengeLaunched/Succeeded/Failed": Challenge
+}
+SoloGame: { shape: class; "+IsLost": "3 failed challenges"; "+IsFinished": bool }
+DuoGame: "DuoGame (parked)" { shape: class; "+Winner": PlayerProfile; "+ChallengeCount": int }
+
+# ---- Incident hierarchy ----
+Challenge: "«abstract»\nChallenge (Incident)" {
+  shape: class
+  "+Room": Room
+  "+State": ChallengeState
+  "+Points / Duration / HasTimeLimit": ""
+  "+Targets": "IReadOnlyList<Server>"
+  "+Warning {virtual}": WarningText
+  "+SlaDrainPerMinute {virtual}": double
+  "+SlaRestoredOnSuccess {virtual}": double
+  "#IsRightAction(action) {abstract}": bool
+  "+Hit(servers)": void
+  "event Succeeded": Challenge
+}
+SecurityAttack: { shape: class }
+BrokenDisk: { shape: class; "-rack": ServerRack }
+OverheatingServer: { shape: class }
+Fire: { shape: class }
+UnpluggedCable: { shape: class }
+PhishingEmail: { shape: class; "+Stage": PhishingStage }
+ElectricalFault: { shape: class }
+DamagedSolarPanel: { shape: class; "+Target": SolarPanel; "+Pieces": "IReadOnlyList<PanelPiece>"; "+IsBurning": bool }
+ExpiredCertificate: { shape: class; "-certificate": Certificate }
+
+# ---- Scheduling ----
+ChallengeLadder: "ChallengeLadder (demo, not wired)" { shape: class; "-game": Game; "+Step": LadderStep; "+Stage": LadderStage }
+LadderStep: "LadderStep «record»" { shape: class; "+Start": "Func<Challenge?>" }
+
+# ---- World ----
+ServerRack: { shape: class; "+All": "IReadOnlyList<Server>"; "+PickRandom()": Server }
+Server: { shape: class; "+Name": string; "+Clients": "IReadOnlyList<string>"; "+Status": ServerHealth }
+SolarArray: { shape: class; "+All": "IReadOnlyList<SolarPanel>"; "+PickRandomExcept(broken)": SolarPanel; "+Output(broken)": double }
+SolarPanel: { shape: class; "+Name": string; "+Cleanliness": double; "+Patches": "IReadOnlyList<DirtPatch>"; "+Rub(patch)": void }
+DirtPatch: { shape: class }
+PanelPiece: { shape: class; "+Shape": int }
+ServerRoom: { shape: class; "+Heat / Battery / Traffic": double; "+Zone": HeatZone; "+Tick(sec, hour, game, solar)": void }
+Certificate: { shape: class; "+DaysLeft": int; "+Expire()": void; "+Renew()": void }
+WeatherSystem: { shape: class; "+Current": WeatherKind; "event LightningStruck": "" }
+
+# ---- Mail / player / tutorial / reporting ----
+Inbox: { shape: class; "+Mails": "IReadOnlyList<Mail>" }
+Mail: { shape: class; "+Kind": MailKind; "+ChallengeId": int }
+PlayerProfile: { shape: class; "+Name": string; "+Points": int; "+Holding": HeldItem; "+IsBusy": bool; "+MakeBusy()": void }
+Tutorial: { shape: class; "+Step": TutorialStep; "+Guided": GuidedOverheating; "event StepChanged": TutorialStep }
+GuidedOverheating: { shape: class; "+Step": GuidedStep }
+ValueHistory: { shape: class; "+Samples": "double[]" }
+
+enums: "Enums" {
+  ChallengeState: { shape: class; "Pending": ""; "Running": ""; "Succeeded": ""; "Failed": "" }
+  PlayerAction: { shape: class; "(the fix a Challenge accepts)": "" }
+  Room: { shape: class; "Servers · Control · …": "" }
+  NightStatus: { shape: class; "Running · Survived · Lost": "" }
+  WeatherKind: { shape: class; "Clear · Cloudy · Rainy · Storm": "" }
+  ServerHealth: { shape: class; "Ok · Warn · Down": "" }
+  HeldItem: { shape: class; "None · Extinguisher · …": "" }
+}
+
+# ===== inheritance =====
+SoloGame -> Game: { class: inherits }
+DuoGame -> Game: { class: inherits }
+SecurityAttack -> Challenge: { class: inherits }
+BrokenDisk -> Challenge: { class: inherits }
+OverheatingServer -> Challenge: { class: inherits }
+Fire -> Challenge: { class: inherits }
+UnpluggedCable -> Challenge: { class: inherits }
+PhishingEmail -> Challenge: { class: inherits }
+ElectricalFault -> Challenge: { class: inherits }
+DamagedSolarPanel -> Challenge: { class: inherits }
+ExpiredCertificate -> Challenge: { class: inherits }
+
+# ===== composition (owner ◆— part) =====
+GameState <-> ServerRack: { class: composes }
+GameState <-> SolarArray: { class: composes }
+GameState <-> ServerRoom: { class: composes }
+GameState <-> Certificate: { class: composes }
+GameState <-> WeatherSystem: { class: composes }
+GameState <-> Inbox: { class: composes }
+GameState <-> Tutorial: { class: composes }
+GameState <-> PlayerProfile: { class: composes }
+GameState <-> ValueHistory: "5×" { class: composes }
+ServerRack <-> Server: "8" { class: composes }
+SolarArray <-> SolarPanel: "9" { class: composes }
+SolarPanel <-> DirtPatch: "3–5" { class: composes }
+DamagedSolarPanel <-> PanelPiece: "2–4" { class: composes }
+Inbox <-> Mail: "*" { class: composes }
+Tutorial <-> GuidedOverheating: "0..1" { class: composes }
+
+# ===== aggregation / association =====
+Game <-> PlayerProfile: "1..2" { class: aggregates }
+Game <-> Challenge: "running *" { class: aggregates }
+ChallengeLadder <-> LadderStep: "*" { class: aggregates }
+Challenge <-> Server: Targets { class: aggregates }
+Challenge -> enums.ChallengeState: { class: uses }
+Challenge -> enums.Room: { class: uses }
+Challenge -> enums.PlayerAction: { class: uses }
+Server -> enums.ServerHealth: { class: uses }
+PlayerProfile -> enums.HeldItem: { class: uses }
+GameState -> enums.NightStatus: { class: uses }
+WeatherSystem -> enums.WeatherKind: { class: uses }
+DamagedSolarPanel <-> SolarPanel: Target { class: aggregates }
+BrokenDisk <-> ServerRack: { class: aggregates }
+ExpiredCertificate <-> Certificate: { class: aggregates }
+GuidedOverheating <-> OverheatingServer: { class: aggregates }
+GuidedOverheating <-> ServerRoom: { class: aggregates }
+

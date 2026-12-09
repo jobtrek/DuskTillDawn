@@ -1,0 +1,122 @@
+direction: down
+
+classes: {
+  inherits: { target-arrowhead: { shape: triangle; style.filled: false }; style.stroke-width: 2 }
+  composes: { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; style.stroke-width: 2 }
+  aggregates: { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  uses: { style.stroke-dash: 4; target-arrowhead.shape: arrow }
+  creates: { style.stroke-dash: 4; style.stroke: "#b45309"; target-arrowhead.shape: arrow }
+  event: { style.stroke-dash: 2; style.stroke: "#7c3aed"; target-arrowhead.shape: arrow }
+}
+
+legend: |md
+  **Legend** · ▷ hollow triangle = inheritance · ◆ filled diamond = composition (owns, same lifetime)
+  ◇ hollow diamond = aggregation · dashed = uses · orange dashed = creates · purple dotted = event
+| { near: top-center }
+
+
+engine: "Godot base classes" {
+  Node: { shape: class }
+  Node3D: { shape: class }
+  Control: { shape: class }
+  CanvasLayer: { shape: class }
+  MeshInstance3D: { shape: class }
+  CharacterBody3D: { shape: class }
+  GpuParticles3D: { shape: class }
+  Node3D -> Node: { class: inherits }
+  Control -> Node: { class: inherits }
+  CanvasLayer -> Node: { class: inherits }
+  MeshInstance3D -> Node3D: { class: inherits }
+  CharacterBody3D -> Node3D: { class: inherits }
+  GpuParticles3D -> Node3D: { class: inherits }
+}
+
+Main: "Main : Node3D\n(composition root)" {
+  shape: class
+  "-_state": GameState
+  "-_game": SoloGame
+  "-_spawner": ChallengeSpawner
+  "-_faultRisk": ElectricalFaultRisk
+  "+Phishing": PhishingIncidents
+  "+State": GameState
+  "_Process(delta)": "ticks everything"
+}
+
+nodes3d: "extends Node3D (world spots)" {
+  DiskRepairSpot: { shape: class; "E → ChoicePressed": "" }
+  ExtinguisherSpot: { shape: class }
+  FireEffect: { shape: class }
+  PanelRepairSpot: { shape: class }
+  PanelDamage: { shape: class }
+  LightningBolt: { shape: class }
+}
+mesh: "extends MeshInstance3D" {
+  DetectPlayerNearComputer: { shape: class; "signal ComputerOpened": "" }
+  Movement: { shape: class }
+  L1StripLightOn: { shape: class }
+}
+PlayerNode: "Player : CharacterBody3D" { shape: class }
+RainNode: "Rain : GpuParticles3D" { shape: class }
+helpers: "extends Node (weather helpers)" {
+  Lightning: { shape: class }
+  RainLook: { shape: class }
+  RainSound: { shape: class }
+}
+
+canvas: "extends CanvasLayer (always-on / popups)" {
+  Hud: { shape: class }
+  Dashboard: { shape: class }
+  NightReportPanel: { shape: class }
+  NightIntroApp: { shape: class }
+  ComputerMarkerApp: { shape: class }
+  PointsPopupApp: { shape: class }
+  RackChoice: { shape: class }
+  PanelView: { shape: class; "signal PatchRubbed / PieceDropped": "" }
+  InteractionPrompt: { shape: class }
+}
+controls: "extends Control (App = view only)" {
+  ComputerMenu: { shape: class; "signals Mail/Monitoring/Help/AdminPressed": "" }
+  MailApp: { shape: class; "signal ReportPressed": "" }
+  MonitorApp: { shape: class }
+  AdminApp: { shape: class; "signal ActionPressed": "" }
+  MainMenuApp: { shape: class; "signal StartPressed": "" }
+  SlaBar: { shape: class }
+  HistoryGraph: { shape: class }
+  PieceShape: { shape: class }
+  BlockReveal: { shape: class }
+}
+controllers: "extends Node (Controller = glue)" {
+  MailController: { shape: class }
+  MonitoringController: { shape: class }
+  AdminController: { shape: class }
+  MainMenuController: { shape: class }
+  NightIntroController: { shape: class }
+  ComputerMarkerController: { shape: class }
+  PointsPopupController: { shape: class }
+}
+
+# inheritance (container -> engine base)
+nodes3d -> engine.Node3D: { class: inherits }
+mesh -> engine.MeshInstance3D: { class: inherits }
+Main -> engine.Node3D: { class: inherits }
+PlayerNode -> engine.CharacterBody3D: { class: inherits }
+RainNode -> engine.GpuParticles3D: { class: inherits }
+helpers -> engine.Node: { class: inherits }
+canvas -> engine.CanvasLayer: { class: inherits }
+controls -> engine.Control: { class: inherits }
+controllers -> engine.Node: { class: inherits }
+
+# composition root + App/Controller pairing
+Main <-> nodes3d: "adds / wires" { class: composes }
+Main <-> canvas: "adds" { class: composes }
+Main <-> helpers: "adds" { class: composes }
+Main <-> PlayerNode: { class: composes }
+Main <-> RainNode: { class: composes }
+controls.ComputerMenu -> controllers: "signals → " { class: event }
+controllers.MailController <-> controls.MailApp: "drives" { class: aggregates }
+controllers.MonitoringController <-> controls.MonitorApp: "drives" { class: aggregates }
+controllers.AdminController <-> controls.AdminApp: "drives" { class: aggregates }
+controllers.MainMenuController <-> controls.MainMenuApp: "drives" { class: aggregates }
+controls.MonitorApp <-> controls.HistoryGraph: { class: composes }
+canvas.PanelView <-> controls.PieceShape: { class: composes }
+canvas.Hud <-> controls.SlaBar: { class: composes }
