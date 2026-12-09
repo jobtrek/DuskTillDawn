@@ -4,8 +4,7 @@ Drafts to discuss with the team before posting them on GitHub. Format:
 [user-stories.md](../agent_context/rules/user-stories.md). Numbers come from
 [game-v1.md](game-v1.md) unless a line says "proposal".
 
-Vocabulary: these drafts say "incident" like game-v1.md. The code still says
-`Challenge` until PR #50 merges.
+Vocabulary: these drafts say "incident" like game-v1.md, and so does the code.
 
 ---
 

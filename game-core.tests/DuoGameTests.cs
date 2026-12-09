@@ -5,7 +5,7 @@ namespace DuskTillDawn.Core.Tests;
 
 public class DuoGameTests
 {
-    private const double ChallengeDuration = 60;
+    private const double IncidentDuration = 60;
 
     private static DuoGame NewGame(int challengeCount = 2)
     {
@@ -23,7 +23,7 @@ public class DuoGameTests
     }
 
     [Fact]
-    public void The_game_is_not_finished_while_a_challenge_is_running()
+    public void The_game_is_not_finished_while_a_incident_is_running()
     {
         var game = NewGame();
         var first = new BrokenDisk();
@@ -37,19 +37,19 @@ public class DuoGameTests
     }
 
     [Fact]
-    public void The_game_is_not_finished_before_every_challenge_was_played()
+    public void The_game_is_not_finished_before_every_incident_was_played()
     {
         var game = NewGame(challengeCount: 3);
-        var challenge = new BrokenDisk();
-        game.Launch(challenge);
+        var incident = new BrokenDisk();
+        game.Launch(incident);
 
-        challenge.Repair(game.Players[0], PlayerAction.ReplaceDisk);
+        incident.Repair(game.Players[0], PlayerAction.ReplaceDisk);
 
         Assert.False(game.IsFinished);
     }
 
     [Fact]
-    public void The_game_ends_after_the_last_challenge()
+    public void The_game_ends_after_the_last_incident()
     {
         var game = NewGame();
         var repaired = new BrokenDisk();
@@ -58,7 +58,7 @@ public class DuoGameTests
         game.Launch(failed);
 
         repaired.Repair(game.Players[0], PlayerAction.ReplaceDisk);
-        game.Tick(ChallengeDuration);
+        game.Tick(IncidentDuration);
 
         Assert.True(game.IsFinished);
     }
@@ -99,10 +99,10 @@ public class DuoGameTests
     public void There_is_no_winner_before_the_end()
     {
         var game = NewGame();
-        var challenge = new BrokenDisk();
-        game.Launch(challenge);
+        var incident = new BrokenDisk();
+        game.Launch(incident);
 
-        challenge.Repair(game.Players[0], PlayerAction.ReplaceDisk);
+        incident.Repair(game.Players[0], PlayerAction.ReplaceDisk);
 
         Assert.Null(game.Winner);
     }
@@ -114,7 +114,7 @@ public class DuoGameTests
         game.Launch(new BrokenDisk());
         game.Launch(new BrokenDisk());
 
-        game.Tick(ChallengeDuration);
+        game.Tick(IncidentDuration);
 
         Assert.Equal(2, game.Failures);
         Assert.True(game.IsFinished);
@@ -122,7 +122,7 @@ public class DuoGameTests
     }
 
     [Fact]
-    public void The_challenge_count_must_be_positive()
+    public void The_incident_count_must_be_positive()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => NewGame(challengeCount: 0));
     }
@@ -135,10 +135,10 @@ public class DuoGameTests
         foreach (var game in games)
         {
             game.Launch(new BrokenDisk());
-            game.Tick(ChallengeDuration / 2);
+            game.Tick(IncidentDuration / 2);
         }
 
-        Assert.All(games, game => Assert.Equal(ChallengeDuration / 2, game.Challenges[0].TimeRemaining));
+        Assert.All(games, game => Assert.Equal(IncidentDuration / 2, game.Incidents[0].TimeRemaining));
         Assert.All(games, game => Assert.False(game.IsFinished));
     }
 }

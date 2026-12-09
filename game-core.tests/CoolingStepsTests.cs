@@ -31,7 +31,7 @@ public class CoolingStepsTests
         bool fixedIt = game.Repair(game.Players[0], PlayerAction.RestartCooling);
 
         Assert.True(fixedIt);
-        Assert.Equal(ChallengeState.Recovering, incident.State);
+        Assert.Equal(IncidentState.Recovering, incident.State);
         Assert.Equal(0, game.Players[0].Points);
         Assert.False(game.Players[0].IsBusy);
     }
@@ -46,7 +46,7 @@ public class CoolingStepsTests
 
         game.Tick(1000);
 
-        Assert.Equal(ChallengeState.Recovering, incident.State);
+        Assert.Equal(IncidentState.Recovering, incident.State);
         Assert.Equal(timeLeft, incident.TimeRemaining);
         Assert.Equal(0, game.Failures);
     }
@@ -62,7 +62,7 @@ public class CoolingStepsTests
         TickRoom(game, room, 1);
 
         Assert.True(room.Heat >= ServerRoom.ThrottleHeat);
-        Assert.Equal(ChallengeState.Recovering, incident.State);
+        Assert.Equal(IncidentState.Recovering, incident.State);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class CoolingStepsTests
         TickRoom(game, room, 100);
 
         Assert.True(room.Heat < ServerRoom.ThrottleHeat);
-        Assert.Equal(ChallengeState.Succeeded, incident.State);
+        Assert.Equal(IncidentState.Succeeded, incident.State);
         Assert.Equal(1, game.Solved);
     }
 
@@ -89,13 +89,13 @@ public class CoolingStepsTests
 
         TickRoom(game, room, 100);
         Assert.True(room.Heat < ServerRoom.ThrottleHeat);
-        Assert.Equal(ChallengeState.Recovering, incident.State);
+        Assert.Equal(IncidentState.Recovering, incident.State);
 
         room.TryReboot();
         TickRoom(game, room, ServerRoom.CleanRebootSeconds);
 
         Assert.Equal(ServerStatus.Running, room.Status);
-        Assert.Equal(ChallengeState.Succeeded, incident.State);
+        Assert.Equal(IncidentState.Succeeded, incident.State);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class CoolingStepsTests
 
         Assert.True(room.Heat < ServerRoom.ThrottleHeat);
         Assert.False(room.CanReboot);
-        Assert.Equal(ChallengeState.Succeeded, incident.State);
+        Assert.Equal(IncidentState.Succeeded, incident.State);
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public class CoolingStepsTests
 
         Assert.True(room.Heat < ServerRoom.ThrottleHeat);
         Assert.Equal(pointsWhenLost, game.Players[0].Points);
-        Assert.Equal(ChallengeState.Recovering, incident.State);
+        Assert.Equal(IncidentState.Recovering, incident.State);
     }
 
     [Fact]

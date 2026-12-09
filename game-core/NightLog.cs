@@ -36,13 +36,13 @@ public sealed class NightLog
     {
         int fixedCount = 0;
         int failedCount = 0;
-        foreach (Challenge challenge in game.Challenges)
+        foreach (Incident incident in game.Incidents)
         {
-            if (challenge.State == ChallengeState.Succeeded)
+            if (incident.State == IncidentState.Succeeded)
             {
                 fixedCount++;
             }
-            else if (challenge.State == ChallengeState.Failed)
+            else if (incident.State == IncidentState.Failed)
             {
                 failedCount++;
             }

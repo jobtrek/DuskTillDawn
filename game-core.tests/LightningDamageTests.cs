@@ -28,7 +28,7 @@ public class LightningDamageTests
 
             panel.Repair(new PlayerProfile("Bilal"), action);
 
-            var expected = action == PlayerAction.RepairPanel ? ChallengeState.Succeeded : ChallengeState.Running;
+            var expected = action == PlayerAction.RepairPanel ? IncidentState.Succeeded : IncidentState.Running;
             Assert.Equal(expected, panel.State);
         }
     }
@@ -40,9 +40,9 @@ public class LightningDamageTests
 
         weather.ForceStrike();
 
-        var panel = Assert.Single(game.Challenges);
+        var panel = Assert.Single(game.Incidents);
         Assert.IsType<DamagedSolarPanel>(panel);
-        Assert.Equal(ChallengeState.Running, panel.State);
+        Assert.Equal(IncidentState.Running, panel.State);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class LightningDamageTests
 
         weather.ForceStrike();
 
-        Assert.Empty(game.Challenges);
+        Assert.Empty(game.Incidents);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class LightningDamageTests
 
         weather.ForceStrike();
 
-        Assert.Contains(game.Challenges, challenge => challenge is DamagedSolarPanel { State: ChallengeState.Running });
+        Assert.Contains(game.Incidents, incident => incident is DamagedSolarPanel { State: IncidentState.Running });
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class LightningDamageTests
         weather.ForceStrike();
         weather.ForceStrike();
 
-        var targets = game.Challenges.OfType<DamagedSolarPanel>().Select(panel => panel.Target).ToList();
+        var targets = game.Incidents.OfType<DamagedSolarPanel>().Select(panel => panel.Target).ToList();
         Assert.Equal(2, targets.Count);
         Assert.NotEqual(targets[0], targets[1]);
     }
@@ -89,9 +89,9 @@ public class LightningDamageTests
             weather.ForceStrike();
         }
 
-        var targets = game.Challenges.OfType<DamagedSolarPanel>().Select(panel => panel.Target);
+        var targets = game.Incidents.OfType<DamagedSolarPanel>().Select(panel => panel.Target);
         Assert.Equal(panels.All.Count, targets.Distinct().Count());
-        Assert.Equal(panels.All.Count, game.Challenges.Count);
+        Assert.Equal(panels.All.Count, game.Incidents.Count);
     }
 
     [Fact]
@@ -100,15 +100,15 @@ public class LightningDamageTests
         var (weather, game, _) = CreateWorld(AlwaysHits);
         weather.ForceStrike();
         weather.ForceStrike();
-        var first = (DamagedSolarPanel)game.Challenges[0];
-        var second = (DamagedSolarPanel)game.Challenges[1];
+        var first = (DamagedSolarPanel)game.Incidents[0];
+        var second = (DamagedSolarPanel)game.Incidents[1];
         MakeReady(first);
 
         bool repaired = game.RepairPanel(game.Players[0], first.Target!);
 
         Assert.True(repaired);
-        Assert.Equal(ChallengeState.Succeeded, first.State);
-        Assert.Equal(ChallengeState.Running, second.State);
+        Assert.Equal(IncidentState.Succeeded, first.State);
+        Assert.Equal(IncidentState.Running, second.State);
     }
 
     [Fact]
@@ -116,13 +116,13 @@ public class LightningDamageTests
     {
         var (weather, game, panels) = CreateWorld(AlwaysHits);
         weather.ForceStrike();
-        var broken = ((DamagedSolarPanel)game.Challenges[0]).Target;
+        var broken = ((DamagedSolarPanel)game.Incidents[0]).Target;
         var intact = panels.All.First(panel => panel != broken);
 
         bool repaired = game.RepairPanel(game.Players[0], intact);
 
         Assert.False(repaired);
-        Assert.Equal(ChallengeState.Running, game.Challenges[0].State);
+        Assert.Equal(IncidentState.Running, game.Incidents[0].State);
     }
 
     [Fact]
@@ -130,12 +130,12 @@ public class LightningDamageTests
     {
         var (weather, game, _) = CreateWorld(AlwaysHits);
         weather.ForceStrike();
-        MakeReady((DamagedSolarPanel)game.Challenges[0]);
+        MakeReady((DamagedSolarPanel)game.Incidents[0]);
         game.Repair(game.Players[0], PlayerAction.RepairPanel);
 
         weather.ForceStrike();
 
-        Assert.Equal(2, game.Challenges.Count(challenge => challenge is DamagedSolarPanel));
+        Assert.Equal(2, game.Incidents.Count(incident => incident is DamagedSolarPanel));
     }
 
     [Fact]

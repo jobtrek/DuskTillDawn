@@ -79,7 +79,7 @@ public sealed class Inbox
         }
     }
 
-    internal Mail? DeliverWarning(Challenge incident, TimeOnly arrivedAt)
+    internal Mail? DeliverWarning(Incident incident, TimeOnly arrivedAt)
     {
         if (incident.Warning is not { } text)
         {
@@ -93,7 +93,7 @@ public sealed class Inbox
             From = text.From,
             Subject = text.Subject,
             Body = text.Body,
-            ChallengeId = incident.Id,
+            IncidentId = incident.Id,
             ArrivedAt = arrivedAt,
         };
         _mails.Add(mail);

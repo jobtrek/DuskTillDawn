@@ -53,7 +53,7 @@ public partial class PanelRepairSpot : Node3D
         _view.PatchRubbed += OnPatchRubbed;
         _view.CloseRequested += CloseView;
         _view.PieceDropped += OnPieceDropped;
-        _game.ChallengeLaunched += OnChallengeLaunched;
+        _game.IncidentLaunched += OnIncidentLaunched;
 
         IReadOnlyList<SolarPanel> panels = main.State.SolarPanels.All;
         if (Slots.Length != panels.Count)
@@ -211,8 +211,8 @@ public partial class PanelRepairSpot : Node3D
             return;
         }
 
-        bool fixedIt = _game.Challenges.OfType<DamagedSolarPanel>()
-            .LastOrDefault(c => c.Target == panel)?.State == ChallengeState.Succeeded;
+        bool fixedIt = _game.Incidents.OfType<DamagedSolarPanel>()
+            .LastOrDefault(c => c.Target == panel)?.State == IncidentState.Succeeded;
         _openPanel = null;
         if (fixedIt)
         {
@@ -275,12 +275,12 @@ public partial class PanelRepairSpot : Node3D
     // A C# event keeps a reference to this node, so stop listening before Godot frees it.
     public override void _ExitTree()
     {
-        _game.ChallengeLaunched -= OnChallengeLaunched;
+        _game.IncidentLaunched -= OnIncidentLaunched;
     }
 
-    private void OnChallengeLaunched(Challenge challenge)
+    private void OnIncidentLaunched(Incident incident)
     {
-        if (challenge is DamagedSolarPanel { Target: { } target } && _slots.TryGetValue(target, out PanelSlot? slot))
+        if (incident is DamagedSolarPanel { Target: { } target } && _slots.TryGetValue(target, out PanelSlot? slot))
         {
             _bolt.StrikeAt(slot.Clean.GlobalPosition);
         }

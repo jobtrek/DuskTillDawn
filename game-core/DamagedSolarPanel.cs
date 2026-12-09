@@ -6,7 +6,7 @@ namespace DuskTillDawn.Core;
 
 // The strike sets the panel on fire and knocks 2–4 pieces out of its glass. The fire must be out before the
 // player can put the pieces back, and the panel is only fixed once every piece is in its hole.
-public sealed class DamagedSolarPanel : Challenge
+public sealed class DamagedSolarPanel : Incident
 {
     public const int MinPieces = 2;
     public const int MaxPieces = 4;
@@ -43,7 +43,7 @@ public sealed class DamagedSolarPanel : Challenge
 
     public bool PutOut()
     {
-        if (State != ChallengeState.Running || !IsBurning)
+        if (State != IncidentState.Running || !IsBurning)
         {
             return false;
         }
@@ -55,7 +55,7 @@ public sealed class DamagedSolarPanel : Challenge
     // Each hole is named by the piece that fits it, so a drop is right only when both are the same piece.
     public bool Place(PanelPiece piece, PanelPiece hole)
     {
-        if (State != ChallengeState.Running || IsBurning || piece != hole || piece.IsPlaced || !_pieces.Contains(piece))
+        if (State != IncidentState.Running || IsBurning || piece != hole || piece.IsPlaced || !_pieces.Contains(piece))
         {
             return false;
         }

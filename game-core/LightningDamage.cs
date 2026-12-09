@@ -27,9 +27,9 @@ public sealed class LightningDamage
             return;
         }
 
-        var broken = _game.Challenges
+        var broken = _game.Incidents
             .OfType<DamagedSolarPanel>()
-            .Where(c => c.State == ChallengeState.Running)
+            .Where(c => c.State == IncidentState.Running)
             .Select(c => c.Target!)
             .ToList();
 

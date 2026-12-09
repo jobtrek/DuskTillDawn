@@ -2,58 +2,58 @@ using System;
 
 namespace DuskTillDawn.Core.Tests;
 
-public class ChallengeSpawnerTests
+public class IncidentSpawnerTests
 {
     private const double Interval = 20;
 
-    private static (SoloGame Game, ChallengeSpawner Spawner) NewSpawner()
+    private static (SoloGame Game, IncidentSpawner Spawner) NewSpawner()
     {
         var game = new SoloGame(new PlayerProfile("Bilal"));
-        var spawner = new ChallengeSpawner(game, Interval, () => new BrokenDisk(), () => new SecurityAttack());
+        var spawner = new IncidentSpawner(game, Interval, () => new BrokenDisk(), () => new SecurityAttack());
         return (game, spawner);
     }
 
     [Fact]
-    public void No_challenge_before_the_interval()
+    public void No_incident_before_the_interval()
     {
         var (game, spawner) = NewSpawner();
 
         spawner.Tick(Interval - 1);
 
-        Assert.Empty(game.Challenges);
+        Assert.Empty(game.Incidents);
     }
 
     [Fact]
-    public void One_challenge_after_the_interval()
+    public void One_incident_after_the_interval()
     {
         var (game, spawner) = NewSpawner();
 
         spawner.Tick(Interval);
 
-        Assert.Single(game.Challenges);
-        Assert.Equal(ChallengeState.Running, game.Challenges[0].State);
+        Assert.Single(game.Incidents);
+        Assert.Equal(IncidentState.Running, game.Incidents[0].State);
     }
 
     [Fact]
-    public void Two_challenges_after_twice_the_interval()
+    public void Two_incidents_after_twice_the_interval()
     {
         var (game, spawner) = NewSpawner();
 
         spawner.Tick(Interval);
         spawner.Tick(Interval);
 
-        Assert.Equal(2, game.Challenges.Count);
+        Assert.Equal(2, game.Incidents.Count);
     }
 
     [Fact]
-    public void Challenges_are_picked_in_turn()
+    public void Incidents_are_picked_in_turn()
     {
         var (game, spawner) = NewSpawner();
 
         spawner.Tick(Interval * 2);
 
-        Assert.IsType<BrokenDisk>(game.Challenges[0]);
-        Assert.IsType<SecurityAttack>(game.Challenges[1]);
+        Assert.IsType<BrokenDisk>(game.Incidents[0]);
+        Assert.IsType<SecurityAttack>(game.Incidents[1]);
     }
 
     [Fact]
@@ -63,26 +63,26 @@ public class ChallengeSpawnerTests
 
         spawner.Tick(Interval * 3);
 
-        Assert.Equal(2, game.Challenges.Count);
+        Assert.Equal(2, game.Incidents.Count);
     }
 
     [Fact]
-    public void A_recovering_challenge_counts_as_done_so_the_next_one_still_arrives()
+    public void A_recovering_incident_counts_as_done_so_the_next_one_still_arrives()
     {
         var game = new SoloGame(new PlayerProfile("Bilal"));
-        var spawner = new ChallengeSpawner(game, Interval, () => new OverheatingServer());
+        var spawner = new IncidentSpawner(game, Interval, () => new OverheatingServer());
         spawner.Tick(Interval);
         game.Repair(game.Players[0], PlayerAction.RestartCooling);
-        Assert.Equal(ChallengeState.Recovering, game.Challenges[0].State);
+        Assert.Equal(IncidentState.Recovering, game.Incidents[0].State);
 
         spawner.Tick(Interval);
 
-        Assert.Equal(2, game.Challenges.Count);
-        Assert.Equal(ChallengeState.Running, game.Challenges[1].State);
+        Assert.Equal(2, game.Incidents.Count);
+        Assert.Equal(IncidentState.Running, game.Incidents[1].State);
     }
 
     [Fact]
-    public void A_fixed_challenge_comes_back_only_one_interval_after_its_fix()
+    public void A_fixed_incident_comes_back_only_one_interval_after_its_fix()
     {
         var (game, spawner) = NewSpawner();
         spawner.Tick(Interval * 2);
@@ -90,11 +90,11 @@ public class ChallengeSpawnerTests
         game.Repair(game.Players[0], PlayerAction.ReplaceDisk);
 
         spawner.Tick(Interval / 2);
-        Assert.Equal(2, game.Challenges.Count);
+        Assert.Equal(2, game.Incidents.Count);
 
         spawner.Tick(Interval);
-        Assert.Equal(3, game.Challenges.Count);
-        Assert.IsType<BrokenDisk>(game.Challenges[2]);
+        Assert.Equal(3, game.Incidents.Count);
+        Assert.IsType<BrokenDisk>(game.Incidents[2]);
     }
 
     [Fact]
@@ -109,12 +109,12 @@ public class ChallengeSpawnerTests
         }
         bigSpawner.Tick(60);
 
-        Assert.Equal(2, bigGame.Challenges.Count);
-        Assert.Equal(bigGame.Challenges.Count, smallGame.Challenges.Count);
+        Assert.Equal(2, bigGame.Incidents.Count);
+        Assert.Equal(bigGame.Incidents.Count, smallGame.Incidents.Count);
     }
 
     [Fact]
-    public void No_new_challenge_after_the_game_is_over()
+    public void No_new_incident_after_the_game_is_over()
     {
         var (game, spawner) = NewSpawner();
         for (var i = 0; i < SoloGame.MaxFailures; i++)
@@ -122,12 +122,12 @@ public class ChallengeSpawnerTests
             game.Launch(new BrokenDisk());
             game.Tick(60);
         }
-        int countAtGameOver = game.Challenges.Count;
+        int countAtGameOver = game.Incidents.Count;
 
         spawner.Tick(Interval * 5);
 
         Assert.True(game.IsFinished);
-        Assert.Equal(countAtGameOver, game.Challenges.Count);
+        Assert.Equal(countAtGameOver, game.Incidents.Count);
     }
 
     [Fact]
@@ -143,22 +143,22 @@ public class ChallengeSpawnerTests
     {
         var game = new SoloGame(new PlayerProfile("Bilal"));
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ChallengeSpawner(game, 0, () => new BrokenDisk()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new IncidentSpawner(game, 0, () => new BrokenDisk()));
     }
 
     [Fact]
-    public void At_least_one_kind_of_challenge_is_needed()
+    public void At_least_one_kind_of_incident_is_needed()
     {
         var game = new SoloGame(new PlayerProfile("Bilal"));
 
-        Assert.Throws<ArgumentException>(() => new ChallengeSpawner(game, Interval));
+        Assert.Throws<ArgumentException>(() => new IncidentSpawner(game, Interval));
     }
 
     [Fact]
     public void Without_an_interval_the_spawner_uses_the_default_one()
     {
-        var spawner = new ChallengeSpawner(new SoloGame(new PlayerProfile("Bilal")), () => new BrokenDisk());
+        var spawner = new IncidentSpawner(new SoloGame(new PlayerProfile("Bilal")), () => new BrokenDisk());
 
-        Assert.Equal(ChallengeSpawner.DefaultIntervalSeconds, spawner.IntervalSeconds);
+        Assert.Equal(IncidentSpawner.DefaultIntervalSeconds, spawner.IntervalSeconds);
     }
 }

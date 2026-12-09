@@ -47,7 +47,7 @@ public sealed class GameState(int? seed = null)
 
     private const int StartingPoints = 1000;
 
-    /// <summary>The one player and the one points source: the HUD, the mail and the challenges all use it.</summary>
+    /// <summary>The one player and the one points source: the HUD, the mail and the incidents all use it.</summary>
     public PlayerProfile Player { get; } = CreatePlayer();
 
     public int Points => Player.Points;
@@ -140,7 +140,7 @@ public sealed class GameState(int? seed = null)
 
     private TimeOnly Now => new TimeOnly(0, 0).AddMinutes(NightStartInMinutes + MinutesSinceNightStart);
 
-    public void ReceiveWarning(Challenge incident)
+    public void ReceiveWarning(Incident incident)
     {
         if (Inbox.DeliverWarning(incident, Now) is { } mail)
         {

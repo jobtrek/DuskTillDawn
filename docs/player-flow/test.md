@@ -2,16 +2,16 @@
 
 ## Context
 
-`game-core/ChallengeLadder.cs` is a demo state machine that chains **3 challenges**:
+`game-core/ChallengeLadder.cs` is a demo state machine that chains **3 incidents**:
 
-| # | Challenge      | Difficulty |
+| # | Incident       | Difficulty |
 |---|----------------|------------|
 | 1 | Fire           | Easy       |
 | 2 | SecurityAttack | Medium     |
 | 3 | Phishing email | Hard       |
 
 **States:** `Ready → Playing → StepWon (4 s pause) → Playing … → Completed`
-If a challenge's time runs out, the state becomes `Lost`.
+If an incident's time runs out, the state becomes `Lost`.
 
 > **Constraint:** Do not modify `game-core`. Only wire it up in Godot.
 
@@ -31,7 +31,7 @@ If a challenge's time runs out, the state becomes `Lost`.
   ```
 - [ ] At the end of `_Ready()`, call `_ladder.Start();`.
 - [ ] In `_Process`:
-  - Remove `_spawner.Tick(seconds);` (no random challenges during the demo).
+  - Remove `_spawner.Tick(seconds);` (no random incidents during the demo).
   - Right after `_game.Tick(seconds);`, add `_ladder.Tick(seconds);`.
 - [ ] Subscribe to `_ladder.StageChanged`. On `LadderStage.Lost`:
   1. Wait 3 real seconds, even if the tree is paused:
@@ -40,7 +40,7 @@ If a challenge's time runs out, the state becomes `Lost`.
      ```
   2. Call `GetTree().ReloadCurrentScene()`.
   
-  This restarts at challenge 1 with the SLA and points reset.
+  This restarts at incident 1 with the SLA and points reset.
 
 ## 2. `dusk-till-dawn/main/hud_ui/Hud.cs`
 
@@ -56,9 +56,9 @@ If a challenge's time runs out, the state becomes `Lost`.
 
   | Stage      | Message                                  | Style            |
   |------------|------------------------------------------|------------------|
-  | `StepWon`  | Challenge passed! Next one…              | Default          |
-  | `Lost`     | Too late! Back to the first challenge    | Red (`LossTint`) |
-  | `Completed`| You fixed all 3 challenges!              | Default          |
+  | `StepWon`  | Incident passed! Next one…              | Default          |
+  | `Lost`     | Too late! Back to the first incident    | Red (`LossTint`) |
+  | `Completed`| You fixed all 3 incidents!              | Default          |
 
 - [ ] Reuse `ShowBanner` / `EndMessage`. Existing failure messages (SLA, 3 failures) keep priority.
 
@@ -92,4 +92,4 @@ dotnet format --verify-no-changes dusk-till-dawn/DuskTillDawn.sln
 - [ ] The fire extinguisher switches to traffic.
 - [ ] The Firewall in the Admin app makes the phishing email arrive.
 - [ ] Reporting that email shows the victory.
-- [ ] Letting a challenge expire reloads the scene to challenge 1.
+- [ ] Letting an incident expire reloads the scene to incident 1.

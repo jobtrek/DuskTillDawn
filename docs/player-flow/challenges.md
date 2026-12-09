@@ -1,6 +1,6 @@
-# Challenges and player actions
+# Incidents and player actions
 
-Completes the [game diagram](game-states.md). The challenges come from [incidents.md](../ideas/incidents.md), simplified.
+Completes the [game diagram](game-states.md). The incidents come from [incidents.md](../ideas/incidents.md), simplified.
 
 ## 1. What each player can do (use cases)
 
@@ -9,7 +9,7 @@ Completes the [game diagram](game-states.md). The challenges come from [incident
 flowchart LR
     J1["Player 1"] --> U1(["Read an alert on the dashboard"])
     J1 --> U2(["Move between rooms"])
-    J1 --> U3(["Do a challenge to repair"])
+    J1 --> U3(["Do an incident to repair"])
     J1 --> U4(["See their points"])
     J2["Player 2 (two-player mode)"] --> U1
     J2 --> U2
@@ -17,7 +17,7 @@ flowchart LR
     J2 --> U4
 ```
 
-## 2. List of challenges (proposal)
+## 2. List of incidents (proposal)
 
 | #   | Problem            | Alert on the dashboard        | Where to repair              | What the player does                                       | Points |
 | --- | ------------------ | ----------------------------- | ---------------------------- | ---------------------------------------------------------- | ------ |
@@ -30,7 +30,7 @@ flowchart LR
 | 7   | Electrical fault   | "Power fault in the basement" | Control room (Admin → Power) | Cut power to the faulty circuit. Ignored: it starts a Fire | 150    |
 | 8   | Expired certificate | "Visitors see a security warning" | Control room (Admin → Certificates) | Renew the certificate, then reload the web server | 100 |
 
-In two-player mode, both players get the same challenge at the same time. The first one to finish it gets the points.
+In two-player mode, both players get the same incident at the same time. The first one to finish it gets the points.
 
 ### Carried items (proposal, to validate with the team)
 
@@ -41,7 +41,7 @@ In two-player mode, both players get the same challenge at the same time. The fi
 
 ## 3. Points rule (proposal, to validate with the team)
 
-| Case                                      | Points                                     | Example (challenge worth 100) |
+| Case                                      | Points                                     | Example (incident worth 100) |
 | ----------------------------------------- | ------------------------------------------ | ----------------------------- |
 | Repaired with at least half the time left | Base points + 50 %                         | +150                          |
 | Repaired later                            | Base points                                | +100                          |
@@ -53,7 +53,7 @@ In two-player mode, both players get the same challenge at the same time. The fi
 
 ### Wrong action
 
-- A repair action that fixes nothing while a challenge is running makes the player **busy for 5 s**: no repair works until it runs out, and the challenge timer keeps running. With no challenge running, an action costs nothing.
+- A repair action that fixes nothing while an incident is running makes the player **busy for 5 s**: no repair works until it runs out, and the incident timer keeps running. With no incident running, an action costs nothing.
 - Exception: reporting a mail in the Mail app is not blocked while busy. A wrong report already costs points, so it is not punished twice.
 - Why: guessing every action until one works must cost time, so the player diagnoses first.
 - On screen: "Wrong action: busy N s" on the admin console (repair buttons greyed) and on the rack, roof panel and extinguisher prompts.
@@ -71,7 +71,7 @@ In two-player mode, both players get the same challenge at the same time. The fi
 ### Rack choice
 
 - **E** at the server room rack opens a choice: **Replace disk**, **Restart cooling**, **Reboot servers**. The game no longer picks the fix for the player.
-- Replace disk and Restart cooling are repairs: a choice that fixes nothing while a challenge runs makes the player Busy (see Wrong action).
+- Replace disk and Restart cooling are repairs: a choice that fixes nothing while an incident runs makes the player Busy (see Wrong action).
 - Reboot servers is not a repair: it only works after an Auto-shutdown once the room has cooled, and otherwise does nothing and costs nothing (like Eco Mode on the admin console).
 - While Busy, E shows the countdown and does not open the choice.
 - Code: `dusk-till-dawn/main/disk_repair/DiskRepairSpot.cs`.
@@ -79,7 +79,7 @@ In two-player mode, both players get the same challenge at the same time. The fi
 ### Expired certificate (proposal, to validate with the team)
 
 - The fix has 2 steps, in order, on the admin console: **Renew** the certificate, **Reload** the web server.
-  The challenge is fixed only after the reload.
+  The incident is fixed only after the reload.
 - A correct step that is not the last one is **not** a wrong action: it does not make the player Busy.
   A step done out of order (Reload before Renew) is a wrong action and makes the player Busy for 5 s (see Wrong action).
 - Renewing without reloading fixes nothing: visitors still see the warning until the web server reloads.
@@ -104,21 +104,21 @@ In two-player mode, both players get the same challenge at the same time. The fi
   but does not work while Busy. A broken panel needs its repair first, then a cleaning if it is dirty.
 - A broken panel burns: **E** with the server room extinguisher puts it out ("Put out the fire first" without it).
   Then **E** opens the Panel view: drag its 2–4 missing pieces into their holes. A wrong piece flies back, no penalty. 30 s.
-- Dirt is not a challenge: no timer, no points, no Warning mail. The only cost is a slower charge at dawn.
+- Dirt is not an incident: no timer, no points, no Warning mail. The only cost is a slower charge at dawn.
 - Why: cascade #1 of `docs/game-v1.md` §5. A trip to the roof before 06:00 pays back in battery.
 - Code: `game-core/SolarPanels/SolarPanel.cs` (dust, sweep), `SolarArray.cs` (`Output`), `game-core/ServerRoom.cs` (charge);
   roof: `dusk-till-dawn/main/solar_repair/PanelRepairSpot.cs`.
 
-## 4. Challenges per night (proposal, to validate with the team)
+## 4. Incidents per night (proposal, to validate with the team)
 
-Our six challenges mapped to the v1 incidents (`docs/game-v1.md` §8):
+Our six incidents mapped to the v1 incidents (`docs/game-v1.md` §8):
 Security attack = DDoS (#2), Broken hard drive = Failing hard drive (#7),
 Overheating server and Fire = Cooling failure → fire (#6), Fake e-mail = Phishing (#8).
 Expired certificate = TLS (#1), built; its nights wait for #166.
 Unplugged cable is not in the v1 list. Dependency (#3) and bad update (#4) are not built yet.
 Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), outside the spawner.
 
-| Night | Challenges | One new challenge every | Fake e-mails | v1 table (§9) |
+| Night | Incidents | One new incident every | Fake e-mails | v1 table (§9) |
 |---|---|---|---|---|
 | 1 | Broken hard drive, Security attack, Overheating server | 180 s (3 min) | 1 | 1 every ~3 min |
 | 2 | Same as night 1 | 150 s | 2 | 1 every ~2.5 min |
@@ -127,9 +127,9 @@ Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), 
 | 5 | Same as night 4 | 75 s | 3 | 1 every ~75 s |
 
 - Fake e-mails come from Phishing mails, not from the spawner (section 5). `docs/game-v1.md` §9 has no Phishing before night 4: to agree with the team.
-- A night lasts 10 real minutes, so night 1 gets about 3 challenges and night 5 about 8.
+- A night lasts 10 real minutes, so night 1 gets about 3 incidents and night 5 about 8.
 - Fire spawns on its own from night 4; before that it only comes from Electrical faults (`ElectricalFaultRisk`).
-- Two spawned challenges overlapping on night 5 is not built: one spawned challenge runs at a time, plus at most one Fake e-mail.
+- Two spawned incidents overlapping on night 5 is not built: one spawned incident runs at a time, plus at most one Fake e-mail.
 - The game only plays night 1 for now; nights 2 to 5 come with the shop (#64).
 - Tutorial (proposal, to validate with the team): when the player opens the computer for the first
   time on night 1, an Overheating server starts. Arrows show each step: Monitoring, the server
@@ -142,7 +142,7 @@ Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), 
 
 ## 5. Fake e-mail (proposal, to validate with the team)
 
-A Phishing mail starts a Fake e-mail challenge when it arrives, if none is running and the night still allows one
+A Phishing mail starts a Fake e-mail incident when it arrives, if none is running and the night still allows one
 (table in section 4). Reporting the mail fixes it. The other Phishing mails can still be reported, for no points.
 
 | Time since the mail arrived | Stage | SLA drain per in-game minute |
@@ -156,5 +156,5 @@ A Phishing mail starts a Fake e-mail challenge when it arrives, if none is runni
   This matches #44 ("+150 in Warning, +100 later") with the one points rule.
 - A wrong report (a real mail) still costs −25. The Mail app shows "Reported ✓ +150" or "Not phishing −25".
 - Ignored, one Fake e-mail costs about 5.8 % SLA (86.4 in-game min × 0.04 + 28.8 × 0.08), the same as an ignored
-  challenge of another kind, plus the −50 failure. Fixed, it gives no SLA back: it drained nothing in Warning.
+  incident of another kind, plus the −50 failure. Fixed, it gives no SLA back: it drained nothing in Warning.
 - Code: `game-core/PhishingEmail.cs`, `game-core/PhishingIncidents.cs`.

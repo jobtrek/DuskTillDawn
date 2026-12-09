@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace DuskTillDawn.Core.Tests;
 
-public class RemainingChallengesTests
+public class RemainingIncidentsTests
 {
     public static TheoryData<string, string, Room, int> Descriptions => new()
     {
@@ -23,65 +23,65 @@ public class RemainingChallengesTests
 
     [Theory]
     [MemberData(nameof(Descriptions))]
-    public void Each_challenge_has_its_alert_room_and_points(string name, string alert, Room room, int points)
+    public void Each_incident_has_its_alert_room_and_points(string name, string alert, Room room, int points)
     {
-        var challenge = Create(name);
+        var incident = Create(name);
 
-        Assert.Equal(alert, challenge.Alert);
-        Assert.Equal(room, challenge.Room);
-        Assert.Equal(points, challenge.Points);
+        Assert.Equal(alert, incident.Alert);
+        Assert.Equal(room, incident.Room);
+        Assert.Equal(points, incident.Points);
     }
 
     [Theory]
     [MemberData(nameof(InstantFixRightActions))]
-    public void Only_its_own_action_fixes_the_challenge(string name, PlayerAction rightAction)
+    public void Only_its_own_action_fixes_the_incident(string name, PlayerAction rightAction)
     {
         foreach (var action in Enum.GetValues<PlayerAction>())
         {
-            var challenge = Create(name);
+            var incident = Create(name);
             var player = new PlayerProfile("Bilal");
-            challenge.Start();
+            incident.Start();
 
-            challenge.Repair(player, action);
+            incident.Repair(player, action);
 
             if (action == rightAction)
             {
-                Assert.Equal(ChallengeState.Succeeded, challenge.State);
+                Assert.Equal(IncidentState.Succeeded, incident.State);
                 // Repaired at once, so the fast repair bonus applies.
-                Assert.Equal(challenge.Points + challenge.Points * PointsRule.FastRepairBonusPercent / 100, player.Points);
+                Assert.Equal(incident.Points + incident.Points * PointsRule.FastRepairBonusPercent / 100, player.Points);
             }
             else
             {
-                Assert.Equal(ChallengeState.Running, challenge.State);
+                Assert.Equal(IncidentState.Running, incident.State);
                 Assert.Equal(0, player.Points);
             }
         }
     }
 
     [Fact]
-    public void Instant_fix_challenges_get_fixed_by_trying_every_action_without_checking_types()
+    public void Instant_fix_incidents_get_fixed_by_trying_every_action_without_checking_types()
     {
         var player = new PlayerProfile("Bilal");
-        var challenges = new List<Challenge>
+        var incidents = new List<Incident>
         {
             new SecurityAttack(), new BrokenDisk(),
             new Fire(), new UnpluggedCable(), new PhishingEmail(),
         };
 
-        foreach (var challenge in challenges)
+        foreach (var incident in incidents)
         {
-            challenge.Start();
+            incident.Start();
             foreach (var action in Enum.GetValues<PlayerAction>())
             {
-                challenge.Repair(player, action);
+                incident.Repair(player, action);
             }
         }
 
-        Assert.All(challenges, challenge => Assert.Equal(ChallengeState.Succeeded, challenge.State));
+        Assert.All(incidents, incident => Assert.Equal(IncidentState.Succeeded, incident.State));
         Assert.Equal((150 + 100 + 200 + 100 + 100) * 3 / 2, player.Points);
     }
 
-    private static Challenge Create(string name)
+    private static Incident Create(string name)
     {
         return name switch
         {
@@ -89,7 +89,7 @@ public class RemainingChallengesTests
             nameof(Fire) => new Fire(),
             nameof(UnpluggedCable) => new UnpluggedCable(),
             nameof(PhishingEmail) => new PhishingEmail(),
-            _ => throw new ArgumentException($"Unknown challenge {name}", nameof(name)),
+            _ => throw new ArgumentException($"Unknown incident {name}", nameof(name)),
         };
     }
 }
