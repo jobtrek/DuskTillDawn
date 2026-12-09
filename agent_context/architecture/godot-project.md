@@ -9,14 +9,14 @@ Autoload: `MCPGameBridge` (dev tooling for the Godot MCP, configured in root `.m
 ```
 MainMenu (main_menu_ui/)          start scene: MainMenuApp emits StartPressed, MainMenuController loads main.tscn
 Main (Node3D, main/Main.cs)       owns the one GameState and SoloGame, calls Tick() each frame,
- │                                ticks a ChallengeSpawner built from NightPlan (night 1: every 180 s),
+ │                                ticks a IncidentSpawner built from NightPlan (night 1: every 180 s),
  │                                adds NightIntro (night_intro_ui/): the Night 1 popup while Tutorial.Step is Intro
  │                                adds ComputerMarker (computer_marker_ui/): points to the desk while GoToComputer, then each GuidedStep
  │                                adds PointsPopup (points_popup_ui/): explains points and the shop while PointsExplained
  │                                drives sun/moon/sky, passes Weather to Rain/RainSound/Lightning, adds the
  │                                NightReportPanel (night_report_ui/) shown at 08:00 or on a loss
  ├─ Hud (hud_ui/)                 reads GameState: clock, SLA bar, points, banner
- ├─ Dashboard (dashboard_ui/)     reads SoloGame: points, failures, running challenges
+ ├─ Dashboard (dashboard_ui/)     reads SoloGame: points, failures, running incidents
  ├─ Player (player/Player.cs)     CharacterBody3D + camera
  ├─ Basement_Levels               imported .blend, Element States as child nodes
  ├─ DiskRepairSpot (disk_repair/) server room rack: red disk while a BrokenDisk runs, E opens RackChoice (rack_choice_ui/), the choice goes to Game.Repair (not while Busy)

@@ -2,10 +2,10 @@ using System;
 
 namespace DuskTillDawn.Core;
 
-// How hard a night is (docs/game-v1.md §9): which challenges can happen and how often a new one starts.
-// Each night adds challenges and starts them faster; night 5 is the final night with all of them.
+// How hard a night is (docs/game-v1.md §9): which incidents can happen and how often a new one starts.
+// Each night adds incidents and starts them faster; night 5 is the final night with all of them.
 // Fake e-mails are not spawned here: they come from Phishing mails (PhishingIncidents), at most FakeEmails per night.
-public sealed record NightPlan(double SpawnIntervalSeconds, int FakeEmails, Func<Challenge>[] Kinds)
+public sealed record NightPlan(double SpawnIntervalSeconds, int FakeEmails, Func<Incident>[] Kinds)
 {
     public const int FirstNight = 1;
     public const int LastNight = 5;
@@ -26,7 +26,7 @@ public sealed record NightPlan(double SpawnIntervalSeconds, int FakeEmails, Func
         };
     }
 
-    private static Func<Challenge>[] AllKinds(ServerRack servers)
+    private static Func<Incident>[] AllKinds(ServerRack servers)
     {
         return
         [

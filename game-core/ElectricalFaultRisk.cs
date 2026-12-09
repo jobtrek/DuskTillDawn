@@ -16,9 +16,9 @@ public sealed class ElectricalFaultRisk
     {
         _game = game;
         _random = random ?? new Random();
-        _game.ChallengeFailed += challenge =>
+        _game.IncidentFailed += incident =>
         {
-            if (challenge is ElectricalFault)
+            if (incident is ElectricalFault)
             {
                 _game.Launch(new Fire());
             }

@@ -7,17 +7,17 @@ public partial class Main : Node3D
     private readonly GameState _state;
     private Hud _hud = null!;
 
-    // Challenges and failures (issue #35). The game uses the GameState player, so there is one points source.
+    // Incidents and failures (issue #35). The game uses the GameState player, so there is one points source.
     private readonly SoloGame _game;
-    private readonly ChallengeSpawner _spawner;
+    private readonly IncidentSpawner _spawner;
     private readonly LightningDamage _lightningDamage;
-    private readonly StoreInstancesOfIncidents _incidents;
+    private readonly IncidentPool _incidents;
     private readonly ElectricalFaultRisk _faultRisk;
     private readonly NightLog _nightLog = new();
     private bool _nightLogWritten;
     private Dashboard? _dashboard;
     private Control? _computerMenu;
-    private int _debugChallengeCount;
+    private int _debugIncidentCount;
 
     // The report is frozen when the night ends, so repairs during the day do not change it.
     private const string NightReportScenePath = "res://main/night_report_ui/night_report.tscn";
@@ -40,12 +40,12 @@ public partial class Main : Node3D
         _state = new GameState();
         _game = new SoloGame(_state.Player);
         _lightningDamage = new LightningDamage(_state.Weather, _game, _state.SolarPanels, new Random());
-        _game.ChallengeSucceeded += challenge => _state.RestoreSla(challenge.SlaRestoredOnSuccess);
-        _game.ChallengeLaunched += _state.ReceiveWarning;
+        _game.IncidentSucceeded += incident => _state.RestoreSla(incident.SlaRestoredOnSuccess);
+        _game.IncidentLaunched += _state.ReceiveWarning;
         NightPlan plan = NightPlan.For(CurrentNight, _state.Servers);
         Phishing = new PhishingIncidents(_state, _game, plan.FakeEmails);
-        _incidents = new StoreInstancesOfIncidents(plan.Kinds);
-        _spawner = new ChallengeSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
+        _incidents = new IncidentPool(plan.Kinds);
+        _spawner = new IncidentSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
         _faultRisk = new ElectricalFaultRisk(_game);
         _state.ServerRoom.StartNight();
     }
@@ -228,9 +228,9 @@ public partial class Main : Node3D
         System.IO.File.WriteAllText(file, _nightLog.ToCsv(_state, _game));
     }
 
-    private void LaunchDebugChallenge()
+    private void LaunchDebugIncident()
     {
-        Challenge challenge = (_debugChallengeCount % 6) switch
+        Incident incident = (_debugIncidentCount % 6) switch
         {
             0 => new BrokenDisk(_state.Servers),
             1 => new SecurityAttack(),
@@ -239,21 +239,21 @@ public partial class Main : Node3D
             4 => new ExpiredCertificate(_state.Certificate),
             _ => new Fire(),
         };
-        _debugChallengeCount++;
-        _game.Launch(challenge);
+        _debugIncidentCount++;
+        _game.Launch(incident);
     }
 
-    // Debug only: fixes every challenge as if the player knew each answer. It skips Game.Repair, whose wrong-action
+    // Debug only: fixes every incident as if the player knew each answer. It skips Game.Repair, whose wrong-action
     // rule would make the player busy after the first action that does not fit.
-    private void RepairAllChallenges()
+    private void RepairAllIncidents()
     {
         // The certificate fix only counts once it is renewed, like the player's first step.
         _state.Certificate.Renew();
-        foreach (Challenge challenge in _game.Challenges)
+        foreach (Incident incident in _game.Incidents)
         {
             foreach (PlayerAction action in System.Enum.GetValues<PlayerAction>())
             {
-                challenge.Repair(_game.Players[0], action);
+                incident.Repair(_game.Players[0], action);
             }
         }
     }
@@ -371,11 +371,11 @@ public partial class Main : Node3D
         }
         else if (key.Keycode == Key.F6)
         {
-            LaunchDebugChallenge();
+            LaunchDebugIncident();
         }
         else if (key.Keycode == Key.F7)
         {
-            RepairAllChallenges();
+            RepairAllIncidents();
         }
         else if (key.Keycode == Key.F9)
         {

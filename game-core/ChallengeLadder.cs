@@ -20,7 +20,7 @@ public enum Difficulty
 }
 
 // Start launches the step's Incident and returns it, or null when it cannot happen (the step is then skipped).
-public sealed record LadderStep(string Name, Difficulty Difficulty, Func<Challenge?> Start);
+public sealed record LadderStep(string Name, Difficulty Difficulty, Func<Incident?> Start);
 
 public sealed class ChallengeLadder
 {
@@ -34,15 +34,15 @@ public sealed class ChallengeLadder
         }
 
         _steps = steps;
-        game.ChallengeSucceeded += OnSucceeded;
-        game.ChallengeFailed += OnFailed;
+        game.IncidentSucceeded += OnSucceeded;
+        game.IncidentFailed += OnFailed;
     }
 
     public LadderStage Stage { get; private set; } = LadderStage.Ready;
     public int StepIndex { get; private set; }
     public int StepCount => _steps.Count;
     public LadderStep Step => _steps[StepIndex];
-    public Challenge? Current { get; private set; }
+    public Incident? Current { get; private set; }
 
     public event Action<LadderStage>? StageChanged;
 
@@ -74,7 +74,7 @@ public sealed class ChallengeLadder
         }
     }
 
-    private void OnSucceeded(Challenge challenge)
+    private void OnSucceeded(Incident challenge)
     {
         if (Stage != LadderStage.Playing || challenge != Current)
         {
@@ -85,7 +85,7 @@ public sealed class ChallengeLadder
         ChangeStage(lastStep ? LadderStage.Completed : LadderStage.StepWon);
     }
 
-    private void OnFailed(Challenge challenge)
+    private void OnFailed(Incident challenge)
     {
         if (Stage == LadderStage.Playing && challenge == Current)
         {
@@ -112,7 +112,7 @@ public sealed class ChallengeLadder
         StageChanged?.Invoke(stage);
     }
 
-    private static Challenge Launched(Game game, Challenge challenge)
+    private static Incident Launched(Game game, Incident challenge)
     {
         game.Launch(challenge);
         return challenge;
