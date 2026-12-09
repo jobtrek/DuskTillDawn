@@ -247,7 +247,7 @@ public partial class Main : Node3D
         Incident incident = (_debugIncidentCount % 7) switch
         {
             0 => new BrokenDisk(_state.Servers),
-            1 => new SecurityAttack(),
+            1 => new SecurityAttack(_state.Servers),
             2 => new OverheatingServer(),
             3 => new ElectricalFault(),
             4 => new ExpiredCertificate(_state.Certificate),

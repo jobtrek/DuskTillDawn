@@ -195,6 +195,12 @@ public sealed class GameState(int? seed = null)
         }
     }
 
+    // Deleting every file on the Server takes every client offline at once: the night is lost on the spot.
+    public void WipeEverything()
+    {
+        DrainSla(Sla);
+    }
+
     public void RestoreSla(double percent)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(percent);
