@@ -39,6 +39,18 @@ public sealed class PlayerProfile(string name)
 
     }
 
+    public bool TrySpendPoints(int points)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(points);
+        if (Points < points)
+        {
+            return false;
+        }
+
+        Points -= points;
+        return true;
+    }
+
     public bool TryPickUp(HeldItem item)
     {
         if (item == HeldItem.None || Holding != HeldItem.None)

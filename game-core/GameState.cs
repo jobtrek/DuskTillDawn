@@ -54,6 +54,9 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     /// <summary>The one player and the one points source: the HUD, the mail and the incidents all use it.</summary>
     public PlayerProfile Player { get; } = CreatePlayer();
 
+    // Bought in the Shop and kept for the whole Run: a new night never takes them away.
+    public CounterUpgrades Upgrades { get; } = new();
+
     public int Points => Player.Points;
 
     // Negative when the failure penalties cost more than the repairs and the night bonus earned.
