@@ -222,6 +222,6 @@ the arrow to the computer, then the guided OverheatingServer, then the points an
 
 Rules:
 
-1. Time keeps running during the tutorial
+1. Time is frozen during the tutorial: the clock stays at 20:00 and the SLA does not drain until the points popup closes
 2. The tutorial plays on every game start for now
 3. The arrows come before the AI helper

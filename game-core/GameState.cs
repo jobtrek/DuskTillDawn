@@ -10,7 +10,7 @@ public enum NightStatus
 }
 
 /// <summary>All game state lives here. Scene nodes display it, they never own it.</summary>
-public sealed class GameState(int? seed = null)
+public sealed class GameState(int? seed = null, bool playTutorial = false)
 {
     private const double RealSecondsPerInGameHour = 50;
     private const int NightLengthInGameHours = 12;
@@ -20,13 +20,15 @@ public sealed class GameState(int? seed = null)
     private const double RealSecondsPerNight = RealSecondsPerInGameHour * NightLengthInGameHours;
     private const double RealSecondsPerDay = RealSecondsPerInGameHour * DayLengthInGameHours;
     private const int SampleEveryInGameMinutes = 5;
+    private const double RealSecondsPerSample = RealSecondsPerInGameHour * SampleEveryInGameMinutes / 60;
     private const int HistoryInGameHours = 2;
     private const int HistorySamples = HistoryInGameHours * 60 / SampleEveryInGameMinutes;
 
     private const int WrongReportPenalty = 25;
 
     private double _elapsedRealSeconds;
-    private double _nextSampleMinute;
+    // Counted in real seconds, so the Monitoring graphs keep moving while the tutorial holds the clock.
+    private double _secondsUntilSample;
 
     public ServerRack Servers { get; } = new(seed is null ? null : new Random(seed.Value));
     public SolarArray SolarPanels { get; } = new(seed is null ? null : new Random(seed.Value));
@@ -75,7 +77,8 @@ public sealed class GameState(int? seed = null)
 
     public Inbox Inbox { get; } = new();
 
-    public Tutorial Tutorial { get; } = new();
+    // While the tutorial runs, the night waits: it starts at 20:00 once the player has learned the basics.
+    public Tutorial Tutorial { get; } = new(playTutorial);
 
     public event Action<Mail>? MailReceived;
 
@@ -98,6 +101,12 @@ public sealed class GameState(int? seed = null)
             return;
         }
 
+        SampleOnRealTime(realSeconds);
+        if (Tutorial.IsRunning)
+        {
+            return;
+        }
+
         Weather.Tick(realSeconds);
         if (Status == NightStatus.Running)
         {
@@ -105,12 +114,6 @@ public sealed class GameState(int? seed = null)
         }
 
         _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
-
-        while (MinutesSinceNightStart >= _nextSampleMinute)
-        {
-            Sample();
-            _nextSampleMinute += SampleEveryInGameMinutes;
-        }
 
         foreach (Mail mail in Inbox.DeliverDue(MinutesSinceNightStart))
         {
@@ -126,6 +129,16 @@ public sealed class GameState(int? seed = null)
         if (_elapsedRealSeconds >= RealSecondsPerDay)
         {
             DaySurvived = true;
+        }
+    }
+
+    private void SampleOnRealTime(double realSeconds)
+    {
+        _secondsUntilSample -= Math.Min(realSeconds, RealSecondsPerDay);
+        while (_secondsUntilSample <= 0)
+        {
+            Sample();
+            _secondsUntilSample += RealSecondsPerSample;
         }
     }
 
@@ -175,6 +188,11 @@ public sealed class GameState(int? seed = null)
 
     public void DrainSlaOverTime(double percentPerInGameMinute, double realSeconds)
     {
+        if (Tutorial.IsRunning)
+        {
+            return;
+        }
+
         DrainSla(percentPerInGameMinute * realSeconds * 60 / RealSecondsPerInGameHour);
     }
 
