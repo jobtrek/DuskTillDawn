@@ -45,9 +45,9 @@ public partial class Main : Node3D
         _game.IncidentLaunched += _state.ReceiveWarning;
         NightPlan plan = NightPlan.For(CurrentNight, _state.Servers);
         Phishing = new PhishingIncidents(_state, _game, plan.FakeEmails);
-        _run = new Run(_state, _game, Phishing);
         _incidents = new IncidentPool(plan.Kinds);
         _spawner = new IncidentSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
+        _run = new Run(_state, _game, Phishing, _spawner);
         _faultRisk = new ElectricalFaultRisk(_game);
         _state.ServerRoom.StartNight();
     }
