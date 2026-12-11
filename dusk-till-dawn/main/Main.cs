@@ -13,7 +13,8 @@ public partial class Main : Node3D
     private readonly LightningDamage _lightningDamage;
     private readonly IncidentPool _incidents;
     private readonly ElectricalFaultRisk _faultRisk;
-    private readonly NightLog _nightLog = new();
+    private readonly Run _run;
+    private NightLog _nightLog = new();
     private bool _nightLogWritten;
     private Dashboard? _dashboard;
     private Control? _computerMenu;
@@ -28,7 +29,7 @@ public partial class Main : Node3D
     private NightReportPanel _nightReportPanel = null!;
     private NightReport? _nightReport;
 
-    // The game has one night for now: nights 2 to 5 come with the shop between nights (#64).
+    // Every night plays night 1's incidents until #157 picks each night's plan.
     private const int CurrentNight = NightPlan.FirstNight;
 
     public GameState State => _state;
@@ -44,6 +45,7 @@ public partial class Main : Node3D
         _game.IncidentLaunched += _state.ReceiveWarning;
         NightPlan plan = NightPlan.For(CurrentNight, _state.Servers);
         Phishing = new PhishingIncidents(_state, _game, plan.FakeEmails);
+        _run = new Run(_state, _game, Phishing);
         _incidents = new IncidentPool(plan.Kinds);
         _spawner = new IncidentSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
         _faultRisk = new ElectricalFaultRisk(_game);
@@ -186,6 +188,7 @@ public partial class Main : Node3D
     {
         double seconds = delta * _clockSpeed;
         _state.Tick(seconds);
+        StartNextNightAtEndOfDay();
         // Incidents only happen at night: from 08:00 they neither start, nor run out, nor cost points.
         if (_state.Status == NightStatus.Running)
         {
@@ -434,15 +437,30 @@ public partial class Main : Node3D
         ShowStateAndPauseIfGameEnded();
     }
 
+    // The night report and night log belong to one night, so a new night starts them over.
+    private void StartNextNightAtEndOfDay()
+    {
+        int night = _run.Night;
+        _run.Tick();
+        if (_run.Night == night)
+        {
+            return;
+        }
+
+        _nightReport = null;
+        _nightLog = new NightLog();
+        _nightLogWritten = false;
+    }
+
     private void ShowStateAndPauseIfGameEnded()
     {
-        _hud.ShowState(_state, _game);
+        _hud.ShowState(_state, _game, _run.Night);
         WriteNightLogOnce();
         GetTree().Paused = NightEnded();
         ShowNightReport();
     }
 
-    // Shown at 08:00 for a while, and for good once the game is over (lost, or the day survived).
+    // Shown at 08:00 for a while, and for good once the night is lost.
     private void ShowNightReport()
     {
         bool nightOver = _state.Status != NightStatus.Running || _game.IsLost;
@@ -458,6 +476,6 @@ public partial class Main : Node3D
 
     private bool NightEnded()
     {
-        return _state.Status == NightStatus.Lost || _state.DaySurvived || _game.IsLost;
+        return _state.Status == NightStatus.Lost || _game.IsLost;
     }
 }

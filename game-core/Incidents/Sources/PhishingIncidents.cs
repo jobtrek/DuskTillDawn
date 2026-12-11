@@ -54,4 +54,9 @@ public sealed class PhishingIncidents
         _launched++;
         _game.Launch(incident);
     }
+
+    internal void StartNight()
+    {
+        _launched = 0;
+    }
 }

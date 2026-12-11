@@ -30,6 +30,8 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     // Counted in real seconds, so the Monitoring graphs keep moving while the tutorial holds the clock.
     private double _secondsUntilSample;
 
+    private int _pointsAtNightStart = StartingPoints;
+
     public ServerRack Servers => ServerRoom.Rack;
     public SolarArray SolarPanels { get; } = new(seed is null ? null : new Random(seed.Value));
     public double Sla { get; private set; } = 100;
@@ -55,13 +57,13 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     public int Points => Player.Points;
 
     // Negative when the failure penalties cost more than the repairs and the night bonus earned.
-    public int PointsEarnedThisNight => Points - StartingPoints;
+    public int PointsEarnedThisNight => Points - _pointsAtNightStart;
 
     /// <summary>The night (20:00 to 08:00): Running, then Won at 08:00 or Lost when the SLA hits 0.</summary>
     public NightStatus Status { get; private set; } = NightStatus.Running;
 
-    /// <summary>True once the clock is back at 20:00 after a won night. The game is over for this day.</summary>
-    public bool DaySurvived { get; private set; }
+    // The clock is back at 20:00 after a won night: the Run starts the next night.
+    public bool IsDayOver => Status == NightStatus.Won && _elapsedRealSeconds >= RealSecondsPerDay;
 
     /// <summary>The weather. It ticks with the game clock.</summary>
     public WeatherSystem Weather { get; } = new(WeatherKind.Clear, seed ?? Random.Shared.Next());
@@ -96,7 +98,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
 
-        if (Status == NightStatus.Lost || DaySurvived)
+        if (Status == NightStatus.Lost || IsDayOver)
         {
             return;
         }
@@ -125,11 +127,15 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
             Status = NightStatus.Won;
             Player.EarnPoints(PointsRule.NightBonus(Sla));
         }
+    }
 
-        if (_elapsedRealSeconds >= RealSecondsPerDay)
-        {
-            DaySurvived = true;
-        }
+    internal void StartNight()
+    {
+        _elapsedRealSeconds = 0;
+        Status = NightStatus.Running;
+        Sla = 100;
+        Inbox.StartNight();
+        _pointsAtNightStart = Points;
     }
 
     private void SampleOnRealTime(double realSeconds)

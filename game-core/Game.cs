@@ -324,6 +324,22 @@ public sealed class Game
         RefreshServerStatus();
     }
 
+    // Every night starts clean: an Incident still open at 08:00 is dropped, with no failure and no points.
+    internal void StartNight()
+    {
+        Failures = 0;
+        Solved = 0;
+        for (var i = 0; i < _incidents.Count; i++)
+        {
+            foreach (Server server in _incidents[i].Targets)
+            {
+                server.HitByIncident = false;
+            }
+        }
+
+        _incidents.Clear();
+    }
+
     // A Server is Down while a running incident hits it, and back to Ok once that one is fixed or failed.
     private void RefreshServerStatus()
     {
