@@ -109,6 +109,19 @@ In two-player mode, both players get the same incident at the same time. The fir
 - Code: `game-core/World/Roof/SolarPanel.cs` (dust, sweep), `SolarArray.cs` (`Output`), `game-core/World/Servers/ServerRoom.cs` (charge);
   roof: `dusk-till-dawn/main/solar_repair/PanelRepairSpot.cs`.
 
+### Server heat on Monitoring
+
+The Servers tab shows the server room's heat on every server, so the player sees
+the room getting hot before the servers stop.
+
+- **Warn** (yellow): the room is at 27 °C or more and below 45 °C
+  (Warning or Throttling heat zone).
+- **Down** (red): the servers are shut down by heat (45 °C) or are rebooting.
+- **Ok**: the room is below 27 °C and the servers are running.
+- The worse status wins: a server hit by an Incident stays Down, even when the
+  room is only Warn.
+- Running on battery (UPS) is not heat, so it does not change the status here.
+
 ## 4. Incidents per night (proposal, to validate with the team)
 
 Our six implemented incidents mapped to the v1 incidents (`docs/game-v1.md` §8):
