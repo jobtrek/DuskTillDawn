@@ -39,7 +39,7 @@ public partial class Main : Node3D
     public Main()
     {
         _state = new GameState(playTutorial: true);
-        _game = new Game(_state.Player);
+        _game = new Game(_state.Player, _state.Upgrades);
         _lightningDamage = new LightningDamage(_state.Weather, _game, _state.SolarPanels, new Random());
         _game.IncidentSucceeded += incident => _state.RestoreSla(incident.SlaRestoredOnSuccess);
         _game.IncidentLaunched += _state.ReceiveWarning;
