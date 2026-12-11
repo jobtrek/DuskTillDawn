@@ -6,12 +6,13 @@ Numbers are starting values; the full tables (fix steps, upgrades, nights) are i
 
 - Night 20:00 → 08:00. 1 in-game hour = 50 real s (night = 10 min).
 - Day 08:00 → 20:00, SLA frozen. Implemented in `game-core/GameState.cs`.
+- At 20:00 the next night starts: SLA 100, inbox empty, 0 failures, open incidents dropped. Points and upgrades kept. `game-core/Night/Run.cs`.
 
 ## Simulation: 5 values
 
 | Value | Range | Key rule |
 |---|---|---|
-| Power | 0–100 % | Battery: 100 % at 20:00, drains all night, solar 06–08. 0 % = UPS 15 s |
+| Power | 0–100 % | Battery: 100 % at the first night's 20:00 (later nights keep the 08:00 level), drains all night, solar 06–08. 0 % = UPS 15 s |
 | Heat | 18–55 °C | 27 warning, 32 throttling, 45 Auto-shutdown (no fire) |
 | Traffic | 0–100 % | > 100 % requests dropped |
 | Disk | 0–100 % | 100 % = app crash |

@@ -75,7 +75,7 @@ These three are enough to teach "everything is connected". More cascades come la
 
 - The game starts at 20:00. A night runs 20:00 → 08:00. One in-game hour = **50 real seconds** (night = 10 min).
 - After 08:00 the day runs 08:00 → 20:00 (10 min). A full 24 h = **20 real minutes**.
-- At 08:00 the screen shows "You survived the night" for a few seconds. The SLA is frozen during the day. At 20:00 the next night starts: the night number goes up by 1, the SLA goes back to 100 %, the inbox empties and the failure count goes back to 0. Points and upgrades are kept.
+- At 08:00 the screen shows "You survived the night" for a few seconds. The SLA is frozen during the day. At 20:00 the next night starts: the night number goes up by 1, the SLA goes back to 100 %, the inbox empties and the failure count goes back to 0. Points and upgrades are kept. An incident still open at 08:00 is dropped, with no failure and no points.
 - The player can speed up ×2 while nothing is wrong.
 - Night report shows: SLA left, incidents solved, incidents failed, points earned.
 
