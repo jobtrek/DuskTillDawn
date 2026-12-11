@@ -28,6 +28,8 @@ public partial class PanelRepairSpot : Node3D
     private sealed record PanelSlot(Node3D Clean, Node3D Dirty, GeometryInstance3D Damaged, Area3D Zone, PanelDamage Damage, StandardMaterial3D Dirt);
 
     private readonly Dictionary<SolarPanel, PanelSlot> _slots = [];
+    private readonly Dictionary<Area3D, Node3D> _playerInZone = [];
+    private readonly HashSet<SolarPanel> _broken = [];
     private Game _game = null!;
     private InteractionPrompt _prompt = null!;
     private LightningBolt _bolt = null!;
@@ -53,7 +55,7 @@ public partial class PanelRepairSpot : Node3D
         _view.PatchRubbed += OnPatchRubbed;
         _view.CloseRequested += CloseView;
         _view.PieceDropped += OnPieceDropped;
-        _game.ChallengeLaunched += OnChallengeLaunched;
+        _game.IncidentLaunched += OnIncidentLaunched;
 
         IReadOnlyList<SolarPanel> panels = main.State.SolarPanels.All;
         if (Slots.Length != panels.Count)
@@ -93,7 +95,9 @@ public partial class PanelRepairSpot : Node3D
 
     public override void _Process(double delta)
     {
-        var broken = _game.BrokenPanels.ToHashSet();
+        _broken.Clear();
+        _broken.UnionWith(_game.BrokenPanels);
+        HashSet<SolarPanel> broken = _broken;
 
         SolarPanel? reachable = null;
         float closest = float.MaxValue;
@@ -211,8 +215,8 @@ public partial class PanelRepairSpot : Node3D
             return;
         }
 
-        bool fixedIt = _game.Challenges.OfType<DamagedSolarPanel>()
-            .LastOrDefault(c => c.Target == panel)?.State == ChallengeState.Succeeded;
+        bool fixedIt = _game.Incidents.OfType<DamagedSolarPanel>()
+            .LastOrDefault(c => c.Target == panel)?.State == IncidentState.Succeeded;
         _openPanel = null;
         if (fixedIt)
         {
@@ -267,20 +271,20 @@ public partial class PanelRepairSpot : Node3D
         _view.Hide();
     }
 
-    private static Node3D? PlayerIn(PanelSlot slot)
+    private Node3D? PlayerIn(PanelSlot slot)
     {
-        return slot.Zone.GetOverlappingBodies().FirstOrDefault(body => body is CharacterBody3D);
+        return _playerInZone.GetValueOrDefault(slot.Zone);
     }
 
     // A C# event keeps a reference to this node, so stop listening before Godot frees it.
     public override void _ExitTree()
     {
-        _game.ChallengeLaunched -= OnChallengeLaunched;
+        _game.IncidentLaunched -= OnIncidentLaunched;
     }
 
-    private void OnChallengeLaunched(Challenge challenge)
+    private void OnIncidentLaunched(Incident incident)
     {
-        if (challenge is DamagedSolarPanel { Target: { } target } && _slots.TryGetValue(target, out PanelSlot? slot))
+        if (incident is DamagedSolarPanel { Target: { } target } && _slots.TryGetValue(target, out PanelSlot? slot))
         {
             _bolt.StrikeAt(slot.Clean.GlobalPosition);
         }
@@ -311,6 +315,20 @@ public partial class PanelRepairSpot : Node3D
         AddChild(zone);
         Vector3 at = roofSlot.GlobalPosition;
         zone.GlobalPosition = new Vector3(at.X, GlobalPosition.Y, at.Z);
+        zone.BodyEntered += body =>
+        {
+            if (body is CharacterBody3D player)
+            {
+                _playerInZone[zone] = player;
+            }
+        };
+        zone.BodyExited += body =>
+        {
+            if (body is CharacterBody3D)
+            {
+                _playerInZone.Remove(zone);
+            }
+        };
 
         var damage = (PanelDamage)damageTemplate.Duplicate();
         AddChild(damage);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-// The shared motion of the voxel UI style (agent_context/gui/motion.md): tweak a look here once,
+// The shared motion of the voxel UI style (context/gui/motion.md): tweak a look here once,
 // every window, the HUD and the Dashboard follow.
 public static class UiMotion
 {

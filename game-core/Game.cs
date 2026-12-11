@@ -4,11 +4,14 @@ using System.Linq;
 
 namespace DuskTillDawn.Core;
 
-/// <summary>A game holds its players and challenges, moves them every tick and says when it is over.</summary>
-public abstract class Game
+// The Incident referee: launches, repairs and fails Incidents. The night itself (clock, SLA, world, mail) is GameState's.
+public sealed class Game
 {
+    // Three missed Incidents bankrupt the company.
+    public const int MaxFailures = 3;
+
     private readonly List<PlayerProfile> _players;
-    private readonly List<Challenge> _challenges = [];
+    private readonly List<Incident> _incidents = [];
 
     // Placeholder until the team agrees on the number (issue #105).
     private const double SlaDrainPerClient = 0.05;
@@ -16,21 +19,19 @@ public abstract class Game
     // Placeholder until the team validates the number (issue #136).
     public const double WrongActionBusySeconds = 5;
 
-    protected Game(IEnumerable<PlayerProfile> players)
+    public Game(PlayerProfile player)
     {
-        _players = [.. players];
+        _players = [player];
     }
 
     public IReadOnlyList<PlayerProfile> Players => _players;
-    public IReadOnlyList<Challenge> Challenges => _challenges;
+    public IReadOnlyList<Incident> Incidents => _incidents;
     public int Failures { get; private set; }
     public int Solved { get; private set; }
 
-    public event Action<Challenge>? ChallengeSucceeded;
-    public event Action<Challenge>? ChallengeFailed;
-    public event Action<Challenge>? ChallengeLaunched;
-
-
+    public event Action<Incident>? IncidentSucceeded;
+    public event Action<Incident>? IncidentFailed;
+    public event Action<Incident>? IncidentLaunched;
 
     public double SlaDrainPerMinute
     {
@@ -38,20 +39,20 @@ public abstract class Game
         {
             double drain = 0;
             var broken = new HashSet<Server>();
-            for (var i = 0; i < _challenges.Count; i++)
+            for (var i = 0; i < _incidents.Count; i++)
             {
-                if (_challenges[i].State != ChallengeState.Running)
+                if (_incidents[i].State != IncidentState.Running)
                 {
                     continue;
                 }
 
-                if (_challenges[i].Targets.Count == 0)
+                if (_incidents[i].Targets.Count == 0)
                 {
-                    drain += _challenges[i].SlaDrainPerMinute;
+                    drain += _incidents[i].SlaDrainPerMinute;
                 }
                 else
                 {
-                    broken.UnionWith(_challenges[i].Targets);
+                    broken.UnionWith(_incidents[i].Targets);
                 }
             }
 
@@ -61,11 +62,11 @@ public abstract class Game
         }
     }
 
-    public bool IsRunning<T>() where T : Challenge
+    public bool IsRunning<T>() where T : Incident
     {
-        for (var i = 0; i < _challenges.Count; i++)
+        for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_challenges[i] is T && _challenges[i].State == ChallengeState.Running)
+            if (_incidents[i] is T && _incidents[i].State == IncidentState.Running)
             {
                 return true;
             }
@@ -74,39 +75,39 @@ public abstract class Game
         return false;
     }
 
-    public abstract bool IsLost { get; }
-    public abstract bool IsFinished { get; }
+    public bool IsLost => Failures >= MaxFailures;
+    public bool IsFinished => IsLost;
 
-    /// <summary>Adds a challenge that waits until it is launched.</summary>
-    public void Add(Challenge challenge)
+    /// <summary>Adds an incident that waits until it is launched.</summary>
+    public void Add(Incident incident)
     {
-        if (!_challenges.Contains(challenge))
+        if (!_incidents.Contains(incident))
         {
-            _challenges.Add(challenge);
-            challenge.Id = _challenges.Count;
-            challenge.Succeeded += c =>
+            _incidents.Add(incident);
+            incident.Id = _incidents.Count;
+            incident.Succeeded += c =>
             {
                 Solved++;
-                ChallengeSucceeded?.Invoke(c);
+                IncidentSucceeded?.Invoke(c);
             };
         }
     }
 
-    /// <summary>Adds a challenge if needed and starts it.</summary>
-    public void Launch(Challenge challenge)
+    /// <summary>Adds an incident if needed and starts it.</summary>
+    public void Launch(Incident incident)
     {
-        Add(challenge);
-        bool wasPending = challenge.State == ChallengeState.Pending;
-        challenge.Start();
+        Add(incident);
+        bool wasPending = incident.State == IncidentState.Pending;
+        incident.Start();
         RefreshServerStatus();
 
         if (wasPending)
         {
-            ChallengeLaunched?.Invoke(challenge);
+            IncidentLaunched?.Invoke(incident);
         }
     }
 
-    // A player's fix reaches every challenge; each one decides whether this action repairs it.
+    // A player's fix reaches every incident; each one decides whether this action repairs it.
     // Guessing has a price: an action that fixes nothing while something is broken wastes the player's time.
     public bool Repair(PlayerProfile player, PlayerAction action)
     {
@@ -115,11 +116,11 @@ public abstract class Game
             return false;
         }
 
-        bool somethingWasBroken = IsRunning<Challenge>();
+        bool somethingWasBroken = IsRunning<Incident>();
         bool fixedSomething = false;
-        foreach (Challenge challenge in _challenges)
+        foreach (Incident incident in _incidents)
         {
-            if (challenge.Repair(player, action))
+            if (incident.Repair(player, action))
             {
                 fixedSomething = true;
             }
@@ -154,9 +155,9 @@ public abstract class Game
             return false;
         }
 
-        for (var i = 0; i < _challenges.Count; i++)
+        for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_challenges[i].Repair(player, action))
+            if (_incidents[i].Repair(player, action))
             {
                 RefreshServerStatus();
                 return true;
@@ -166,9 +167,49 @@ public abstract class Game
         return false;
     }
 
-    public IEnumerable<SolarPanel> BrokenPanels => _challenges
+    public HardwareFailure? FailureIn(Server server)
+    {
+        return _incidents
+            .OfType<HardwareFailure>()
+            .FirstOrDefault(failure => failure.State == IncidentState.Running && failure.Server == server);
+    }
+
+    // Swapping a healthy part fixes nothing but costs nothing either: the player just sees the part was fine.
+    public bool SwapPart(PlayerProfile player, Server server, ServerPart part)
+    {
+        if (player.IsBusy || FailureIn(server) is not { } failure || failure.Part != part)
+        {
+            return false;
+        }
+
+        bool fixedIt = failure.Repair(player, PlayerAction.ReplacePart);
+        RefreshServerStatus();
+        return fixedIt;
+    }
+
+    public BrokenDisk? DiskFailedIn(Server server)
+    {
+        return _incidents
+            .OfType<BrokenDisk>()
+            .FirstOrDefault(disk => disk.State == IncidentState.Running && disk.Targets.Contains(server));
+    }
+
+    // The dead drive sits in one Server: a spare slid into any other Server fixes nothing.
+    public bool SwapDisk(PlayerProfile player, Server server)
+    {
+        if (player.IsBusy || DiskFailedIn(server) is not { } disk)
+        {
+            return false;
+        }
+
+        bool fixedIt = disk.Repair(player, PlayerAction.ReplaceDisk);
+        RefreshServerStatus();
+        return fixedIt;
+    }
+
+    public IEnumerable<SolarPanel> BrokenPanels => _incidents
         .OfType<DamagedSolarPanel>()
-        .Where(c => c.State == ChallengeState.Running && c.Target != null)
+        .Where(c => c.State == IncidentState.Running && c.Target != null)
         .Select(c => c.Target!);
 
     public bool RubPanel(PlayerProfile player, SolarPanel panel, DirtPatch patch, double seconds)
@@ -183,9 +224,9 @@ public abstract class Game
 
     public DamagedSolarPanel? DamageOn(SolarPanel panel)
     {
-        return _challenges
+        return _incidents
             .OfType<DamagedSolarPanel>()
-            .FirstOrDefault(c => c.State == ChallengeState.Running && c.Target == panel);
+            .FirstOrDefault(c => c.State == IncidentState.Running && c.Target == panel);
     }
 
     // The roof has no extinguisher of its own: the player carries the server room one up the stairs.
@@ -226,7 +267,7 @@ public abstract class Game
         return true;
     }
 
-    // Some fixes only count once the room is back to normal (see ChallengeState.Recovering); Main calls this after each room tick.
+    // Some fixes only count once the room is back to normal (see IncidentState.Recovering); Main calls this after each room tick.
     public void FinishRecovered(ServerRoom room)
     {
         // Like Tick: once the game is lost, nothing moves and no more points are paid.
@@ -236,9 +277,9 @@ public abstract class Game
         }
 
         bool finishedAny = false;
-        for (var i = 0; i < _challenges.Count; i++)
+        for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_challenges[i].TryFinishRecovery(room))
+            if (_incidents[i].TryFinishRecovery(room))
             {
                 finishedAny = true;
             }
@@ -265,53 +306,53 @@ public abstract class Game
             _players[i].Tick(seconds);
         }
 
-        for (var i = 0; i < _challenges.Count; i++)
+        for (var i = 0; i < _incidents.Count; i++)
         {
-            Challenge challenge = _challenges[i];
-            bool wasRunning = challenge.State == ChallengeState.Running;
+            Incident incident = _incidents[i];
+            bool wasRunning = incident.State == IncidentState.Running;
 
-            challenge.Tick(seconds);
+            incident.Tick(seconds);
 
-            if (wasRunning && challenge.State == ChallengeState.Failed)
+            if (wasRunning && incident.State == IncidentState.Failed)
             {
                 Failures++;
-                LoseFailurePenalty(challenge);
-                ChallengeFailed?.Invoke(challenge);
+                LoseFailurePenalty(incident);
+                IncidentFailed?.Invoke(incident);
             }
         }
 
         RefreshServerStatus();
     }
 
-    // A Server is Down while a running challenge hits it, and back to Ok once that one is fixed or failed.
+    // A Server is Down while a running incident hits it, and back to Ok once that one is fixed or failed.
     private void RefreshServerStatus()
     {
-        for (var i = 0; i < _challenges.Count; i++)
+        for (var i = 0; i < _incidents.Count; i++)
         {
-            foreach (Server server in _challenges[i].Targets)
+            foreach (Server server in _incidents[i].Targets)
             {
                 server.Status = ServerHealth.Ok;
             }
         }
 
-        for (var i = 0; i < _challenges.Count; i++)
+        for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_challenges[i].State != ChallengeState.Running)
+            if (_incidents[i].State != IncidentState.Running)
             {
                 continue;
             }
 
-            foreach (Server server in _challenges[i].Targets)
+            foreach (Server server in _incidents[i].Targets)
             {
                 server.Status = ServerHealth.Down;
             }
         }
     }
 
-    // A missed challenge hurts the whole company, so every player pays for it.
-    private void LoseFailurePenalty(Challenge challenge)
+    // A missed incident hurts the whole company, so every player pays for it.
+    private void LoseFailurePenalty(Incident incident)
     {
-        int penalty = PointsRule.FailurePenalty(challenge.Points);
+        int penalty = PointsRule.FailurePenalty(incident.Points);
         for (var i = 0; i < _players.Count; i++)
         {
             _players[i].LosePoints(penalty);

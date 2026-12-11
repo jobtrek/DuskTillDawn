@@ -7,17 +7,17 @@ public partial class Main : Node3D
     private readonly GameState _state;
     private Hud _hud = null!;
 
-    // Challenges and failures (issue #35). The game uses the GameState player, so there is one points source.
-    private readonly SoloGame _game;
-    private readonly ChallengeSpawner _spawner;
+    // Incidents and failures (issue #35). The game uses the GameState player, so there is one points source.
+    private readonly Game _game;
+    private readonly IncidentSpawner _spawner;
     private readonly LightningDamage _lightningDamage;
-    private readonly StoreInstancesOfIncidents _incidents;
+    private readonly IncidentPool _incidents;
     private readonly ElectricalFaultRisk _faultRisk;
     private readonly NightLog _nightLog = new();
     private bool _nightLogWritten;
     private Dashboard? _dashboard;
     private Control? _computerMenu;
-    private int _debugChallengeCount;
+    private int _debugIncidentCount;
 
     // The report is frozen when the night ends, so repairs during the day do not change it.
     private const string NightReportScenePath = "res://main/night_report_ui/night_report.tscn";
@@ -32,20 +32,20 @@ public partial class Main : Node3D
     private const int CurrentNight = NightPlan.FirstNight;
 
     public GameState State => _state;
-    public SoloGame Game => _game;
+    public Game Game => _game;
     public PhishingIncidents Phishing { get; }
 
     public Main()
     {
         _state = new GameState(playTutorial: true);
-        _game = new SoloGame(_state.Player);
+        _game = new Game(_state.Player);
         _lightningDamage = new LightningDamage(_state.Weather, _game, _state.SolarPanels, new Random());
-        _game.ChallengeSucceeded += challenge => _state.RestoreSla(challenge.SlaRestoredOnSuccess);
-        _game.ChallengeLaunched += _state.ReceiveWarning;
+        _game.IncidentSucceeded += incident => _state.RestoreSla(incident.SlaRestoredOnSuccess);
+        _game.IncidentLaunched += _state.ReceiveWarning;
         NightPlan plan = NightPlan.For(CurrentNight, _state.Servers);
         Phishing = new PhishingIncidents(_state, _game, plan.FakeEmails);
-        _incidents = new StoreInstancesOfIncidents(plan.Kinds);
-        _spawner = new ChallengeSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
+        _incidents = new IncidentPool(plan.Kinds);
+        _spawner = new IncidentSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
         _faultRisk = new ElectricalFaultRisk(_game);
         _state.ServerRoom.StartNight();
     }
@@ -59,6 +59,20 @@ public partial class Main : Node3D
     private const double DiskFadeDegrees = 1;
 
     private const float MoonDistance = 900f;
+
+    // One in-game minute: the sky changes too slowly for a smaller step to show.
+    private const double SkyStepHours = 1.0 / 60;
+    private const float SkyStepRain = 0.01f;
+    private double _skyHour = double.NaN;
+    private float _skyRain;
+
+    private static readonly StringName SkyTopColor = "sky_top_color";
+    private static readonly StringName SkyHorizonColor = "sky_horizon_color";
+    private static readonly StringName SunDirection = "sun_direction";
+    private static readonly StringName SunColor = "sun_color";
+    private static readonly StringName SunSizeDegrees = "sun_size_degrees";
+    private static readonly StringName SunVisibility = "sun_visibility";
+    private static readonly StringName StarVisibility = "star_visibility";
 
     // Tunable in the Inspector (select the Main node). The daytime values live on the nodes themselves:
     // the lights' Energy and Color, and the WorldEnvironment's sky colours and energies.
@@ -232,32 +246,33 @@ public partial class Main : Node3D
         System.IO.File.WriteAllText(file, _nightLog.ToCsv(_state, _game));
     }
 
-    private void LaunchDebugChallenge()
+    private void LaunchDebugIncident()
     {
-        Challenge challenge = (_debugChallengeCount % 6) switch
+        Incident incident = (_debugIncidentCount % 7) switch
         {
             0 => new BrokenDisk(_state.Servers),
             1 => new SecurityAttack(),
             2 => new OverheatingServer(),
             3 => new ElectricalFault(),
             4 => new ExpiredCertificate(_state.Certificate),
+            5 => new HardwareFailure(_state.Servers),
             _ => new Fire(),
         };
-        _debugChallengeCount++;
-        _game.Launch(challenge);
+        _debugIncidentCount++;
+        _game.Launch(incident);
     }
 
-    // Debug only: fixes every challenge as if the player knew each answer. It skips Game.Repair, whose wrong-action
+    // Debug only: fixes every incident as if the player knew each answer. It skips Game.Repair, whose wrong-action
     // rule would make the player busy after the first action that does not fit.
-    private void RepairAllChallenges()
+    private void RepairAllIncidents()
     {
         // The certificate fix only counts once it is renewed, like the player's first step.
         _state.Certificate.Renew();
-        foreach (Challenge challenge in _game.Challenges)
+        foreach (Incident incident in _game.Incidents)
         {
             foreach (PlayerAction action in System.Enum.GetValues<PlayerAction>())
             {
-                challenge.Repair(_game.Players[0], action);
+                incident.Repair(_game.Players[0], action);
             }
         }
     }
@@ -280,18 +295,43 @@ public partial class Main : Node3D
         float whiteness = (float)Math.Clamp(sun.ElevationDegrees / SunWhiteFromDegrees, 0, 1);
         _sun.LightColor = SunHorizonColor.Lerp(Colors.White, whiteness);
 
+        // Any sky uniform change rebuilds the sky's radiance cubemap, so the sky only follows the clock in steps.
+        if (SkyIsCurrent(rain))
+        {
+            UpdateAmbient(fade, rain);
+            return;
+        }
+
         // Sky: dark at night, blue by day, with an orange horizon while the sun is low.
         Color dayHorizon = SunHorizonColor.Lerp(_daySkyHorizonColor, whiteness);
-        _skyMaterial.SetShaderParameter("sky_top_color", _rainLook.Greyed(NightSkyTopColor.Lerp(_daySkyTopColor, (float)fade), rain));
-        _skyMaterial.SetShaderParameter("sky_horizon_color", _rainLook.Greyed(NightSkyHorizonColor.Lerp(dayHorizon, (float)fade), rain));
+        _skyMaterial.SetShaderParameter(SkyTopColor, _rainLook.Greyed(NightSkyTopColor.Lerp(_daySkyTopColor, (float)fade), rain));
+        _skyMaterial.SetShaderParameter(SkyHorizonColor, _rainLook.Greyed(NightSkyHorizonColor.Lerp(dayHorizon, (float)fade), rain));
 
         // Sun disk at its real position (not the clamped beam), stars come out as the daylight fades.
-        _skyMaterial.SetShaderParameter("sun_direction", SkyDirection(sun.AzimuthDegrees, sun.ElevationDegrees));
-        _skyMaterial.SetShaderParameter("sun_color", _sun.LightColor);
-        _skyMaterial.SetShaderParameter("sun_size_degrees", MoonSizeDegrees);
-        _skyMaterial.SetShaderParameter("sun_visibility", DiskVisibility(sun.IsUp, sun.ElevationDegrees));
-        _skyMaterial.SetShaderParameter("star_visibility", 1f - (float)fade);
+        _skyMaterial.SetShaderParameter(SunDirection, SkyDirection(sun.AzimuthDegrees, sun.ElevationDegrees));
+        _skyMaterial.SetShaderParameter(SunColor, _sun.LightColor);
+        _skyMaterial.SetShaderParameter(SunSizeDegrees, MoonSizeDegrees);
+        _skyMaterial.SetShaderParameter(SunVisibility, DiskVisibility(sun.IsUp, sun.ElevationDegrees));
+        _skyMaterial.SetShaderParameter(StarVisibility, 1f - (float)fade);
 
+        UpdateAmbient(fade, rain);
+    }
+
+    private bool SkyIsCurrent(float rain)
+    {
+        double hour = _state.HourOfDay;
+        if (Math.Abs(hour - _skyHour) < SkyStepHours && Math.Abs(rain - _skyRain) < SkyStepRain)
+        {
+            return true;
+        }
+
+        _skyHour = hour;
+        _skyRain = rain;
+        return false;
+    }
+
+    private void UpdateAmbient(double fade, float rain)
+    {
         // By day the ambient light comes from the sky. At night the sky is almost black, so it blends
         // to a fixed moonlit blue instead: dark, but bright enough to see where you are going.
         _environment.AmbientLightSkyContribution = (float)fade;
@@ -375,11 +415,11 @@ public partial class Main : Node3D
         }
         else if (key.Keycode == Key.F6)
         {
-            LaunchDebugChallenge();
+            LaunchDebugIncident();
         }
         else if (key.Keycode == Key.F7)
         {
-            RepairAllChallenges();
+            RepairAllIncidents();
         }
         else if (key.Keycode == Key.F9)
         {

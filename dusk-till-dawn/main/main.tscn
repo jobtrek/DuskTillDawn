@@ -13,18 +13,21 @@
 [ext_resource type="PackedScene" path="res://main/hud_ui/hud.tscn" id="99_hud"]
 [ext_resource type="PackedScene" path="res://main/dashboard_ui/dashboard.tscn" id="100_dashboard"]
 [ext_resource type="PackedScene" path="res://main/disk_repair/disk_repair_spot.tscn" id="101_diskspot"]
-[ext_resource type="Script" path="res://main/weather/Rain.cs" id="102_rain"]
-[ext_resource type="Script" path="res://main/weather/RainLook.cs" id="103_rainlook"]
-[ext_resource type="Script" path="res://main/weather/RainSound.cs" id="104_rainsound"]
+[ext_resource type="Script" uid="uid://pc3v55ivpojs" path="res://main/weather/Rain.cs" id="102_rain"]
+[ext_resource type="PackedScene" path="res://main/fire/extinguisher_spot.tscn" id="103_extinguisher"]
+[ext_resource type="Script" uid="uid://bhc7oi6pf7hrd" path="res://main/weather/RainLook.cs" id="103_rainlook"]
+[ext_resource type="PackedScene" path="res://main/fire/fire_particles.tscn" id="104_fireparticles"]
+[ext_resource type="Script" uid="uid://b16qjst3f5mb1" path="res://main/weather/RainSound.cs" id="104_rainsound"]
+[ext_resource type="PackedScene" path="res://main/fire/fire_effect.tscn" id="105_fireeffect"]
 [ext_resource type="AudioStream" uid="uid://bekcwh38pgxch" path="res://main/weather/sounds/rain_light.ogg" id="105_rainlight"]
 [ext_resource type="AudioStream" uid="uid://cptkondk3qt1j" path="res://main/weather/sounds/rain_heavy.ogg" id="106_rainheavy"]
-[ext_resource type="Script" path="res://main/weather/Lightning.cs" id="107_lightning"]
+[ext_resource type="Script" uid="uid://bvf3qpyq73a8d" path="res://main/weather/Lightning.cs" id="107_lightning"]
 [ext_resource type="AudioStream" path="res://main/weather/sounds/thunder_sounds.tres" id="108_thunder"]
-[ext_resource type="PackedScene" path="res://main/fire/extinguisher_spot.tscn" id="103_extinguisher"]
-[ext_resource type="PackedScene" path="res://main/fire/fire_particles.tscn" id="104_fireparticles"]
-[ext_resource type="PackedScene" path="res://main/fire/fire_effect.tscn" id="105_fireeffect"]
 [ext_resource type="PackedScene" path="res://main/solar_repair/panel_repair_spot.tscn" id="109_panelspot"]
 [ext_resource type="Shader" uid="uid://dak754rs84iae" path="res://main/sky/sky.gdshader" id="sky_shader"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Ok.glb" id="110_rackok"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Warn.glb" id="111_rackwarn"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Failed.glb" id="112_rackfailed"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_v0o3d"]
 size = Vector2(300, 300)
@@ -67,6 +70,25 @@ sky = SubResource("Sky_world")
 ambient_light_source = 3
 glow_enabled = true
 
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_rain"]
+emission_shape = 3
+emission_box_extents = Vector3(15, 0.5, 15)
+direction = Vector3(0, -1, 0)
+spread = 3.0
+initial_velocity_min = 18.0
+initial_velocity_max = 22.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rain"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.75, 0.82, 0.92, 0.35)
+billboard_mode = 2
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_rain"]
+material = SubResource("StandardMaterial3D_rain")
+size = Vector2(0.04, 0.6)
+
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
 radius = 0.25
 height = 1.6
@@ -77,19 +99,19 @@ height = 1.6
 radius = 0.25
 height = 1.6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s758e"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n53tw"]
 albedo_color = Color(1, 0.95, 0.85, 1)
 emission_enabled = true
 emission = Color(1, 0.95, 0.85, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4hmqs"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d00gp"]
 albedo_color = Color(1, 0.95, 0.85, 1)
 emission_enabled = true
 emission = Color(1, 0.95, 0.85, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="Image" id="Image_piupu"]
+[sub_resource type="Image" id="Image_d8vpj"]
 data = {
 "data": PackedByteArray("//naxMXIRUVLgYSJs7W4ODg4"),
 "format": "RGB8",
@@ -100,7 +122,7 @@ data = {
 
 [sub_resource type="ImageTexture" id="ImageTexture_fc8wp"]
 resource_name = "StripLight_On_palette"
-image = SubResource("Image_piupu")
+image = SubResource("Image_d8vpj")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nagd8"]
 resource_name = "StripLight_On_palette"
@@ -177,7 +199,7 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_b76nu")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q0sk7"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qs5eo"]
 albedo_color = Color(1, 0.95, 0.85, 1)
 emission_enabled = true
 emission = Color(1, 0.95, 0.85, 1)
@@ -230,47 +252,6 @@ size = Vector3(0.904, 0.483, 2.012)
 [sub_resource type="BoxShape3D" id="BoxShape3D_rooframpTip"]
 size = Vector3(0.87, 0.2, 0.4)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
-shader = ExtResource("sky_shader")
-shader_parameter/sky_top_color = Color(0.16, 0.45, 0.95, 1)
-shader_parameter/sky_horizon_color = Color(0.58, 0.8, 1, 1)
-
-[sub_resource type="Sky" id="Sky_world"]
-sky_material = SubResource("ShaderMaterial_sky")
-
-[sub_resource type="Environment" id="Environment_world"]
-background_mode = 2
-sky = SubResource("Sky_world")
-ambient_light_source = 3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_moon"]
-shading_mode = 0
-albedo_color = Color(0.86, 0.9, 1, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_moon"]
-material = SubResource("StandardMaterial3D_moon")
-radius = 0.5
-height = 1.0
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_rain"]
-emission_shape = 3
-emission_box_extents = Vector3(15, 0.5, 15)
-direction = Vector3(0, -1, 0)
-spread = 3.0
-initial_velocity_min = 18.0
-initial_velocity_max = 22.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rain"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.75, 0.82, 0.92, 0.35)
-billboard_mode = 2
-billboard_keep_scale = true
-
-[sub_resource type="QuadMesh" id="QuadMesh_rain"]
-material = SubResource("StandardMaterial3D_rain")
-size = Vector2(0.03, 0.6)
-
 [node name="Main" type="Node3D" unique_id=942546274]
 script = ExtResource("1_main")
 
@@ -289,11 +270,15 @@ shape = SubResource("ConcavePolygonShape3D_grrlh")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=709862064]
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="MoonLight3D" type="DirectionalLight3D" parent="." unique_id=2012649102]
 light_color = Color(0.45, 0.55, 1, 1)
 light_energy = 0.25
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="Moon" type="Node3D" parent="." unique_id=1407629838]
 visible = false
@@ -305,38 +290,36 @@ mesh = SubResource("SphereMesh_moon")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=614694605]
 environment = SubResource("Environment_world")
 
-[node name="Rain" type="GPUParticles3D" parent="."]
-script = ExtResource("102_rain")
+[node name="Rain" type="GPUParticles3D" parent="." unique_id=85633913]
 emitting = false
-amount = 4000
+amount = 2000
 lifetime = 1.2
-local_coords = false
 visibility_aabb = AABB(-20, -35, -20, 40, 40, 40)
 process_material = SubResource("ParticleProcessMaterial_rain")
 draw_pass_1 = SubResource("QuadMesh_rain")
+script = ExtResource("102_rain")
 
-[node name="RainLook" type="Node" parent="."]
+[node name="RainLook" type="Node" parent="." unique_id=774225783]
 script = ExtResource("103_rainlook")
 
-[node name="RainSound" type="Node" parent="."]
+[node name="RainSound" type="Node" parent="." unique_id=807005212]
 script = ExtResource("104_rainsound")
 
-[node name="Light" type="AudioStreamPlayer" parent="RainSound"]
+[node name="Light" type="AudioStreamPlayer" parent="RainSound" unique_id=1775916855]
 stream = ExtResource("105_rainlight")
 
-[node name="Heavy" type="AudioStreamPlayer" parent="RainSound"]
+[node name="Heavy" type="AudioStreamPlayer" parent="RainSound" unique_id=305154427]
 stream = ExtResource("106_rainheavy")
 
-[node name="Lightning" type="Node" parent="."]
+[node name="Lightning" type="Node" parent="." unique_id=1840140530]
 script = ExtResource("107_lightning")
 
-[node name="Flash" type="DirectionalLight3D" parent="Lightning"]
+[node name="Flash" type="DirectionalLight3D" parent="Lightning" unique_id=775743182]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 light_color = Color(0.8, 0.87, 1, 1)
 light_energy = 0.0
-shadow_enabled = false
 
-[node name="Thunder" type="AudioStreamPlayer" parent="Lightning"]
+[node name="Thunder" type="AudioStreamPlayer" parent="Lightning" unique_id=264498082]
 stream = ExtResource("108_thunder")
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=628655475]
@@ -547,18 +530,18 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.70
 
 [node name="L1_StripLight_On" parent="Basement_Levels" index="59" unique_id=1730389403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.984688, -5.150882, 18.34343)
-material_override = SubResource("StandardMaterial3D_s758e")
+material_override = SubResource("StandardMaterial3D_n53tw")
 script = ExtResource("4_7mycd")
 
 [node name="L1_StripLight_On" type="MeshInstance3D" parent="Basement_Levels/L1_StripLight_On" index="0" unique_id=2004690977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.520298, -7.821251, -8.31476)
-material_override = SubResource("StandardMaterial3D_4hmqs")
+material_override = SubResource("StandardMaterial3D_d00gp")
 mesh = SubResource("ArrayMesh_ur2w8")
 script = ExtResource("4_7mycd")
 
 [node name="L1_StripLight_On_001" parent="Basement_Levels" index="60" unique_id=1159469072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5000019, -7.8950357, -8.315625)
-material_override = SubResource("StandardMaterial3D_q0sk7")
+material_override = SubResource("StandardMaterial3D_qs5eo")
 script = ExtResource("4_7mycd")
 
 [node name="L1_WallClock" parent="Basement_Levels" index="61" unique_id=1439562720]
@@ -1793,8 +1776,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7328796, 2.159728, -7.49043
 
 [node name="BatteryRackFrame_001" parent="Company" index="9" unique_id=1811371524]
 transform = Transform3D(-0.99914134, 0, 0.04143116, 0, 1, 0, -0.04143116, 0, -0.99914134, 0.22677612, -3.187932, -3.0777512)
+visible = false
 
-[node name="FireParticles2" parent="Company/BatteryRackFrame_001" index="0" unique_id=543384121 instance=ExtResource("104_fireparticles")]
+[node name="ServerRack" type="Node3D" parent="Company" unique_id=1702548801]
+transform = Transform3D(-0.99914134, 0, 0.04143116, 0, 1, 0, -0.04143116, 0, -0.99914134, 0.22677612, -3.187932, -3.0777512)
+
+[node name="ServerRack_Ok" parent="Company/ServerRack" unique_id=1702548802 instance=ExtResource("110_rackok")]
+
+[node name="ServerRack_Warn" parent="Company/ServerRack" unique_id=1702548803 instance=ExtResource("111_rackwarn")]
+visible = false
+
+[node name="ServerRack_Failed" parent="Company/ServerRack" unique_id=1702548804 instance=ExtResource("112_rackfailed")]
+visible = false
+
+[node name="FireParticles2" parent="Company/ServerRack" unique_id=543384121 instance=ExtResource("104_fireparticles")]
 transform = Transform3D(0.99998957, 0, -0.0046221428, 0, 1, 0, 0.0046221428, 0, 0.99998957, 0.014762878, 0.86288846, 0.011035919)
 
 [node name="BatteryRackFrame_002" parent="Company" index="10" unique_id=1082971824]
@@ -1898,7 +1893,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5223694, -0.54339695, -7.7
 transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 3.4932861, -3.2443724, -5.018099)
 
 [node name="Exterior_Cladding" parent="Company" index="41" unique_id=70297543]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46427155, -3.3243723, 6.061369)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46427155, -3.3243723, 3.7876797)
 
 [node name="Extinguisher" parent="Company" index="42" unique_id=1900219040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, -3.1666012, -5)
@@ -1917,9 +1912,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -3.32, 0.00345230
 
 [node name="HardDrive_Failed" parent="Company" index="49" unique_id=1589881995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2268, -2.0077, -3.0778)
+visible = false
 
 [node name="HardDrive_Healthy" parent="Company" index="50" unique_id=1968775980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2268, -2.0077, -3.0778)
+visible = false
 
 [node name="HeadphonesThermos" parent="Company" index="51" unique_id=1561658263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.465416, -2.7043724, -8.197187)
@@ -2288,8 +2285,11 @@ shape = SubResource("BoxShape3D_rooframpTip")
 
 [node name="Dashboard" parent="." unique_id=1702548749 instance=ExtResource("100_dashboard")]
 
-[node name="DiskRepairSpot" parent="." unique_id=1702548750 node_paths=PackedStringArray("HealthyDisk", "FailedDisk") instance=ExtResource("101_diskspot")]
+[node name="DiskRepairSpot" parent="." unique_id=1702548750 node_paths=PackedStringArray("RackOk", "RackWarn", "RackFailed", "HealthyDisk", "FailedDisk") instance=ExtResource("101_diskspot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.2344, 0.9823, 22.9703)
+RackOk = NodePath("../Company/ServerRack/ServerRack_Ok")
+RackWarn = NodePath("../Company/ServerRack/ServerRack_Warn")
+RackFailed = NodePath("../Company/ServerRack/ServerRack_Failed")
 HealthyDisk = NodePath("../Company/HardDrive_Healthy")
 FailedDisk = NodePath("../Company/HardDrive_Failed")
 
@@ -2310,7 +2310,7 @@ FireSpot = NodePath("../Company/BatteryRackFrame_002/FireParticles")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.8968, -0.182, 22.9587)
 FlamesA = [NodePath("../Company/FlameLarge_A"), NodePath("../Company/FlameSmall_A")]
 FlamesB = [NodePath("../Company/FlameLarge_B"), NodePath("../Company/FlameSmall_B")]
-Fires = [NodePath("../Company/BatteryRackFrame_002/FireParticles"), NodePath("../Company/BatteryRackFrame_001/FireParticles2")]
+Fires = [NodePath("../Company/BatteryRackFrame_002/FireParticles"), NodePath("../Company/ServerRack/FireParticles2")]
 
 [editable path="Basement_Levels"]
 [editable path="roof"]

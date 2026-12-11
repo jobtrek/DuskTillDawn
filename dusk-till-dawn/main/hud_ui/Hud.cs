@@ -13,7 +13,7 @@ public partial class Hud : CanvasLayer
     private const double NightEndHour = 8;
     private const double SlaDangerPercent = 25;
     private const string SlaLostMessage = "SLA at 0 %: the company is bankrupt";
-    private static readonly string FailuresLostMessage = $"{SoloGame.MaxFailures} incidents missed: the company is bankrupt";
+    private static readonly string FailuresLostMessage = $"{Game.MaxFailures} incidents missed: the company is bankrupt";
 
     [Export] public float AppearDuration = 0.4f;
     [Export] public float PopDuration = 0.25f;
@@ -48,8 +48,9 @@ public partial class Hud : CanvasLayer
     // Mails the current toast is announcing; a second arrival while it shows adds up instead of hiding the first.
     private int _toastMails;
     private GameState _state = null!;
-    private SoloGame _game = null!;
+    private Game _game = null!;
     private bool? _isNight;
+    private int _clockMinute = -1;
     private double _sla = double.NaN;
     private int? _points;
     private string? _message;
@@ -81,14 +82,14 @@ public partial class Hud : CanvasLayer
         _game = main.Game;
         _state.MailReceived += OnMailReceived;
         _state.SolarPanels.PanelGotDirty += OnPanelGotDirty;
-        _game.ChallengeLaunched += OnChallengeLaunched;
+        _game.IncidentLaunched += OnIncidentLaunched;
     }
 
     public override void _ExitTree()
     {
         _state.MailReceived -= OnMailReceived;
         _state.SolarPanels.PanelGotDirty -= OnPanelGotDirty;
-        _game.ChallengeLaunched -= OnChallengeLaunched;
+        _game.IncidentLaunched -= OnIncidentLaunched;
     }
 
     // The roof is out of sight from the other floors, so the player learns about it here.
@@ -97,9 +98,9 @@ public partial class Hud : CanvasLayer
         ShowRoofToast($"{panel.Name} is dirty");
     }
 
-    private void OnChallengeLaunched(Challenge challenge)
+    private void OnIncidentLaunched(Incident incident)
     {
-        if (challenge is DamagedSolarPanel damaged)
+        if (incident is DamagedSolarPanel damaged)
         {
             ShowRoofToast($"{damaged.Target?.Name ?? "A solar panel"} is damaged");
         }
@@ -184,7 +185,12 @@ public partial class Hud : CanvasLayer
 
     private void ShowClock(GameState state)
     {
-        _clockValue.Text = state.ClockText;
+        int minute = (int)state.MinutesSinceNightStart;
+        if (minute != _clockMinute)
+        {
+            _clockMinute = minute;
+            _clockValue.Text = state.ClockText;
+        }
 
         double hour = state.HourOfDay;
         bool night = hour >= NightStartHour || hour < NightEndHour;

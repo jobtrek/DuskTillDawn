@@ -1,6 +1,6 @@
 # Dashboard screen (mockup)
 
-Always on screen, top right, under the 3D view. It hides while the desk computer is open, so it never covers it. The alerts come from the [list of challenges](challenges.md).
+Always on screen, top right, under the 3D view. It hides while the desk computer is open, so it never covers it. The alerts come from the [list of incidents](challenges.md).
 
 ## 1. One player
 
@@ -42,7 +42,7 @@ Same screen, but the top shows both players' scores, and the alert says it is a 
 ┌──────────────────────────────────────────────────────────┐
 │  DASHBOARD                Player 1: 400    Player 2: 250  │
 ├──────────────────────────────────────────────────────────┤
-│  ⚔️  CHALLENGE RUNNING: Security attack             0:30 │
+│  ⚔️  INCIDENT RUNNING: Security attack              0:30 │
 │      The first to fix it earns 150 points                │
 └──────────────────────────────────────────────────────────┘
 ```
