@@ -121,6 +121,7 @@ public partial class MonitorApp : Control
             row.Status.Modulate = color;
             row.Clients.Text = string.Join(", ", server.Clients);
             row.Load.Text = server.Status == ServerHealth.Down ? "—" : $"{server.Load * 100:0} %";
+            row.Load.Modulate = server.Load > 1 ? Red : Colors.White;
         }
     }
 

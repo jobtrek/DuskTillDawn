@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/terminal_ui/TerminalApp.cs" id="1_terminal"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
+bg_color = Color(0.118, 0.118, 0.18, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.796, 0.651, 0.969, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close"]
+bg_color = Color(0.953, 0.545, 0.659, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
+bg_color = Color(0.796, 0.651, 0.969, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+
+[sub_resource type="SystemFont" id="SystemFont_mono"]
+font_names = PackedStringArray("JetBrainsMono Nerd Font Mono", "JetBrains Mono", "Menlo", "Consolas", "DejaVu Sans Mono", "monospace")
+
+[sub_resource type="SystemFont" id="SystemFont_bold"]
+font_names = PackedStringArray("JetBrainsMono Nerd Font Mono", "JetBrains Mono", "Menlo", "Consolas", "DejaVu Sans Mono", "monospace")
+font_weight = 700
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_input"]
+
+[node name="TerminalApp" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchor_left = 0.13
+anchor_top = 0.09
+anchor_right = 0.97
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_terminal")
+
+[node name="Window" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_window")
+
+[node name="TitleBar" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26.0
+grow_horizontal = 2
+color = Color(0.067, 0.067, 0.106, 1)
+
+[node name="Tabs" type="HBoxContainer" parent="TitleBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = -32.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tab" type="Label" parent="TitleBar/Tabs"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.067, 0.067, 0.106, 1)
+theme_override_fonts/font = SubResource("SystemFont_bold")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+text = " 1  sysadmin@desk "
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="TitleBar"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -26.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.067, 0.067, 0.106, 1)
+theme_override_colors/font_hover_color = Color(0.067, 0.067, 0.106, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_close")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close")
+text = "X"
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 26.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Lines" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Output" type="RichTextLabel" parent="Body/Lines"]
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+theme_override_colors/default_color = Color(0.804, 0.839, 0.957, 1)
+theme_override_fonts/normal_font = SubResource("SystemFont_mono")
+theme_override_fonts/bold_font = SubResource("SystemFont_bold")
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+bbcode_enabled = true
+scroll_following = true
+
+[node name="Busy" type="Label" parent="Body/Lines"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Wrong action: busy 5 s"
+
+[node name="PromptInfo" type="RichTextLabel" parent="Body/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = SubResource("SystemFont_mono")
+theme_override_fonts/bold_font = SubResource("SystemFont_bold")
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="InputLine" type="HBoxContainer" parent="Body/Lines"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Symbol" type="Label" parent="Body/Lines/InputLine"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.651, 0.89, 0.631, 1)
+theme_override_fonts/font = SubResource("SystemFont_bold")
+theme_override_font_sizes/font_size = 14
+text = "$"
+
+[node name="Input" type="TextEdit" parent="Body/Lines/InputLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.804, 0.839, 0.957, 1)
+theme_override_colors/font_readonly_color = Color(0.804, 0.839, 0.957, 1)
+theme_override_colors/caret_color = Color(0.961, 0.878, 0.863, 1)
+theme_override_colors/selection_color = Color(0.271, 0.278, 0.353, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxEmpty_input")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_input")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_input")
+context_menu_enabled = false
+scroll_fit_content_height = true
+caret_type = 0
+caret_blink = true
+caret_blink_interval = 0.5
+
+[node name="BlockReveal" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_reveal")
+Columns = 16
