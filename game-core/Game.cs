@@ -12,6 +12,7 @@ public sealed class Game
 
     private readonly List<PlayerProfile> _players;
     private readonly List<Incident> _incidents = [];
+    private readonly CounterUpgrades _upgrades;
 
     // Placeholder until the team agrees on the number (issue #105).
     private const double SlaDrainPerClient = 0.05;
@@ -19,9 +20,10 @@ public sealed class Game
     // Placeholder until the team validates the number (issue #136).
     public const double WrongActionBusySeconds = 5;
 
-    public Game(PlayerProfile player)
+    public Game(PlayerProfile player, CounterUpgrades? upgrades = null)
     {
         _players = [player];
+        _upgrades = upgrades ?? new CounterUpgrades();
     }
 
     public IReadOnlyList<PlayerProfile> Players => _players;
@@ -94,8 +96,13 @@ public sealed class Game
     }
 
     /// <summary>Adds an incident if needed and starts it.</summary>
-    public void Launch(Incident incident)
+    public bool Launch(Incident incident)
     {
+        if (_upgrades.Stops(incident))
+        {
+            return false;
+        }
+
         Add(incident);
         bool wasPending = incident.State == IncidentState.Pending;
         incident.Start();
@@ -105,6 +112,8 @@ public sealed class Game
         {
             IncidentLaunched?.Invoke(incident);
         }
+
+        return true;
     }
 
     // A player's fix reaches every incident; each one decides whether this action repairs it.

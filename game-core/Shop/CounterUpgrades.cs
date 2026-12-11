@@ -28,4 +28,17 @@ public sealed class CounterUpgrades
         _levels[upgrade] = currentLevel + 1;
         return true;
     }
+
+    internal bool Stops(Incident incident)
+    {
+        foreach (CounterUpgrade upgrade in _levels.Keys)
+        {
+            if (upgrade.Counters == incident.GetType() && LevelOf(upgrade) == CounterUpgrade.MaxLevel)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

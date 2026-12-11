@@ -50,9 +50,13 @@ public sealed class PhishingIncidents
 
     private void Launch(Mail mail, PhishingEmail incident)
     {
+        if (!_game.Launch(incident))
+        {
+            return;
+        }
+
         _byMail[mail.Id] = incident;
         _launched++;
-        _game.Launch(incident);
     }
 
     internal void StartNight()
