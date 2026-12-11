@@ -88,6 +88,22 @@ _Avoid_: monitoring (for the HUD panel)
 The player's only currency. Earned by fixing Incidents and surviving nights, lost on failures; spent in the shop.
 _Avoid_: score, coins, money
 
+**Run**:
+Nights 1 to 5 played in a row. Points and Counter-upgrades last the whole Run; losing ends it and resets them.
+_Avoid_: game, campaign
+
+**Day**:
+08:00 to 20:00 between two nights. No Incidents start; the Shop is open. The next night starts by itself at 20:00.
+_Avoid_: shop phase, break
+
+**Shop**:
+The App where the player spends Points on Counter-upgrades. Purchases only during the Day; at night it shows the list read-only.
+_Avoid_: store, market
+
+**Counter-upgrade**:
+Bought in the Shop for one Incident kind, in two levels. Level 1 makes the Incident easier; level 2 (needs level 1) stops it from ever starting again in the Run. The Shop says what each one teaches.
+_Avoid_: upgrade (alone), perk, item
+
 **Asset table**:
 `game-assets/INDEX.md`. A generated index of every Element, rebuilt from the Specs by `voxel-sdk index`. Never edited by hand.
 _Avoid_: asset list, master list
