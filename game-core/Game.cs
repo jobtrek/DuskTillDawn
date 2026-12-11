@@ -331,7 +331,7 @@ public sealed class Game
         {
             foreach (Server server in _incidents[i].Targets)
             {
-                server.Status = ServerHealth.Ok;
+                server.HitByIncident = false;
             }
         }
 
@@ -344,7 +344,7 @@ public sealed class Game
 
             foreach (Server server in _incidents[i].Targets)
             {
-                server.Status = ServerHealth.Down;
+                server.HitByIncident = true;
             }
         }
     }

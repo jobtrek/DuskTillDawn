@@ -84,6 +84,22 @@ public sealed class ServerRoom
         _ => HeatZone.Optimal,
     };
 
+    public ServerHealth Health => Status switch
+    {
+        ServerStatus.ShutDownByHeat => ServerHealth.Down,
+        ServerStatus.Rebooting => ServerHealth.Down,
+
+        _ when Zone is HeatZone.Warning or HeatZone.Throttling => ServerHealth.Warn,
+        _ => ServerHealth.Ok,
+    };
+
+    public ServerRack Rack { get; }
+
+    public ServerRoom(Random? random = null)
+    {
+        Rack = new ServerRack(this, random);
+    }
+
     public bool CanTurnOnEcoMode => Battery <= LowBattery && !EcoMode;
 
     public bool CanReboot => Status == ServerStatus.ShutDownByHeat && Heat < ThrottleHeat && Battery > 0;
