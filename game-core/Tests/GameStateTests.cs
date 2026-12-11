@@ -115,7 +115,7 @@ public class GameStateTests
         state.Tick(RealSecondsPerDay - 1);
 
         Assert.Equal(NightStatus.Won, state.Status);
-        Assert.False(state.DaySurvived);
+        Assert.False(state.IsDayOver);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class GameStateTests
 
         state.Tick(RealSecondsPerDay);
 
-        Assert.True(state.DaySurvived);
+        Assert.True(state.IsDayOver);
         Assert.Equal("20:00", state.ClockText);
     }
 
@@ -149,7 +149,7 @@ public class GameStateTests
 
         state.Tick(RealSecondsPerDay);
 
-        Assert.False(state.DaySurvived);
+        Assert.False(state.IsDayOver);
     }
 
     [Fact]

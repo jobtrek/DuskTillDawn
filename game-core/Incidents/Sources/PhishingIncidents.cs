@@ -54,4 +54,11 @@ public sealed class PhishingIncidents
         _launched++;
         _game.Launch(incident);
     }
+
+    internal void StartNight()
+    {
+        _launched = 0;
+        // Mail ids start again at 1 each night, so an old mail id must not point to last night's incident.
+        _byMail.Clear();
+    }
 }

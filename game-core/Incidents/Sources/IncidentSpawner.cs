@@ -95,6 +95,15 @@ public sealed class IncidentSpawner
         }
     }
 
+    // A new night starts without the last night's incidents, so none of them holds its kind back.
+    internal void StartNight()
+    {
+        Array.Clear(_lastOfKind);
+        Array.Clear(_lastEndedAt);
+        _elapsedSeconds = 0;
+        _secondsSinceLast = 0;
+    }
+
     private bool IsAvailable(int kind, double now)
     {
         Incident? last = _lastOfKind[kind];

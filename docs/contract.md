@@ -73,7 +73,7 @@ Taken from [game-v1.md](game-v1.md). Confirm in the meeting.
 | Nights | 5 |
 | Incidents | 8 |
 | Computer apps | Dashboard, mail, AI helper |
-| Shop | Between nights, counter-upgrades only |
+| Shop | App on the computer, buys during the day (08:00–20:00); two-level counter-upgrades only |
 | Modes | Simple mode only (infinite mode later) |
 
 ## 5. Pillars
@@ -92,7 +92,7 @@ To settle in the contract meeting. Team rules are in [team-rules.md](team-rules.
 |---|---|---|
 | 1 | Vertical slice size (1 night / 6 incidents vs 5 nights / 8 incidents) | Night 1, 4 incidents (#1, #5, #6, #7) |
 | 2 | Meaning of "2 player mechanic" (see [ideas/multiplayer.md](ideas/multiplayer.md)) | Co-op only, versus parked |
-| 3 | Day phase (sleep / work cycle) | Shop only in v1 |
+| 3 | Day phase (sleep / work cycle) | Shop app only in v1; the next night starts by itself at 20:00 |
 | 4 | Lose condition | SLA = 0 only |
 | 5 | Roles (Dev 1/2/3, product owner, first scrum master) | Assign by interest |
 | 6 | Audience and client | Confirm with the client |
