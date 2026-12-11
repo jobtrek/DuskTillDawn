@@ -30,10 +30,10 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     // Counted in real seconds, so the Monitoring graphs keep moving while the tutorial holds the clock.
     private double _secondsUntilSample;
 
-    public ServerRack Servers { get; } = new(seed is null ? null : new Random(seed.Value));
+    public ServerRack Servers => ServerRoom.Rack;
     public SolarArray SolarPanels { get; } = new(seed is null ? null : new Random(seed.Value));
     public double Sla { get; private set; } = 100;
-    public ServerRoom ServerRoom { get; } = new();
+    public ServerRoom ServerRoom { get; } = new(seed is null ? null : new Random(seed.Value));
     public Certificate Certificate { get; } = new();
     public ValueHistory PowerHistory { get; } = new(HistorySamples);
     public ValueHistory HeatHistory { get; } = new(HistorySamples);

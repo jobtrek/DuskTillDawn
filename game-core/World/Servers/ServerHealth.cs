@@ -1,8 +1,9 @@
 namespace DuskTillDawn.Core;
 
 // What the Monitoring app will show for a server.
-// Ok: no incident on it. Down: a running incident targets it.
-// Warn: not used yet; meant for a server in danger (hot, overloaded) once Heat (#101) lands.
+// Ok: nothing wrong.
+// Warn: the room is hot.
+// Down: an incident hits the server or the room is shut down by heat or rebooting.
 public enum ServerHealth
 {
     Ok,
