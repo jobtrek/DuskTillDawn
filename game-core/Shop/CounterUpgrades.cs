@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace DuskTillDawn.Core;
@@ -34,6 +35,19 @@ public sealed class CounterUpgrades
         foreach (CounterUpgrade upgrade in _levels.Keys)
         {
             if (upgrade.Counters == incident.GetType() && LevelOf(upgrade) == CounterUpgrade.MaxLevel)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool Owns(Type incidentKind)
+    {
+        foreach (CounterUpgrade upgrade in _levels.Keys)
+        {
+            if (upgrade.Counters == incidentKind && LevelOf(upgrade) > 0)
             {
                 return true;
             }

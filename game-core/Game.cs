@@ -16,6 +16,8 @@ public sealed class Game
 
     // Placeholder until the team agrees on the number (issue #105).
     private const double SlaDrainPerClient = 0.05;
+    // RAID level 1: 120 s to swap the disk instead of 60 (docs/game-v1.md §9).
+    private const double RaidExtraSeconds = 60;
 
     // Placeholder until the team validates the number (issue #136).
     public const double WrongActionBusySeconds = 5;
@@ -28,6 +30,7 @@ public sealed class Game
 
     public IReadOnlyList<PlayerProfile> Players => _players;
     public IReadOnlyList<Incident> Incidents => _incidents;
+    public CounterUpgrades Upgrades => _upgrades;
     public int Failures { get; private set; }
     public int Solved { get; private set; }
 
@@ -48,11 +51,17 @@ public sealed class Game
                     continue;
                 }
 
+                // With 2FA a stolen password alone is useless, so phishing costs no SLA.
+                if (_incidents[i] is PhishingEmail && _upgrades.Owns(typeof(PhishingEmail)))
+                {
+                    continue;
+                }
+
                 if (_incidents[i].Targets.Count == 0)
                 {
                     drain += _incidents[i].SlaDrainPerMinute;
                 }
-                else
+                else if (!KeepsServerUp(_incidents[i]))
                 {
                     broken.UnionWith(_incidents[i].Targets);
                 }
@@ -101,6 +110,11 @@ public sealed class Game
         if (_upgrades.Stops(incident))
         {
             return false;
+        }
+
+        if (incident.State == IncidentState.Pending && KeepsServerUp(incident))
+        {
+            incident.AddTime(RaidExtraSeconds);
         }
 
         Add(incident);
@@ -362,7 +376,7 @@ public sealed class Game
 
         for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_incidents[i].State != IncidentState.Running)
+            if (_incidents[i].State != IncidentState.Running || KeepsServerUp(_incidents[i]))
             {
                 continue;
             }
@@ -373,6 +387,9 @@ public sealed class Game
             }
         }
     }
+
+    // With RAID the other disks still hold the data, so a broken disk doesn't take its server down.
+    private bool KeepsServerUp(Incident incident) => incident is BrokenDisk && _upgrades.Owns(typeof(BrokenDisk));
 
     // A missed incident hurts the whole company, so every player pays for it.
     private void LoseFailurePenalty(Incident incident)
