@@ -33,6 +33,7 @@ public partial class AdminController : Node
         menu.MailPressed += () => _app.Hide();
         menu.MonitoringPressed += () => _app.Hide();
         menu.BlackjackPressed += () => _app.Hide();
+        menu.ShopPressed += () => _app.Hide();
         menu.TerminalPressed += () => _app.Hide();
         menu.VisibilityChanged += () =>
         {

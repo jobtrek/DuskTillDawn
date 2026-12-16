@@ -5,7 +5,7 @@ public partial class DetectPlayerNearComputer : MeshInstance3D
     [Signal] public delegate void ComputerOpenedEventHandler();
 
     // Assigned in _Ready(), not the constructor, so tell the compiler they won't be null.
-    private Control _control = null!;
+    private InteractionPrompt _control = null!;
     private Control _control2 = null!;
     private bool _playerInRange;
 
@@ -18,7 +18,7 @@ public partial class DetectPlayerNearComputer : MeshInstance3D
     public override void _Ready()
     {
         var area3D = GetNode<Area3D>("Area3D");
-        _control = GetNode<Control>("UserHelper");
+        _control = GetNode<InteractionPrompt>("UserHelper");
         _control2 = GetNode<Control>("Menu");
 
         _control.Hide();

@@ -5,9 +5,6 @@ using Godot;
 // every window, the HUD and the Dashboard follow.
 public static class UiMotion
 {
-    public static readonly Color LossTint = new(1f, 0.45f, 0.4f);
-    public static readonly Color GainTint = new(0.5f, 1f, 0.55f);
-
     private const float HoverScale = 1.12f;
     private const double HoverDuration = 0.08;
     private static readonly Color HoverBrighten = new(1.25f, 1.25f, 1.25f);
@@ -20,6 +17,12 @@ public static class UiMotion
 
     private static void SetHover(Control button, bool hovered)
     {
+        // A greyed-out button must not look clickable.
+        if (hovered && button is BaseButton { Disabled: true })
+        {
+            return;
+        }
+
         button.PivotOffset = button.Size / 2f;
         var tween = button.CreateTween().SetParallel();
         tween.TweenProperty(button, "scale", Vector2.One * (hovered ? HoverScale : 1f), HoverDuration);

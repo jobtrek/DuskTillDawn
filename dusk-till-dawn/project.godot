@@ -35,6 +35,10 @@ custom_bind_ip=""
 port_override_enabled=false
 port_override=6550
 
+[gui]
+
+theme/custom="res://main/theme/lamplight.tres"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

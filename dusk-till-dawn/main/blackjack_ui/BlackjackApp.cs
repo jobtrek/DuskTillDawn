@@ -17,13 +17,14 @@ public partial class BlackjackApp : Control
     [Export] public float CardDealDuration = 0.25f;
     [Export] public float CardFlipDuration = 0.12f;
     [Export] public float ResultPopDuration = 0.35f;
-    [Export] public Vector2 CardSize = new(52, 72);
-    [Export] public Color CardFace = new(0.96f, 0.95f, 0.91f);
-    [Export] public Color CardBack = new(0.32f, 0.47f, 0.75f);
-    [Export] public Color RedSuit = new(0.85f, 0.15f, 0.2f);
-    [Export] public Color BlackSuit = new(0.1f, 0.1f, 0.14f);
+    [Export] public Vector2 CardSize = new(60, 84);
+    [Export] public Texture2D Clubs = null!;
+    [Export] public Texture2D Diamonds = null!;
+    [Export] public Texture2D Hearts = null!;
+    [Export] public Texture2D Spades = null!;
 
-    private static readonly Color Ink = new(0.06f, 0.06f, 0.08f);
+    private const string SuitNode = "Suit";
+    private const float SuitScale = 3f;
 
     private BlockReveal _reveal = null!;
     private Tween? _openTween;
@@ -46,7 +47,7 @@ public partial class BlackjackApp : Control
         _handsLeft = GetNode<Label>("Body/Table/Rows/HandsLeft");
         _dealerHand = GetNode<Label>("Body/Table/Rows/DealerHand");
         _playerHand = GetNode<Label>("Body/Table/Rows/PlayerHand");
-        _result = GetNode<Label>("Body/Table/Rows/Result");
+        _result = GetNode<Label>("Body/Table/Rows/ResultCard/Result");
         _dealerRow = GetNode<HBoxContainer>("Body/Table/Rows/DealerCards");
         _playerRow = GetNode<HBoxContainer>("Body/Table/Rows/PlayerCards");
 
@@ -140,16 +141,15 @@ public partial class BlackjackApp : Control
             _ when playing => "Hit or stand?",
             _ => $"Win +{BlackjackTable.StakePoints} or lose -{BlackjackTable.StakePoints} points",
         };
-        Color tint = table.Result switch
+        _result.ThemeTypeVariation = table.Result switch
         {
-            BlackjackResult.Won => UiMotion.GainTint,
-            BlackjackResult.Lost => UiMotion.LossTint,
-            _ => Colors.White,
+            BlackjackResult.Won => "GoodLabel",
+            BlackjackResult.Lost => "BadLabel",
+            _ => "",
         };
-        _result.SelfModulate = tint;
         if (popResult && table.Result != BlackjackResult.None)
         {
-            UiMotion.Pop(_result, tint, ResultPopDuration, _pops);
+            UiMotion.Pop(_result, Colors.White, ResultPopDuration, _pops);
         }
 
         SetEnabled(_deal, table.CanDeal);
@@ -207,49 +207,44 @@ public partial class BlackjackApp : Control
             CustomMinimumSize = CardSize,
             PivotOffset = CardSize / 2f,
             HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
         };
-        slot.AddThemeFontSizeOverride("font_size", 14);
+        Texture2D picture = SuitPicture(card.Suit);
+        Vector2 size = picture.GetSize() * SuitScale;
+        slot.AddChild(new TextureRect
+        {
+            Name = SuitNode,
+            Texture = picture,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Size = size,
+            Position = new Vector2((CardSize.X - size.X) / 2f, CardSize.Y - size.Y - 12f),
+            MouseFilter = MouseFilterEnum.Ignore,
+        });
         SetFace(slot, card, faceUp);
         return slot;
     }
 
-    private void SetFace(Label slot, Card card, bool faceUp)
+    private static void SetFace(Label slot, Card card, bool faceUp)
     {
-        slot.Text = faceUp ? CardText(card) : "";
-        slot.AddThemeColorOverride("font_color", card.IsRed ? RedSuit : BlackSuit);
-        slot.AddThemeStyleboxOverride("normal", CardStyle(faceUp ? CardFace : CardBack));
+        slot.Text = faceUp ? card.RankText : "";
+        slot.GetNode<TextureRect>(SuitNode).Visible = faceUp;
+        slot.ThemeTypeVariation = !faceUp ? "PlayingCardBack" : card.IsRed ? "PlayingCardRed" : "PlayingCard";
     }
 
-    private static string CardText(Card card)
+    private Texture2D SuitPicture(Suit suit)
     {
-        string suit = card.Suit switch
+        return suit switch
         {
-            Suit.Clubs => "♣",
-            Suit.Diamonds => "♦",
-            Suit.Hearts => "♥",
-            _ => "♠",
-        };
-        return $"{card.RankText}{suit}";
-    }
-
-    private static StyleBoxFlat CardStyle(Color face)
-    {
-        return new StyleBoxFlat
-        {
-            BgColor = face,
-            BorderColor = Ink,
-            BorderWidthLeft = 3,
-            BorderWidthTop = 3,
-            BorderWidthRight = 3,
-            BorderWidthBottom = 3,
+            Suit.Clubs => Clubs,
+            Suit.Diamonds => Diamonds,
+            Suit.Hearts => Hearts,
+            _ => Spades,
         };
     }
 
     private static void SetEnabled(Godot.Button button, bool enabled)
     {
         button.Disabled = !enabled;
-        button.Modulate = enabled ? Colors.White : new Color(1f, 1f, 1f, 0.4f);
     }
 
     private void PlayOpen()

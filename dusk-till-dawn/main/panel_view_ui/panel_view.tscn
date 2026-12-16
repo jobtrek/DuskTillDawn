@@ -2,19 +2,11 @@
 
 [ext_resource type="Script" path="res://main/panel_view_ui/PanelView.cs" id="1_view"]
 [ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
-[ext_resource type="Texture2D" path="res://main/computer_ui/textures/frame.png" id="3_frame"]
 [ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/glass.png" id="4_glass"]
 [ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/dirt.png" id="5_dirt"]
 [ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/sponge.png" id="6_sponge"]
 [ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/bubble.png" id="7_bubble"]
 [ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/sparkle.png" id="8_sparkle"]
-
-[sub_resource type="Theme" id="Theme_view"]
-default_font_size = 14
-Label/colors/font_color = Color(1, 1, 1, 1)
-Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
-Label/constants/shadow_offset_x = 2
-Label/constants/shadow_offset_y = 2
 
 [sub_resource type="Gradient" id="Gradient_fade"]
 offsets = PackedFloat32Array(0, 0.7, 1)
@@ -35,14 +27,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme = SubResource("Theme_view")
 
-[node name="Backdrop" type="ColorRect" parent="Root"]
+[node name="Backdrop" type="Panel" parent="Root"]
+theme_type_variation = &"Backdrop"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.6)
 
 [node name="Panel" type="Control" parent="Root"]
 unique_name_in_owner = true
@@ -55,30 +46,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Fill" type="ColorRect" parent="Root/Panel"]
+[node name="Frame" type="Panel" parent="Root/Panel"]
+theme_type_variation = &"BigFrame"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = -4.0
-offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.06, 0.06, 0.08, 0.95)
-
-[node name="Frame" type="NinePatchRect" parent="Root/Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-texture = ExtResource("3_frame")
-draw_center = false
-patch_margin_left = 16
-patch_margin_top = 16
-patch_margin_right = 16
-patch_margin_bottom = 16
 
 [node name="Content" type="VBoxContainer" parent="Root/Panel"]
 clip_contents = true
@@ -112,13 +88,13 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.3
 mouse_filter = 2
 
-[node name="TrayFill" type="ColorRect" parent="Root/Panel/Content/Body/Tray"]
+[node name="TrayFill" type="Panel" parent="Root/Panel/Content/Body/Tray"]
+theme_type_variation = &"Tray"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.03, 0.03, 0.05, 0.8)
 
 [node name="Glass" type="TextureRect" parent="Root/Panel/Content/Body"]
 unique_name_in_owner = true
@@ -132,9 +108,8 @@ stretch_mode = 0
 
 [node name="Hint" type="Label" parent="Root/Panel/Content"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.55)
+theme_type_variation = &"SoftLabel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
 text = "Hold left-click and rub the dirt off · Esc to close"
 horizontal_alignment = 1
 

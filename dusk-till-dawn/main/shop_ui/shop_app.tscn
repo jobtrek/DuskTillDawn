@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/shop_ui/ShopApp.cs" id="1_shop"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
+
+[node name="ShopApp" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchor_left = 0.13
+anchor_top = 0.09
+anchor_right = 0.97
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_shop")
+
+[node name="Window" type="Panel" parent="."]
+theme_type_variation = &"AppWindow"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleBar" type="Panel" parent="."]
+theme_type_variation = &"TitleBar"
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 38.0
+grow_horizontal = 2
+
+[node name="Title" type="Label" parent="TitleBar"]
+theme_type_variation = &"TitleBarLabel"
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = 320.0
+grow_vertical = 2
+text = "Shop"
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="TitleBar"]
+theme_type_variation = &"CloseButton"
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -34.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 0
+text = "X"
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 38.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Body/Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Points" type="Label" parent="Body/Content/Header"]
+theme_type_variation = &"ValueLabel"
+layout_mode = 2
+text = "0 pts"
+
+[node name="Closed" type="Label" parent="Body/Content/Header"]
+theme_type_variation = &"SoftLabel"
+visible = false
+layout_mode = 2
+text = "Opens at 08:00"
+
+[node name="Scroll" type="ScrollContainer" parent="Body/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Body/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="BlockReveal" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_reveal")
+Columns = 16

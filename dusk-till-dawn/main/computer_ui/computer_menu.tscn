@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://main/computer_ui/ComputerMenu.cs" id="1_menu"]
 [ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
-[ext_resource type="Texture2D" path="res://main/computer_ui/textures/frame.png" id="3_frame"]
-[ext_resource type="Texture2D" path="res://main/computer_ui/textures/wallpaper.png" id="4_wall"]
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_mail.png" id="5_mail"]
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_monitoring.png" id="6_mon"]
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_chat.png" id="7_chat"]
@@ -17,6 +15,9 @@
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_blackjack.png" id="15_blackjack"]
 [ext_resource type="PackedScene" path="res://main/blackjack_ui/blackjack_app.tscn" id="16_blackjackapp"]
 [ext_resource type="Script" path="res://main/blackjack_ui/BlackjackController.cs" id="17_blackjackctl"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_shop.png" id="15_shop"]
+[ext_resource type="PackedScene" path="res://main/shop_ui/shop_app.tscn" id="16_shopapp"]
+[ext_resource type="Script" path="res://main/shop_ui/ShopController.cs" id="17_shopctl"]
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_terminal.png" id="15_terminal"]
 [ext_resource type="PackedScene" path="res://main/terminal_ui/terminal_app.tscn" id="16_terminalapp"]
 [ext_resource type="Script" path="res://main/terminal_ui/TerminalController.cs" id="17_terminalctl"]
@@ -31,36 +32,33 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="Panel" parent="."]
+theme_type_variation = &"Backdrop"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.6)
 
 [node name="Map" type="Control" parent="."]
 layout_mode = 1
 anchor_left = 0.12
-anchor_top = 0.08
+anchor_top = 0.115
 anchor_right = 0.88
-anchor_bottom = 0.92
+anchor_bottom = 0.965
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Frame" type="NinePatchRect" parent="Map"]
+[node name="Frame" type="Panel" parent="Map"]
+theme_type_variation = &"BigFrame"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("3_frame")
-patch_margin_left = 16
-patch_margin_top = 16
-patch_margin_right = 16
-patch_margin_bottom = 16
+mouse_filter = 2
 
 [node name="Screen" type="Control" parent="Map"]
 clip_contents = true
@@ -68,49 +66,29 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = -16.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Wallpaper" type="TextureRect" parent="Map/Screen"]
+[node name="Wallpaper" type="Panel" parent="Map/Screen"]
+theme_type_variation = &"Sunset"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("4_wall")
-expand_mode = 1
-stretch_mode = 6
 
-[node name="Watermark" type="Label" parent="Map/Screen"]
-modulate = Color(1, 1, 1, 0.55)
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -34.0
-offset_right = -12.0
-offset_bottom = -10.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_font_sizes/font_size = 13
-text = "NixOS  ·  GNOME"
-horizontal_alignment = 2
-
-[node name="TopBar" type="ColorRect" parent="Map/Screen"]
+[node name="TopBar" type="Panel" parent="Map/Screen"]
+theme_type_variation = &"TopBar"
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 26.0
+offset_bottom = 28.0
 grow_horizontal = 2
-color = Color(0.06, 0.06, 0.08, 1)
 
 [node name="Activities" type="Label" parent="Map/Screen/TopBar"]
 layout_mode = 1
@@ -119,7 +97,6 @@ anchor_bottom = 1.0
 offset_left = 12.0
 offset_right = 92.0
 grow_vertical = 2
-theme_override_font_sizes/font_size = 13
 text = "Activities"
 vertical_alignment = 1
 
@@ -133,7 +110,6 @@ offset_left = -40.0
 offset_right = 40.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 13
 text = "00:00"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -148,27 +124,27 @@ offset_left = -110.0
 offset_right = -12.0
 grow_horizontal = 0
 grow_vertical = 2
-theme_override_font_sizes/font_size = 13
 text = "EN    100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Icons" type="GridContainer" parent="Map/Screen"]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 42.0
-offset_right = 252.0
+offset_left = 8.0
+offset_top = 56.0
+offset_right = 216.0
 offset_bottom = 500.0
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 14
 columns = 2
 
 [node name="MailApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/MailApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Mail"
@@ -176,21 +152,33 @@ texture_normal = ExtResource("5_mail")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/MailApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
 [node name="Label" type="Label" parent="Map/Screen/Icons/MailApp"]
+theme_type_variation = &"IconLabel"
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 14
 text = "Mail"
+size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="MonitoringApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/MonitoringApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Monitoring"
@@ -198,21 +186,33 @@ texture_normal = ExtResource("6_mon")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/MonitoringApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
 [node name="Label" type="Label" parent="Map/Screen/Icons/MonitoringApp"]
+theme_type_variation = &"IconLabel"
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 14
 text = "Monitoring"
+size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="HelpApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/HelpApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "ChatGPT (help)"
@@ -220,21 +220,33 @@ texture_normal = ExtResource("7_chat")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/HelpApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
 [node name="Label" type="Label" parent="Map/Screen/Icons/HelpApp"]
+theme_type_variation = &"IconLabel"
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 14
 text = "ChatGPT"
+size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="AdminApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/AdminApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Admin"
@@ -242,21 +254,67 @@ texture_normal = ExtResource("12_admin")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/AdminApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
 [node name="Label" type="Label" parent="Map/Screen/Icons/AdminApp"]
+theme_type_variation = &"IconLabel"
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 14
 text = "Admin"
+size_flags_horizontal = 4
+horizontal_alignment = 1
+
+[node name="ShopApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="TextureButton" parent="Map/Screen/Icons/ShopApp"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Shop"
+texture_normal = ExtResource("15_shop")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/ShopApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Map/Screen/Icons/ShopApp"]
+theme_type_variation = &"IconLabel"
+layout_mode = 2
+text = "Shop"
+size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="TerminalApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/TerminalApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Terminal"
@@ -264,21 +322,33 @@ texture_normal = ExtResource("15_terminal")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/TerminalApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
 [node name="Label" type="Label" parent="Map/Screen/Icons/TerminalApp"]
+theme_type_variation = &"IconLabel"
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 14
 text = "Terminal"
+size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="BlackjackApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/BlackjackApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Blackjack"
@@ -286,13 +356,24 @@ texture_normal = ExtResource("15_blackjack")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/BlackjackApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
 [node name="Label" type="Label" parent="Map/Screen/Icons/BlackjackApp"]
+theme_type_variation = &"IconLabel"
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 14
 text = "Blackjack"
+size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="MailApp" parent="Map/Screen" instance=ExtResource("8_mailapp")]
@@ -304,6 +385,10 @@ visible = false
 layout_mode = 1
 
 [node name="AdminApp" parent="Map/Screen" instance=ExtResource("13_adminapp")]
+visible = false
+layout_mode = 1
+
+[node name="ShopApp" parent="Map/Screen" instance=ExtResource("16_shopapp")]
 visible = false
 layout_mode = 1
 
@@ -334,6 +419,8 @@ script = ExtResource("10_monctl")
 [node name="AdminController" type="Node" parent="."]
 script = ExtResource("14_adminctl")
 
+[node name="ShopController" type="Node" parent="."]
+script = ExtResource("17_shopctl")
 [node name="TerminalController" type="Node" parent="."]
 script = ExtResource("17_terminalctl")
 

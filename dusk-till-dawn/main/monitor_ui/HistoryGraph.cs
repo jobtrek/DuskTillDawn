@@ -5,7 +5,6 @@ using Godot;
 // A value's recent history as a small line: higher is closer to its limit, so a rising line is trouble coming.
 public partial class HistoryGraph : Control
 {
-    private static readonly Color Track = new(1f, 1f, 1f, 0.08f);
     private const float LineWidth = 2f;
 
     private float[] _dangers = [];
@@ -29,7 +28,7 @@ public partial class HistoryGraph : Control
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), Track);
+        DrawRect(new Rect2(Vector2.Zero, Size), UiTheme.Color("bar_empty"));
         if (_dangers.Length < 2)
         {
             return;

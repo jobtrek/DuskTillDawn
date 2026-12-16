@@ -34,6 +34,7 @@ public partial class Main : Node3D
 
     public GameState State => _state;
     public Game Game => _game;
+    public Run Run => _run;
     public PhishingIncidents Phishing { get; }
 
     public Main()
@@ -54,6 +55,8 @@ public partial class Main : Node3D
 
     private const string MailSchedulePath = "res://main/mail_ui/emails.json";
     private const string NightLogFolder = "user://night_logs";
+    private const double SunriseHour = 8;
+    private const double SunsetHour = 20;
     private const double SunFadeDegrees = 10;
     private const double SunMinElevationDegrees = 5;
     private const double ShadowFadeDegrees = 10;
@@ -70,6 +73,8 @@ public partial class Main : Node3D
 
     private static readonly StringName SkyTopColor = "sky_top_color";
     private static readonly StringName SkyHorizonColor = "sky_horizon_color";
+    private static readonly StringName GroundHorizonColor = "ground_horizon_color";
+    private static readonly StringName GroundBottomColor = "ground_bottom_color";
     private static readonly StringName SunDirection = "sun_direction";
     private static readonly StringName SunColor = "sun_color";
     private static readonly StringName SunSizeDegrees = "sun_size_degrees";
@@ -83,11 +88,21 @@ public partial class Main : Node3D
 
     // Night lighting: dark, but still readable.
     [ExportGroup("Night")]
-    [Export] public Color NightSkyTopColor { get; set; } = new(0.01f, 0.015f, 0.05f);
-    [Export] public Color NightSkyHorizonColor { get; set; } = new(0.03f, 0.04f, 0.1f);
-    [Export(PropertyHint.Range, "0,1,0.01")] public float NightSkyFraction { get; set; } = 0.05f;
-    [Export] public Color NightAmbientColor { get; set; } = new(0.25f, 0.3f, 0.45f);
-    [Export(PropertyHint.Range, "0,4,0.05")] public float NightAmbientEnergy { get; set; } = 0.6f;
+    [Export] public Color NightSkyTopColor { get; set; } = new("#141738");
+    [Export] public Color NightSkyHorizonColor { get; set; } = new("#363a78");
+    [Export] public Color NightAmbientColor { get; set; } = new("#5a5c94");
+    [Export(PropertyHint.Range, "0,4,0.05")] public float NightAmbientEnergy { get; set; } = 0.75f;
+    [Export(PropertyHint.Range, "0,1,0.05")] public float NightStars { get; set; } = 0.45f;
+
+    // The glow after sunset and before sunrise: the sky tells the player how much of the shift is left.
+    [ExportGroup("Dusk & Dawn")]
+    [Export] public Color DuskSkyTopColor { get; set; } = new("#43307a");
+    [Export] public Color DuskSkyHorizonColor { get; set; } = new("#f0905f");
+    [Export] public Color DuskAmbientColor { get; set; } = new("#a5748c");
+    [Export] public Color DawnSkyTopColor { get; set; } = new("#5c5aa6");
+    [Export] public Color DawnSkyHorizonColor { get; set; } = new("#f5a3ac");
+    [Export] public Color DawnAmbientColor { get; set; } = new("#a98aa8");
+    [Export(PropertyHint.Range, "0.5,6,0.5")] public double TwilightHours { get; set; } = 3;
 
     // How much of the sky the moon and the sun's disk cover, in degrees (the real ones are about 0.5).
     [ExportGroup("Moon")]
@@ -100,10 +115,11 @@ public partial class Main : Node3D
     private Node3D _moonBody = null!;
     private Godot.Environment _environment = null!;
     private float _dayAmbientEnergy;
-    private float _daySkyEnergy;
     private ShaderMaterial _skyMaterial = null!;
     private Color _daySkyTopColor;
     private Color _daySkyHorizonColor;
+    private Color _dayGroundHorizonColor;
+    private Color _dayGroundBottomColor;
     private Rain _rain = null!;
     private RainLook _rainLook = null!;
     private RainSound _rainSound = null!;
@@ -133,11 +149,11 @@ public partial class Main : Node3D
         _lightning.Watch(_state.Weather);
         _environment = GetNode<WorldEnvironment>("WorldEnvironment").Environment;
         _dayAmbientEnergy = _environment.AmbientLightEnergy;
-        _daySkyEnergy = _environment.BackgroundEnergyMultiplier;
-        _environment.AmbientLightColor = NightAmbientColor;
         _skyMaterial = (ShaderMaterial)_environment.Sky.SkyMaterial;
         _daySkyTopColor = _skyMaterial.GetShaderParameter("sky_top_color").AsColor();
         _daySkyHorizonColor = _skyMaterial.GetShaderParameter("sky_horizon_color").AsColor();
+        _dayGroundHorizonColor = ShaderDefault(GroundHorizonColor);
+        _dayGroundBottomColor = ShaderDefault(GroundBottomColor);
         UpdateSun();
         UpdateMoon();
         ShowStateAndPauseIfGameEnded();
@@ -307,17 +323,24 @@ public partial class Main : Node3D
             return;
         }
 
-        // Sky: dark at night, blue by day, with an orange horizon while the sun is low.
+        // Sky: blue by day with an orange horizon while the sun is low, then dusk, indigo and dawn.
         Color dayHorizon = SunHorizonColor.Lerp(_daySkyHorizonColor, whiteness);
-        _skyMaterial.SetShaderParameter(SkyTopColor, _rainLook.Greyed(NightSkyTopColor.Lerp(_daySkyTopColor, (float)fade), rain));
-        _skyMaterial.SetShaderParameter(SkyHorizonColor, _rainLook.Greyed(NightSkyHorizonColor.Lerp(dayHorizon, (float)fade), rain));
+        Color nightTop = AtNight(DuskSkyTopColor, NightSkyTopColor, DawnSkyTopColor);
+        Color nightHorizon = AtNight(DuskSkyHorizonColor, NightSkyHorizonColor, DawnSkyHorizonColor);
+        _skyMaterial.SetShaderParameter(SkyTopColor, _rainLook.Greyed(nightTop.Lerp(_daySkyTopColor, (float)fade), rain));
+        _skyMaterial.SetShaderParameter(SkyHorizonColor, _rainLook.Greyed(nightHorizon.Lerp(dayHorizon, (float)fade), rain));
+
+        // The far ground picks up some of the glow, so it melts into the floor instead of drawing a line.
+        Color nightGround = nightTop.Lerp(nightHorizon, 0.35f).Darkened(0.25f);
+        _skyMaterial.SetShaderParameter(GroundHorizonColor, _rainLook.Greyed(nightGround.Lerp(_dayGroundHorizonColor, (float)fade), rain));
+        _skyMaterial.SetShaderParameter(GroundBottomColor, _rainLook.Greyed(nightGround.Darkened(0.5f).Lerp(_dayGroundBottomColor, (float)fade), rain));
 
         // Sun disk at its real position (not the clamped beam), stars come out as the daylight fades.
         _skyMaterial.SetShaderParameter(SunDirection, SkyDirection(sun.AzimuthDegrees, sun.ElevationDegrees));
         _skyMaterial.SetShaderParameter(SunColor, _sun.LightColor);
         _skyMaterial.SetShaderParameter(SunSizeDegrees, MoonSizeDegrees);
         _skyMaterial.SetShaderParameter(SunVisibility, DiskVisibility(sun.IsUp, sun.ElevationDegrees));
-        _skyMaterial.SetShaderParameter(StarVisibility, 1f - (float)fade);
+        _skyMaterial.SetShaderParameter(StarVisibility, (1f - (float)fade) * (1f - Twilight()) * NightStars);
 
         UpdateAmbient(fade, rain);
     }
@@ -337,11 +360,30 @@ public partial class Main : Node3D
 
     private void UpdateAmbient(double fade, float rain)
     {
-        // By day the ambient light comes from the sky. At night the sky is almost black, so it blends
-        // to a fixed moonlit blue instead: dark, but bright enough to see where you are going.
+        // By day the ambient light comes from the sky. At night it blends to a fixed colour that follows
+        // dusk, indigo and dawn instead: dim, but bright enough to see where you are going.
+        _environment.AmbientLightColor = AtNight(DuskAmbientColor, NightAmbientColor, DawnAmbientColor);
         _environment.AmbientLightSkyContribution = (float)fade;
         _environment.AmbientLightEnergy = Mathf.Lerp(NightAmbientEnergy, _dayAmbientEnergy, (float)fade) * _rainLook.LightFactor(rain);
-        _environment.BackgroundEnergyMultiplier = _daySkyEnergy * Mathf.Lerp(NightSkyFraction, 1f, (float)fade);
+    }
+
+    private Color AtNight(Color dusk, Color midnight, Color dawn)
+    {
+        bool evening = _state.HourOfDay >= 12;
+        return midnight.Lerp(evening ? dusk : dawn, Twilight());
+    }
+
+    // 1 at sunset and sunrise, 0 once the sun has been gone for TwilightHours.
+    private float Twilight()
+    {
+        double hour = _state.HourOfDay;
+        double fromSun = hour >= 12 ? hour - SunsetHour : SunriseHour - hour;
+        return Mathf.SmoothStep(0f, 1f, (float)Math.Clamp(1 - fromSun / TwilightHours, 0, 1));
+    }
+
+    private Color ShaderDefault(StringName parameter)
+    {
+        return RenderingServer.ShaderGetParameterDefault(_skyMaterial.Shader.GetRid(), parameter).AsColor();
     }
 
     // Same axes as the sun. The pitch is always negative, so the moon only ever shines down on the scene.

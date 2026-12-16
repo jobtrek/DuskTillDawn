@@ -248,7 +248,7 @@ public partial class RackView : CanvasLayer
         {
             Text = text,
             Position = position,
-            FontSize = 24,
+            FontSize = 32,
             PixelSize = 0.0018f,
             OutlineSize = 6,
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -700,7 +700,7 @@ public partial class RackView : CanvasLayer
         _hint.Text = $"{step} · Esc to close";
         foreach ((string spare, Button button) in _spares)
         {
-            button.Modulate = _held == spare ? UiMotion.GainTint : Colors.White;
+            button.ThemeTypeVariation = _held == spare ? "HeldButton" : "";
         }
     }
 

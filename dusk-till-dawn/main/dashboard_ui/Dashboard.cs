@@ -3,7 +3,7 @@ using DuskTillDawn.Core;
 using Godot;
 
 /// <summary>
-/// Small HUD panel (top right): points, failures out of 3 and every running or recovering incident with its room and timer.
+/// Small HUD panel (top right): failures out of 3 and every running or recovering incident with its room and timer.
 /// Main calls ShowGame every frame while the dashboard is visible. The dashboard only reads the game and the room; it never changes them.
 /// </summary>
 public partial class Dashboard : CanvasLayer
@@ -12,17 +12,15 @@ public partial class Dashboard : CanvasLayer
 
     [Export] public float AppearDuration = 0.4f;
     [Export] public float PopDuration = 0.25f;
-
-    private static readonly Color Faded = new(1f, 1f, 1f, 0.55f);
+    [Export] public float PulseSeconds = 1.6f;
 
     private Control _panel = null!;
-    private Label _pointsValue = null!;
     private Label _failuresValue = null!;
-    private Label _emptyLabel = null!;
+    private Label _title = null!;
     private VBoxContainer _alertList = null!;
 
     private readonly List<AlertRow> _rows = new();
-    private int? _points;
+    private double _pulseTime;
     private int _failures = -1;
     private bool? _lost;
     private readonly Dictionary<Control, Tween> _popTweens = new();
@@ -30,34 +28,28 @@ public partial class Dashboard : CanvasLayer
     public override void _Ready()
     {
         _panel = GetNode<Control>("%Panel");
-        _pointsValue = GetNode<Label>("%PointsValue");
         _failuresValue = GetNode<Label>("%FailuresValue");
-        _emptyLabel = GetNode<Label>("%EmptyLabel");
+        _title = GetNode<Label>("%Title");
         _alertList = GetNode<VBoxContainer>("%AlertList");
         PlayAppear();
     }
 
-    public void ShowGame(Game game, ServerRoom room)
+    // Urgent rows breathe slowly: pressure, not panic.
+    public override void _Process(double delta)
     {
-        ShowPoints(game.Players[0].Points);
-        ShowFailures(game.Failures, game.IsLost);
-        ShowAlerts(game.Incidents, room);
+        _pulseTime += delta;
+        float t = (1f - Mathf.Cos((float)_pulseTime * Mathf.Tau / PulseSeconds)) / 2f;
+        Color shade = Colors.White.Lerp(UiTheme.Color("urgent_shade"), t);
+        foreach (AlertRow row in _rows)
+        {
+            row.Pulse(shade);
+        }
     }
 
-    private void ShowPoints(int points)
+    public void ShowGame(Game game, ServerRoom room)
     {
-        if (points == _points)
-        {
-            return;
-        }
-
-        int? previous = _points;
-        _points = points;
-        _pointsValue.Text = points.ToString();
-        if (previous != null)
-        {
-            UiMotion.Pop(_pointsValue, points < previous ? UiMotion.LossTint : UiMotion.GainTint, PopDuration, _popTweens);
-        }
+        ShowFailures(game.Failures, game.IsLost);
+        ShowAlerts(game.Incidents, room);
     }
 
     private void ShowFailures(int failures, bool lost)
@@ -72,11 +64,11 @@ public partial class Dashboard : CanvasLayer
         _failures = failures;
         _lost = lost;
         _failuresValue.Text = lost ? $"{failures} / {Game.MaxFailures}  GAME OVER" : $"{failures} / {Game.MaxFailures}";
-        _failuresValue.SelfModulate = lost ? UiMotion.LossTint : Colors.White;
+        _failuresValue.SelfModulate = lost ? UiTheme.LossTint : Colors.White;
 
         if (!firstShow && increased)
         {
-            UiMotion.Pop(_failuresValue, UiMotion.LossTint, PopDuration, _popTweens);
+            UiMotion.Pop(_failuresValue, UiTheme.LossTint, PopDuration, _popTweens);
         }
     }
 
@@ -106,7 +98,8 @@ public partial class Dashboard : CanvasLayer
             _rows[i].Hide();
         }
 
-        _emptyLabel.Visible = shown == 0;
+        _alertList.Visible = shown > 0;
+        _title.Text = shown > 0 ? "To fix" : "All good";
     }
 
     // The panel slides in from the right when the game starts.
@@ -132,32 +125,46 @@ public partial class Dashboard : CanvasLayer
         private const string ServersOffLabel = "Servers off";
         private const string NoLimitLabel = "No limit";
 
-        private readonly HBoxContainer _box;
+        private static readonly StringName CalmRow = "AlertRow";
+        private static readonly StringName UrgentRow = "AlertRowUrgent";
+        private static readonly StringName SoftText = "SoftLabel";
+        private static readonly StringName ValueText = "ValueLabel";
+        private static readonly StringName UrgentText = "UrgentValueLabel";
+
+        private readonly PanelContainer _row;
         private readonly Label _alert;
         private readonly Label _room;
         private readonly Label _time;
         private Incident? _incident;
         private int _seconds = -1;
         private string? _waitLabel;
+        private bool _urgent;
 
         public AlertRow(VBoxContainer parent)
         {
-            _box = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-            _box.AddThemeConstantOverride("separation", 8);
-            _alert = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
-            _alert.AddThemeFontSizeOverride("font_size", 14);
-            _room = new Label { SelfModulate = Faded };
-            _time = new Label { CustomMinimumSize = new Vector2(40, 0), HorizontalAlignment = HorizontalAlignment.Right };
-            _time.AddThemeFontSizeOverride("font_size", 14);
-            _box.AddChild(_alert);
-            _box.AddChild(_room);
-            _box.AddChild(_time);
-            parent.AddChild(_box);
+            _row = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, ThemeTypeVariation = CalmRow };
+            var line = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+            line.AddThemeConstantOverride("separation", 10);
+            var texts = new VBoxContainer
+            {
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            };
+            texts.AddThemeConstantOverride("separation", -2);
+            _alert = new Label { TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+            _room = new Label();
+            _time = new Label { VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = Control.SizeFlags.Fill };
+            texts.AddChild(_alert);
+            texts.AddChild(_room);
+            line.AddChild(texts);
+            line.AddChild(_time);
+            _row.AddChild(line);
+            parent.AddChild(_row);
         }
 
         public void Show(Incident incident, ServerRoom room)
         {
-            _box.Visible = true;
+            _row.Visible = true;
             string? waitLabel = WaitLabel(incident, room);
             if (incident != _incident || waitLabel != _waitLabel)
             {
@@ -166,12 +173,13 @@ public partial class Dashboard : CanvasLayer
                 _seconds = -1;
                 bool calm = waitLabel == RecoveringLabel;
                 _alert.Text = incident.Alert;
-                _alert.SelfModulate = calm ? Faded : Colors.White;
+                _alert.ThemeTypeVariation = calm ? SoftText : "";
                 _room.Text = RoomName(incident.Room);
+                SetUrgent(false);
                 if (waitLabel != null)
                 {
                     _time.Text = waitLabel;
-                    _time.SelfModulate = calm ? Faded : Colors.White;
+                    _time.ThemeTypeVariation = calm ? SoftText : "";
                 }
             }
 
@@ -185,7 +193,7 @@ public partial class Dashboard : CanvasLayer
             if (!incident.HasTimeLimit)
             {
                 _time.Text = NoLimitLabel;
-                _time.SelfModulate = Colors.White;
+                _time.ThemeTypeVariation = "";
                 return;
             }
 
@@ -197,7 +205,20 @@ public partial class Dashboard : CanvasLayer
 
             _seconds = seconds;
             _time.Text = $"{seconds / 60}:{seconds % 60:00}";
-            _time.SelfModulate = seconds <= UrgentSeconds ? UiMotion.LossTint : Colors.White;
+            SetUrgent(seconds <= UrgentSeconds);
+        }
+
+        public void Pulse(Color shade)
+        {
+            _row.SelfModulate = _urgent ? shade : Colors.White;
+        }
+
+        private void SetUrgent(bool urgent)
+        {
+            _urgent = urgent;
+            _row.ThemeTypeVariation = urgent ? UrgentRow : CalmRow;
+            _room.ThemeTypeVariation = urgent ? "" : SoftText;
+            _time.ThemeTypeVariation = urgent ? UrgentText : ValueText;
         }
 
         // Recovering is calm (the player did their part); "Servers off" is a symptom that still needs the player.
@@ -214,7 +235,7 @@ public partial class Dashboard : CanvasLayer
 
         public void Hide()
         {
-            _box.Visible = false;
+            _row.Visible = false;
             _incident = null;
         }
     }
