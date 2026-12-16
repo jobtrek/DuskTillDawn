@@ -15,6 +15,7 @@ pick a variation (`theme_type_variation`) or add one to the generator.
 | `Panel` | `BigFrame` (full panels), `Backdrop`, `Sunset`, `Divider`, `Tray`, `AppWindow`, `TitleBar`, `TopBar`, `IconPlate` |
 | `Label` | none (20), `SoftLabel` (18), `ValueLabel` (24), `UrgentValueLabel`, `TitleLabel` (36), `GoodLabel`, `BadLabel`, `GoodTitle`, `BadTitle`, `WorldLabel` (straight on the 3D world) |
 | `Button` | none, `HeldButton`, `TabButton`, `TabButtonSelected`, `CloseButton`, `MailRow`, `MailRowSelected` |
+| Blackjack only | `Felt` (table), `FeltLabel`, `PlayingCard`, `PlayingCardRed`, `PlayingCardBack` |
 | Terminal only | `Terminal...`: the one App that stays dark, with a monospace font |
 
 A script that draws by itself reads `UiTheme.Color("good")` (bars, graphs, tints) or

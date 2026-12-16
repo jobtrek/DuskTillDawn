@@ -12,6 +12,9 @@
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_admin.png" id="12_admin"]
 [ext_resource type="PackedScene" path="res://main/admin_ui/admin_app.tscn" id="13_adminapp"]
 [ext_resource type="Script" path="res://main/admin_ui/AdminController.cs" id="14_adminctl"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_blackjack.png" id="15_blackjack"]
+[ext_resource type="PackedScene" path="res://main/blackjack_ui/blackjack_app.tscn" id="16_blackjackapp"]
+[ext_resource type="Script" path="res://main/blackjack_ui/BlackjackController.cs" id="17_blackjackctl"]
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_shop.png" id="15_shop"]
 [ext_resource type="PackedScene" path="res://main/shop_ui/shop_app.tscn" id="16_shopapp"]
 [ext_resource type="Script" path="res://main/shop_ui/ShopController.cs" id="17_shopctl"]
@@ -125,20 +128,23 @@ text = "EN    100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Icons" type="VBoxContainer" parent="Map/Screen"]
+[node name="Icons" type="GridContainer" parent="Map/Screen"]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 40.0
-offset_right = 106.0
+offset_left = 8.0
+offset_top = 56.0
+offset_right = 216.0
 offset_bottom = 500.0
-theme_override_constants/separation = 9
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 14
+columns = 2
 
 [node name="MailApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/MailApp"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Mail"
@@ -167,11 +173,12 @@ size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="MonitoringApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/MonitoringApp"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Monitoring"
@@ -200,11 +207,12 @@ size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="HelpApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/HelpApp"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "ChatGPT (help)"
@@ -233,11 +241,12 @@ size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="AdminApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/AdminApp"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Admin"
@@ -266,11 +275,12 @@ size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="ShopApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/ShopApp"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Shop"
@@ -299,11 +309,12 @@ size_flags_horizontal = 4
 horizontal_alignment = 1
 
 [node name="TerminalApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/TerminalApp"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Terminal"
@@ -331,6 +342,40 @@ text = "Terminal"
 size_flags_horizontal = 4
 horizontal_alignment = 1
 
+[node name="BlackjackApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+custom_minimum_size = Vector2(94, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="TextureButton" parent="Map/Screen/Icons/BlackjackApp"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Blackjack"
+texture_normal = ExtResource("15_blackjack")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Plate" type="Panel" parent="Map/Screen/Icons/BlackjackApp/Button"]
+theme_type_variation = &"IconPlate"
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Map/Screen/Icons/BlackjackApp"]
+theme_type_variation = &"IconLabel"
+layout_mode = 2
+text = "Blackjack"
+size_flags_horizontal = 4
+horizontal_alignment = 1
+
 [node name="MailApp" parent="Map/Screen" instance=ExtResource("8_mailapp")]
 visible = false
 layout_mode = 1
@@ -348,6 +393,10 @@ visible = false
 layout_mode = 1
 
 [node name="TerminalApp" parent="Map/Screen" instance=ExtResource("16_terminalapp")]
+visible = false
+layout_mode = 1
+
+[node name="BlackjackApp" parent="Map/Screen" instance=ExtResource("16_blackjackapp")]
 visible = false
 layout_mode = 1
 
@@ -374,3 +423,6 @@ script = ExtResource("14_adminctl")
 script = ExtResource("17_shopctl")
 [node name="TerminalController" type="Node" parent="."]
 script = ExtResource("17_terminalctl")
+
+[node name="BlackjackController" type="Node" parent="."]
+script = ExtResource("17_blackjackctl")

@@ -86,6 +86,9 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     // While the tutorial runs, the night waits: it starts at 20:00 once the player has learned the basics.
     public Tutorial Tutorial { get; } = new(playTutorial);
 
+    // One table for the whole run: there is no limit on hands per night.
+    public BlackjackTable Blackjack { get; } = new();
+
     public event Action<Mail>? MailReceived;
 
     public string ClockText

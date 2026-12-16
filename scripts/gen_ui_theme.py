@@ -22,6 +22,7 @@ LAMPLIGHT = {
     "urgent": "f2a08a", "urgent_edge": "a8321f", "urgent_ink": "7d1d10", "urgent_shade": (1, 0.84, 0.8),
     # Multiplied with the dark ink, so it needs values above 1 to turn it red or green.
     "loss_tint": (2.3, 1.05, 1.05), "gain_tint": (1, 2.3, 1.15),
+    "felt": "4a6338", "felt_edge": "35492a", "card_back": "a9683a",
     "reveal": "7a4526", "backdrop": ("3b2413", 0.6), "bench": "6b4329", "tray": "ead6ab",
     "frame": [("3b2413", "3b2413"), ("cf8d54", "7a4526"), ("a9683a", "a9683a"), ("7a4526", "7a4526"), ("fff6df", "dcbf8c")],
     "sky": ["f7a65a", "f9c27a", "fbdc9d"], "sun": "fff1c2", "hills": ["c9734a", "97503c", "643430"],
@@ -137,6 +138,7 @@ class Theme:
         self.text()
         self.buttons()
         self.computer()
+        self.blackjack()
         self.terminal()
         self.lookups()
         return self.print()
@@ -214,6 +216,20 @@ class Theme:
         self.button("MailRowSelected", "Button", p["ink"], self.flat("mail_on", p["row"], **line), hover=lit)
         self.set("Badge", "PanelContainer", styles__panel=self.flat("badge", "b8331f", (6, 0, 6, 0)))
         self.label("BadgeLabel", 18, "ffffff")
+
+    def blackjack(self):
+        p = self.p
+        self.set("Felt", "PanelContainer", styles__panel=self.flat(
+            "felt", p["felt"], (16, 12, 16, 12), border_width_left=4, border_width_top=4, border_width_right=4,
+            border_width_bottom=4, border_color=color(p["felt_edge"])))
+        self.label("FeltLabel", 20, p["row"])
+        # The rank sits at the top; the suit picture takes the room below it.
+        self.texture("card", block(p["frame"][:1] + p["frame"][-1:], p["row"], 2))
+        self.texture("card_back", block([p["frame"][0], p["frame"][1], (p["shade"], p["shade"])], p["card_back"], 2))
+        face = self.nine_patch("card", "card", 4, (4, 8, 4, 4))
+        self.label("PlayingCard", 28, p["ink"], styles__normal=face)
+        self.label("PlayingCardRed", 28, p["bad_ink"], styles__normal=face)
+        self.label("PlayingCardBack", 28, p["ink"], styles__normal=self.nine_patch("card_back", "card_back", 6, (4, 8, 4, 4)))
 
     def terminal(self):
         t = self.p["terminal"]

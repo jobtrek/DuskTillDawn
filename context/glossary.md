@@ -77,7 +77,7 @@ A message in the computer's Mail app. Three kinds: a Warning mail (sent by an In
 _Avoid_: email, e-mail, message
 
 **App**:
-A program on the desk computer: Mail, Monitoring or Admin. The player opens it from the computer's desktop and closes it with Esc or its close button.
+A program on the desk computer: Mail, Monitoring, Admin, Shop, Terminal or Blackjack. The player opens it from the computer's desktop and closes it with Esc or its close button.
 _Avoid_: screen, program
 
 **Dashboard**:

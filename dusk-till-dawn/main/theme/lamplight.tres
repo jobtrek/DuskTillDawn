@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://main/theme/textures/button.png" id="button"]
 [ext_resource type="Texture2D" path="res://main/theme/textures/button_pressed.png" id="button_pressed"]
 [ext_resource type="Texture2D" path="res://main/theme/textures/window.png" id="window"]
+[ext_resource type="Texture2D" path="res://main/theme/textures/card.png" id="card"]
+[ext_resource type="Texture2D" path="res://main/theme/textures/card_back.png" id="card_back"]
 
 [sub_resource type="StyleBoxEmpty" id="none"]
 content_margin_left = 0.0
@@ -264,6 +266,41 @@ content_margin_bottom = 0.0
 bg_color = Color(0.722, 0.200, 0.122, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="felt"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.290, 0.388, 0.220, 1)
+anti_aliasing = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.208, 0.286, 0.165, 1)
+
+[sub_resource type="StyleBoxTexture" id="card"]
+content_margin_left = 4.0
+content_margin_top = 8.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("card")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="card_back"]
+content_margin_left = 4.0
+content_margin_top = 8.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("card_back")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
 [sub_resource type="SystemFont" id="mono"]
 font_names = PackedStringArray("JetBrainsMono Nerd Font Mono", "JetBrains Mono", "Menlo", "Consolas", "DejaVu Sans Mono", "monospace")
 
@@ -362,6 +399,11 @@ CloseButton/styles/normal = SubResource("close")
 CloseButton/styles/pressed = SubResource("close")
 Divider/base_type = &"Panel"
 Divider/styles/panel = SubResource("line")
+Felt/base_type = &"PanelContainer"
+Felt/styles/panel = SubResource("felt")
+FeltLabel/base_type = &"Label"
+FeltLabel/colors/font_color = Color(1.000, 0.953, 0.839, 1)
+FeltLabel/font_sizes/font_size = 20
 GoodLabel/base_type = &"Label"
 GoodLabel/colors/font_color = Color(0.294, 0.420, 0.133, 1)
 GoodLabel/font_sizes/font_size = 20
@@ -417,6 +459,18 @@ MailRowSelected/styles/hover = SubResource("mail_hover")
 MailRowSelected/styles/normal = SubResource("mail_on")
 MailRowSelected/styles/pressed = SubResource("mail_on")
 PanelContainer/styles/panel = SubResource("frame")
+PlayingCard/base_type = &"Label"
+PlayingCard/colors/font_color = Color(0.290, 0.184, 0.114, 1)
+PlayingCard/font_sizes/font_size = 28
+PlayingCard/styles/normal = SubResource("card")
+PlayingCardBack/base_type = &"Label"
+PlayingCardBack/colors/font_color = Color(0.290, 0.184, 0.114, 1)
+PlayingCardBack/font_sizes/font_size = 28
+PlayingCardBack/styles/normal = SubResource("card_back")
+PlayingCardRed/base_type = &"Label"
+PlayingCardRed/colors/font_color = Color(0.659, 0.196, 0.122, 1)
+PlayingCardRed/font_sizes/font_size = 28
+PlayingCardRed/styles/normal = SubResource("card")
 SideTab/base_type = &"Label"
 SideTab/colors/font_color = Color(0.290, 0.184, 0.114, 1)
 SideTab/font_sizes/font_size = 20

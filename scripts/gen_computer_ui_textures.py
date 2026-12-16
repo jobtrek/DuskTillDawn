@@ -1,7 +1,7 @@
-"""Generate the pixel-art textures for the desk computer UI (no dependencies).
+"""Generate the pixel-art textures for the desk computer UI and its playing cards (no dependencies).
 
 Run from the repo root:  python3 scripts/gen_computer_ui_textures.py
-Writes PNGs into dusk-till-dawn/main/computer_ui/textures/.
+Writes PNGs into dusk-till-dawn/main/computer_ui/textures/ and main/blackjack_ui/textures/.
 Godot shows them with nearest filtering, so every texel stays a crisp block.
 """
 
@@ -10,6 +10,7 @@ import zlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "dusk-till-dawn/main/computer_ui/textures"
+CARDS = OUT.parent.parent / "blackjack_ui/textures"
 
 
 def hex_rgba(h: str, a: int = 255) -> tuple[int, int, int, int]:
@@ -121,6 +122,40 @@ ADMIN = """
 """
 
 
+BLACKJACK = """
+................
+..kkkkkkkkk.....
+..kwwwwwwwk.....
+..kwrwwwwwkkkkk.
+..kwwwwwwwkbbbk.
+..kwwrwrwwkbwbk.
+..kwrrrrrwkbbbk.
+..kwrrrrrwkbwbk.
+..kwwrrrwwkbbbk.
+..kwwwrwwwkbwbk.
+..kwwwwwwwkbbbk.
+..kwwwwwrwkbwbk.
+..kwwwwwwwkbbbk.
+..kkkkkkkkkbbbk.
+..........kkkkk.
+................
+"""
+
+
+RED, BLACK = hex_rgba("a8321f"), hex_rgba("4a2f1d")
+SUITS = {
+    "hearts": (RED, ["..##.##..", ".#######.", "#########", "#########", ".#######.", "..#####..", "...###...", "....#...."]),
+    "diamonds": (RED, ["....#....", "...###...", "..#####..", ".#######.", ".#######.", "..#####..", "...###...", "....#...."]),
+    "spades": (BLACK, ["....#....", "...###...", "..#####..", ".#######.", "#########", "#########", "..#.#.#..", "...###..."]),
+    "clubs": (BLACK, ["...###...", "...###...", "...###...", ".###.###.", "#########", ".###.###.", "....#....", "...###..."]),
+}
+
+
+def suits() -> None:
+    for name, (color, rows) in SUITS.items():
+        write_png(CARDS / f"suit_{name}.png", [[color if c == "#" else CLEAR for c in row] for row in rows])
+
+
 def icons() -> None:
     base = {".": CLEAR, "k": INK}
     write_png(OUT / "icon_mail.png", from_ascii(MAIL, {
@@ -135,9 +170,14 @@ def icons() -> None:
     write_png(OUT / "icon_admin.png", from_ascii(ADMIN, {
         **base, "b": hex_rgba("5278bf"), "r": hex_rgba("c4553a"),
     }))
+    write_png(OUT / "icon_blackjack.png", from_ascii(BLACKJACK, {
+        **base, "w": hex_rgba("f4f1e8"), "r": hex_rgba("e0304a"), "b": hex_rgba("2f6b3f"),
+    }))
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    CARDS.mkdir(parents=True, exist_ok=True)
     icons()
-    print(f"wrote textures to {OUT}")
+    suits()
+    print(f"wrote textures to {OUT} and {CARDS}")
