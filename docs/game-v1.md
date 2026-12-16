@@ -144,6 +144,7 @@ Notes:
 | 5 | 1–8 | 1 every ~75 s, two can overlap | Final night |
 
 Survive night 5 and you win the run.
+At 08:00 after night 5 a "You won the run" panel shows the nights survived and the total Points; the game pauses and a Main menu button ends the run. A lost night shows its report with a Main menu button.
 
 ### Points and shop
 

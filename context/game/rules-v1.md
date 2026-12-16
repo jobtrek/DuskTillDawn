@@ -24,6 +24,7 @@ DDoS → load → Heat and Power draw → Electrical fault → Fire.
 ## Win and lose
 
 - Lose: SLA hits 0 % (bankruptcy). Win a night: reach 08:00 with SLA > 0.
+- Win the run: survive night 5 ("You won the run" panel, Main menu). A lost night's report has a Main menu button.
 - SLA drain/min: Clients on broken Servers × 0.05 % (each Server once) + flat rate of Incidents with no Server.
 
 ## Incident life cycle
