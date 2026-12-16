@@ -6,8 +6,7 @@ using Godot;
 /// Every time it becomes visible it plays a "raise the map" animation:
 /// the framed screen rises from the bottom, straightens, and the voxel blocks clear.
 ///
-/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, ShopPressed).
-/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, TerminalPressed).
+/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, ShopPressed, TerminalPressed).
 /// </summary>
 public partial class ComputerMenu : Control
 {

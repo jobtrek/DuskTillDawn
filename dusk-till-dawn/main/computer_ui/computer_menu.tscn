@@ -158,7 +158,6 @@ layout_mode = 0
 offset_left = 16.0
 offset_top = 42.0
 offset_right = 126.0
-offset_bottom = 450.0
 offset_bottom = 500.0
 theme_override_constants/separation = 6
 
@@ -167,7 +166,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/MailApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Mail"
@@ -189,7 +188,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/MonitoringApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Monitoring"
@@ -211,7 +210,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/HelpApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "ChatGPT (help)"
@@ -233,7 +232,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/AdminApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Admin"
@@ -255,7 +254,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/ShopApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Shop"
@@ -264,12 +263,20 @@ ignore_texture_size = true
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="Map/Screen/Icons/ShopApp"]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 14
+text = "Shop"
+horizontal_alignment = 1
+
 [node name="TerminalApp" type="VBoxContainer" parent="Map/Screen/Icons"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Button" type="TextureButton" parent="Map/Screen/Icons/TerminalApp"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 tooltip_text = "Terminal"
@@ -283,7 +290,6 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 14
-text = "Shop"
 text = "Terminal"
 horizontal_alignment = 1
 
@@ -300,6 +306,9 @@ visible = false
 layout_mode = 1
 
 [node name="ShopApp" parent="Map/Screen" instance=ExtResource("16_shopapp")]
+visible = false
+layout_mode = 1
+
 [node name="TerminalApp" parent="Map/Screen" instance=ExtResource("16_terminalapp")]
 visible = false
 layout_mode = 1

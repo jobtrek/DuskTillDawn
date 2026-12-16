@@ -39,6 +39,7 @@ public partial class TerminalController : Node
         menu.MailPressed += () => _app.Hide();
         menu.MonitoringPressed += () => _app.Hide();
         menu.AdminPressed += () => _app.Hide();
+        menu.ShopPressed += () => _app.Hide();
         menu.VisibilityChanged += () =>
         {
             if (!menu.IsVisibleInTree())
