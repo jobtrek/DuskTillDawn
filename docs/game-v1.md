@@ -176,7 +176,7 @@ Same rules, but the spawn rate keeps rising every hour of play and nights never 
 
 ## 10. The computer
 
-Six apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
+Five apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
 
 | App | v1 content |
 |---|---|
@@ -185,7 +185,6 @@ Six apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
 | **Admin console** | Fix actions for incidents #1–#4 (certificates, firewall, packages, updates) |
 | **AI helper** | Our own character (not a real brand). Gives a hint when the player has been stuck for 60 s. Never solves it for them. |
 | **Blackjack** | Extra game while waiting for Incidents: blackjack against the dealer (Deal, Hit, Stand; face cards 10, Ace 11 or 1; over 21 loses; the dealer draws below 17; no split, no double). No limit on hands per night. Incidents keep running while the player plays. A fresh 52-card deck each hand, shuffled with Fisher–Yates from a CSPRNG. A won hand gives **100 points**, a lost hand costs **100 points** (the total never goes below 0), a push gives nothing. |
-| **Terminal** | A shell: `ssh <server>`, then `sudo systemctl traffic_filter` turns on that server's traffic filter. `sudo rm -rf /` wipes the machine. |
 
 ## 11. Parked ideas (not in v1)
 
