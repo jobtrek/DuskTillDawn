@@ -1,7 +1,7 @@
 using Godot;
 
 // Admin console window: where the player does the fix once they know the cause
-// (docs/specs/admin_console_spec.md): Certificates (renew, reload the web server), Firewall (traffic filtering)
+// (docs/specs/admin_console_spec.md): Certificates (renew, reload the web server)
 // and Power (faulty circuit, Eco Mode, Graceful shutdown).
 public partial class AdminApp : Control
 {
@@ -17,7 +17,6 @@ public partial class AdminApp : Control
     private Label _powerStatus = null!;
     private Godot.Button _ecoMode = null!;
     private Godot.Button _gracefulShutdown = null!;
-    private Godot.Button _trafficFilter = null!;
     private Godot.Button _cutFaultyCircuit = null!;
     private Godot.Button _renewCertificate = null!;
     private Godot.Button _reloadWebServer = null!;
@@ -35,7 +34,6 @@ public partial class AdminApp : Control
         _renewCertificate = AddAction("Certificates", "RenewCertificate");
         _reloadWebServer = AddAction("Certificates", "ReloadWebServer");
         _certificateStatus = GetNode<Label>("Body/Panel/Sections/Certificates/Status");
-        _trafficFilter = AddAction("Firewall", "EnableTrafficFilter");
         _cutFaultyCircuit = AddAction("Power", "CutFaultyCircuit");
         _ecoMode = AddAction("Power", "EcoMode");
         _gracefulShutdown = AddAction("Power", "GracefulShutdown");
@@ -85,7 +83,6 @@ public partial class AdminApp : Control
             _busy.Text = BusyText.For(secondsLeft);
         }
 
-        SetEnabled(_trafficFilter, !busy);
         SetEnabled(_cutFaultyCircuit, !busy);
         SetEnabled(_renewCertificate, !busy);
         SetEnabled(_reloadWebServer, !busy);

@@ -23,12 +23,14 @@ public sealed class ServerRack
 
     public IReadOnlyList<Server> All => _servers;
 
-
     public Server PickRandom()
     {
         return _servers[_random.Next(_servers.Count)];
     }
 
-
-
+    // The player types Server names in lower case in the Terminal.
+    public Server? FindByName(string name)
+    {
+        return _servers.Find(server => string.Equals(server.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
 }
