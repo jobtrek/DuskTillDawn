@@ -119,6 +119,11 @@ public sealed class Game
 
         Add(incident);
         bool wasPending = incident.State == IncidentState.Pending;
+        if (wasPending && incident is OverheatingServer cooling)
+        {
+            PickAcFault(cooling);
+        }
+
         incident.Start();
         RefreshServerStatus();
 
@@ -260,6 +265,20 @@ public sealed class Game
         return false;
     }
 
+    private AcFault? _lastAcFault;
+
+    // Never the same cause twice in a row, so the player has to read the error code each time.
+    private void PickAcFault(OverheatingServer failure)
+    {
+        if (failure.HasRandomCause)
+        {
+            AcFault[] causes = [.. Enum.GetValues<AcFault>().Where(cause => cause != _lastAcFault)];
+            failure.BreakBy(causes[Random.Shared.Next(causes.Length)]);
+        }
+
+        _lastAcFault = failure.Cause;
+    }
+
     public OverheatingServer? CoolingFailure => _incidents
         .OfType<OverheatingServer>()
         .FirstOrDefault(failure => failure.State == IncidentState.Running);
@@ -286,6 +305,50 @@ public sealed class Game
     public bool RubFilter(PlayerProfile player, DirtPatch patch, double seconds)
     {
         return !player.IsBusy && CoolingFailure is { } failure && failure.Filter.Rub(patch, seconds);
+    }
+
+    public bool PullFanDebris(PlayerProfile player)
+    {
+        if (player.IsBusy || CoolingFailure is not { } failure)
+        {
+            return false;
+        }
+
+        failure.Fan.PullDebris();
+        return true;
+    }
+
+    public bool SpinFan(PlayerProfile player, double turns)
+    {
+        if (player.IsBusy || CoolingFailure is not { } failure)
+        {
+            return false;
+        }
+
+        failure.Fan.Spin(turns);
+        return true;
+    }
+
+    public bool OpenBreakerCover(PlayerProfile player)
+    {
+        if (player.IsBusy || CoolingFailure is not { } failure)
+        {
+            return false;
+        }
+
+        failure.Breaker.OpenCover();
+        return true;
+    }
+
+    public bool FlipBreaker(PlayerProfile player)
+    {
+        if (player.IsBusy || CoolingFailure is not { } failure)
+        {
+            return false;
+        }
+
+        failure.Breaker.FlipOn();
+        return true;
     }
 
     // Restarting an AC whose cause is still there only brings the error back: the lost time is the whole penalty.

@@ -1,0 +1,40 @@
+# ACFan layout: 4-voxel front plate with a 17x17 opening, motor and cross struts in the back layer.
+[plate]
+
+[struts]
+on = "plate.back"
+
+["struts upright"]
+on = "plate.back"
+
+[motor]
+on = "plate.back"
+
+["opening rim"]
+on = "plate.front"
+gap = -1.56
+repeat = { z = 2, pitch_z = 28.12 }
+
+["corner screws"]
+on = "plate.front"
+gap = -1.56
+repeat = { x = 2, pitch_x = 29.69, z = 2, pitch_z = 35.94 }
+
+[wire]
+on = "plate.front"
+gap = -1.56
+offset_x = 9.38
+offset_z = -15.62
+
+["spec label"]
+on = "plate.front"
+gap = -1.56
+offset_z = 17.19
+
+# the square opening through the plate (x -8..8, z 4..20)
+[[raw]]
+code = """
+hole = Grid()
+box(hole, -8, 8, -2, 1, 4, 20, 'plate')
+carve(V, hole)
+"""

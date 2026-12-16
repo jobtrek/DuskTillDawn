@@ -37,7 +37,7 @@ Planned: the Close-up of the Basement breaker panel. The player finds the sparki
 _Avoid_: fuse box, PDU screen
 
 **AC view**:
-The Close-up of the Basement AC unit. Its display shows an error code, and the sticker says what each code means: E1 clogged filter, E2 stuck fan, E3 tripped breaker (E2 and E3 are planned). The player fixes that cause by hand, then switches the AC off and on. Restarting with the cause still there only brings the same code back. The AC's breaker is a switch inside the AC, not one of the Breaker view's circuits.
+The Close-up of the Basement AC unit. Its display shows an error code, and the sticker says what each code means: E1 clogged filter, E2 stuck fan, E3 tripped breaker. The player fixes that cause by hand, then switches the AC off and on. Restarting with the cause still there only brings the same code back. The AC's breaker is a switch inside the AC, not one of the Breaker view's circuits.
 _Avoid_: cooling screen
 
 **Hardware failure**:

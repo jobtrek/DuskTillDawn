@@ -61,6 +61,10 @@ Priority: **V1** = needed for the first playable. **UP** = needed when that upgr
 | [t2-36](t2-small/t2-36-NetworkSwitch/spec.md) | **NetworkSwitch** | Basement | 48.4×29.7×4.7 → 62×38×6 | F | _On, _Off, _Failed | rack ear left, rack ear right, rj45 ports, sfp cages · link leds, status leds, ear slots, top vents, label, rear fan grilles, rear inlet | V1 |
 | [t2-37](t2-small/t2-37-StorageArray/spec.md) | **StorageArray** | Basement | 48.4×70.3×13.3 → 62×90×17 | F | _Open, _Closed, _Failed | rack ear left, rack ear right, drive caddies, fan modules, power supplies, controller modules, lid · caddy handles, caddy leds, fan handles, sas cables, sas ports, psu handles, psu inlets, lid vents, service label | V1 |
 | [t2-38](t2-small/t2-38-ACFilter/spec.md) | **ACFilter** | Basement | 56.25×6.25×50 → 36×4×32 | S | one | pleats, cross bar · handle, handle mounts, corner brackets, airflow mark | V1 |
+| [t2-39](t2-small/t2-39-ACFan/spec.md) | **ACFan** | Basement | 32.81×7.81×39.06 → 21×5×25 | S | one | struts, struts upright, opening rim · corner screws, wire, spec label | V1 |
+| [t2-40](t2-small/t2-40-ACFanBlades/spec.md) | **ACFanBlades** | Basement | 23.44×4.69×23.44 → 15×3×15 | S | one | blade edges, blade roots · hub cap, hub bolt, tip mark | V1 |
+| [t2-41](t2-small/t2-41-FanDebris/spec.md) | **FanDebris** | Basement | 14.06×7.81×14.06 → 18×10×18 | F | one | dust clumps, label fold, cable tie · cable tie head, print lines, red stamp | V1 |
+| [t2-42](t2-small/t2-42-ACBreaker/spec.md) | **ACBreaker** | Basement | 15.62×32.81×32.81 → 10×21×21 | S | _On, _Tripped, _Closed | switch plate, lever, lever slot, cover window · hinges, status LED, tripped flag, warning label | V1 |
 
 ## T3: Medium (60 cm-1.3 m)
 

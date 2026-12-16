@@ -1,0 +1,76 @@
+# FanDebris layout: ragged dust ball, torn shipping label on its front, cable tie poking out to the right.
+[palette]
+dust = [0.20, 0.18, 0.16]
+dust_dark = [0.11, 0.10, 0.09]
+cardboard = [0.45, 0.30, 0.16]
+
+["dust ball"]
+
+["dust clumps"]
+on = "dust ball.top"
+gap = -3.12
+offset_x = -3.12
+
+["torn label"]
+on = "dust ball.front"
+gap = -0.78
+offset_x = -0.78
+offset_z = 3.91
+
+["label fold"]
+on = "torn label.front"
+gap = -0.78
+offset_x = 3.91
+offset_z = 3.91
+
+["cable tie"]
+on = "dust ball.front"
+gap = -0.78
+offset_x = 2.34
+offset_z = -2.34
+
+["cable tie head"]
+on = "cable tie.right"
+gap = -2.34
+
+["print lines"]
+on = "torn label.front"
+offset_x = -0.78
+offset_z = 1.56
+repeat = { z = 3, pitch_z = 1.56 }
+
+["red stamp"]
+on = "torn label.front"
+offset_x = -0.78
+offset_z = -2.34
+
+# two more clumps, then ragged edges on the dust and tears in the label
+[[raw]]
+code = """
+box(V, 3, 7, -2, 2, 5, 9, 'dust_dark')
+box(V, -8, -4, -3, 1, 0, 2, 'dust_dark')
+def cut(key, x0, x1, y0, y1, z0, z1):
+    v = V.view(x0, x1, y0, y1, z0, z1)
+    v[v == V.kid(key)] = 0
+for x0, x1, z0, z1 in ((-9, -8, 0, 3), (3, 4, 0, 1), (4, 4, 2, 3), (2, 4, 11, 12), (-9, -9, 6, 8), (0, 1, 0, 0)):
+    cut('dust', x0, x1, -4, 3, z0, z1)
+for x0, x1, z0, z1 in ((-9, -8, 17, 17), (-9, -9, 15, 16), (-5, -4, 17, 17), (1, 1, 4, 7), (0, 0, 4, 5), (-9, -9, 4, 5), (-9, -9, 10, 10)):
+    cut('label', x0, x1, -5, -4, z0, z1)
+box(V, -10, -10, 0, 1, 11, 12, 'dust')
+box(V, 5, 6, 1, 2, 10, 10, 'dust_dark')
+# fluff: dark flecks through the dust
+for p in np.argwhere(V.a == V.kid('dust')):
+    x, y, z = (int(p[i]) + V.o[i] for i in range(3))
+    if (x * 7 + y * 13 + z * 5) % 8 == 0:
+        V.a[tuple(p)] = V.kid('dust_dark')
+# crumple: the label slides down to the right, the cable tie climbs to the right
+def shear(keys, step):
+    ids = [V.kid(k) for k in keys]
+    cells = [(int(p[0]) + V.o[0], int(p[1]) + V.o[1], int(p[2]) + V.o[2], int(V.a[tuple(p)])) for p in np.argwhere(np.isin(V.a, ids))]
+    for x, y, z, i in cells:
+        V.view(x, x, y, y, z, z)[...] = 0
+    for x, y, z, i in cells:
+        V.view(x, x, y, y, z + step(x), z + step(x))[...] = i
+shear(('label', 'label_text', 'cardboard', 'warning_red'), lambda x: -((x + 9) // 3))
+shear(('plastic_black', 'rubber'), lambda x: (x + 7) // 5)
+"""
