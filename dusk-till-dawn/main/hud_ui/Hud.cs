@@ -126,7 +126,7 @@ public partial class Hud : CanvasLayer
         // Low SLA: the number pulses red.
         _pulseTime += delta;
         float t = (Mathf.Sin((float)_pulseTime * 6f) + 1f) / 2f;
-        _slaValue.SelfModulate = Colors.White.Lerp(_slaBar.BadColor, t);
+        _slaValue.SelfModulate = Colors.White.Lerp(UiTheme.LossTint, t);
     }
 
     public void ShowState(GameState state, Game game, int night)
@@ -246,7 +246,7 @@ public partial class Hud : CanvasLayer
         _pointsValue.Text = points.ToString();
         if (previous != null)
         {
-            UiMotion.Pop(_pointsValue, points < previous ? UiMotion.LossTint : UiMotion.GainTint, PopDuration, _popTweens);
+            UiMotion.Pop(_pointsValue, points < previous ? UiTheme.LossTint : UiTheme.GainTint, PopDuration, _popTweens);
         }
     }
 
@@ -269,7 +269,7 @@ public partial class Hud : CanvasLayer
         }
 
         _bannerLabel.Text = message;
-        _bannerLabel.SelfModulate = message == SlaLostMessage || message == FailuresLostMessage ? UiMotion.LossTint : Colors.White;
+        _bannerLabel.SelfModulate = message == SlaLostMessage || message == FailuresLostMessage ? UiTheme.LossTint : Colors.White;
         _banner.Visible = true;
         _banner.PivotOffset = _banner.Size / 2f;
         _banner.Scale = Vector2.One * 0.6f;

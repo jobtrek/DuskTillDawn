@@ -38,12 +38,17 @@ public partial class ShellHighlighter : SyntaxHighlighter
         foreach ((int start, int length, Color color) in Spans(line))
         {
             bbcode.Append(Escape(line[written..start]));
-            bbcode.Append($"[color={Mocha.Hex(color)}]{Escape(line.Substring(start, length))}[/color]");
+            bbcode.Append($"[color={Hex(color)}]{Escape(line.Substring(start, length))}[/color]");
             written = start + length;
         }
 
         bbcode.Append(Escape(line[written..]));
         return bbcode.ToString();
+    }
+
+    public static string Hex(Color color)
+    {
+        return "#" + color.ToHtml(false);
     }
 
     public static string Escape(string text)
@@ -75,22 +80,22 @@ public partial class ShellHighlighter : SyntaxHighlighter
             Color color;
             if (expectCommand)
             {
-                color = TerminalSession.Commands.Contains(word) ? Mocha.Green : Mocha.Red;
+                color = TerminalSession.Commands.Contains(word) ? UiTheme.TerminalColor("good") : UiTheme.TerminalColor("bad");
                 // sudo runs the next word as a command, so that word is coloured as one too.
                 expectCommand = word == "sudo";
                 command = word;
             }
             else if (word.StartsWith('-'))
             {
-                color = Mocha.Teal;
+                color = UiTheme.TerminalColor("option");
             }
             else if (command == "ssh" && _isServer(word))
             {
-                color = Mocha.Peach;
+                color = UiTheme.TerminalColor("host");
             }
             else
             {
-                color = Mocha.Flamingo;
+                color = UiTheme.TerminalColor("argument");
             }
 
             spans.Add((start, word.Length, color));

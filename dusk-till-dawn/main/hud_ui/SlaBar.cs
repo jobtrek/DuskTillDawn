@@ -10,10 +10,6 @@ public partial class SlaBar : Control
     [Export] public int Gap = 2;
     [Export] public double WarnBelow = 60;
     [Export] public double BadBelow = 30;
-    [Export] public Color EmptyColor = new(0.14f, 0.15f, 0.2f);
-    [Export] public Color GoodColor = new(0.36f, 0.8f, 0.42f);
-    [Export] public Color WarnColor = new(0.95f, 0.7f, 0.25f);
-    [Export] public Color BadColor = new(0.9f, 0.3f, 0.28f);
 
     private double _value = 100;
 
@@ -33,7 +29,7 @@ public partial class SlaBar : Control
         }
     }
 
-    public Color CurrentColor => _value < BadBelow ? BadColor : _value < WarnBelow ? WarnColor : GoodColor;
+    public Color CurrentColor => UiTheme.Color(_value < BadBelow ? "bad" : _value < WarnBelow ? "warn" : "good");
 
     public override void _Ready()
     {
@@ -48,11 +44,12 @@ public partial class SlaBar : Control
         int edge = Mathf.Max(2, height / 5);
         double perBlock = 100.0 / Blocks;
         Color color = CurrentColor;
+        Color empty = UiTheme.Color("bar_empty");
 
         for (int i = 0; i < Blocks; i++)
         {
             var position = new Vector2(i * (width + Gap), 0);
-            DrawRect(new Rect2(position, new Vector2(width, height)), EmptyColor);
+            DrawRect(new Rect2(position, new Vector2(width, height)), empty);
 
             double fill = Mathf.Clamp((_value - i * perBlock) / perBlock, 0, 1);
             int filled = Mathf.RoundToInt(fill * height);

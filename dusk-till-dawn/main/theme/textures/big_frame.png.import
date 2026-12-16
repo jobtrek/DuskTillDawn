@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct40f6wvtx1sx"
-path="res://.godot/imported/hud_frame.png-75c4292c245b13a5e887d079607ffb0a.ctex"
+uid="uid://pglvv3pvuf0p"
+path="res://.godot/imported/big_frame.png-e871dbc96b2a2d79ee6f2d1526491c8d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://main/hud_ui/textures/hud_frame.png"
-dest_files=["res://.godot/imported/hud_frame.png-75c4292c245b13a5e887d079607ffb0a.ctex"]
+source_file="res://main/theme/textures/big_frame.png"
+dest_files=["res://.godot/imported/big_frame.png-e871dbc96b2a2d79ee6f2d1526491c8d.ctex"]
 
 [params]
 

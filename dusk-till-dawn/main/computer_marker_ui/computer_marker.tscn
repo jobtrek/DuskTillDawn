@@ -4,13 +4,6 @@
 [ext_resource type="Script" path="res://main/computer_marker_ui/ComputerMarkerController.cs" id="2_controller"]
 [ext_resource type="Texture2D" path="res://main/computer_marker_ui/textures/arrow.png" id="1_arrow"]
 
-[sub_resource type="Theme" id="Theme_marker"]
-default_font_size = 13
-Label/colors/font_color = Color(1, 1, 1, 1)
-Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
-Label/constants/shadow_offset_x = 2
-Label/constants/shadow_offset_y = 2
-
 [node name="ComputerMarker" type="CanvasLayer"]
 visible = false
 script = ExtResource("0_app")
@@ -24,7 +17,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme = SubResource("Theme_marker")
 
 [node name="Marker" type="Control" parent="Root"]
 unique_name_in_owner = true
@@ -46,6 +38,7 @@ stretch_mode = 5
 
 [node name="Label" type="Label" parent="Root/Marker"]
 unique_name_in_owner = true
+theme_type_variation = &"WorldLabel"
 layout_mode = 0
 offset_left = -34.0
 offset_top = -24.0

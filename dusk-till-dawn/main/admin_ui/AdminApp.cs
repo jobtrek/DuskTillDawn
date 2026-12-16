@@ -39,7 +39,6 @@ public partial class AdminApp : Control
         _gracefulShutdown = AddAction("Power", "GracefulShutdown");
         _powerStatus = GetNode<Label>("Body/Panel/Sections/Power/Status");
         _busy = GetNode<Label>("Body/Panel/Sections/Busy");
-        _busy.SelfModulate = UiMotion.LossTint;
 
         Resized += () => PivotOffset = Size / 2f;
         VisibilityChanged += () =>
@@ -91,7 +90,6 @@ public partial class AdminApp : Control
     private static void SetEnabled(Godot.Button button, bool enabled)
     {
         button.Disabled = !enabled;
-        button.Modulate = enabled ? Colors.White : new Color(1f, 1f, 1f, 0.4f);
     }
 
     private Godot.Button AddAction(string system, string action)
