@@ -1,7 +1,7 @@
 namespace DuskTillDawn.Core.Tests;
 
 // The cooling failure is fixed in steps (docs/player-flow/challenges.md, Cooling failure steps):
-// restart the AC, wait below 32 °C, reboot the servers if they shut down.
+// repair the cause, restart the AC, wait below 32 °C, reboot the servers if they shut down.
 public class CoolingStepsTests
 {
     private const double NightHour = 22;
@@ -12,6 +12,7 @@ public class CoolingStepsTests
         var room = new ServerRoom();
         var incident = new OverheatingServer();
         game.Launch(incident);
+        incident.Filter.Clean();
         return (game, room, incident);
     }
 

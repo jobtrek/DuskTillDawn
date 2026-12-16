@@ -1,0 +1,36 @@
+[frame]
+shape = "hollow"
+thickness = 3.12
+open = ["front", "back"]
+
+[media]
+on = "frame.bottom"
+gap = -46.88
+
+[pleats]
+on = "media.front"
+repeat = { x = 11, pitch_x = 4.69 }
+
+["cross bar"]
+on = "media.front"
+
+["corner brackets"]
+on = "frame.front"
+gap = -1.56
+repeat = { x = 2, pitch_x = 51.56, z = 2, pitch_z = 45.31 }
+
+[handle]
+on = "frame.front"
+offset_z = -23.44
+
+["handle mounts"]
+on = "frame.front"
+gap = -1.56
+offset_z = -23.44
+repeat = { x = 2, pitch_x = 9.38 }
+
+["airflow mark"]
+on = "frame.front"
+gap = -1.56
+offset_x = 15.62
+offset_z = 23.44

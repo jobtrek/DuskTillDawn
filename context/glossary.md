@@ -21,7 +21,7 @@ One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the 
 _Avoid_: solar cell, module, PV
 
 **Close-up**:
-A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub). The clock keeps running and leaving with Esc keeps the progress. The Close-ups are the Panel view and the Rack view; the Breaker view and AC view are planned.
+A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub). The clock keeps running and leaving with Esc keeps the progress. The Close-ups are the Panel view, the Rack view and the AC view; the Breaker view is planned.
 _Avoid_: minigame, repair screen, repair view
 
 **Panel view**:
@@ -37,7 +37,7 @@ Planned: the Close-up of the Basement breaker panel. The player finds the sparki
 _Avoid_: fuse box, PDU screen
 
 **AC view**:
-Planned: the Close-up of the Basement air conditioner. Its panel shows an error code that names the cause, different each time (clogged filter, tripped breaker, stuck fan); the player fixes that cause, then switches the AC off and on.
+The Close-up of the Basement AC unit. Its display shows an error code, and the sticker says what each code means: E1 clogged filter, E2 stuck fan, E3 tripped breaker (E2 and E3 are planned). The player fixes that cause by hand, then switches the AC off and on. Restarting with the cause still there only brings the same code back. The AC's breaker is a switch inside the AC, not one of the Breaker view's circuits.
 _Avoid_: cooling screen
 
 **Hardware failure**:

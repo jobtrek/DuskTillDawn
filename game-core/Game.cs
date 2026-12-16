@@ -260,6 +260,46 @@ public sealed class Game
         return false;
     }
 
+    public OverheatingServer? CoolingFailure => _incidents
+        .OfType<OverheatingServer>()
+        .FirstOrDefault(failure => failure.State == IncidentState.Running);
+
+    public bool SlideFilter(PlayerProfile player, bool slideOut)
+    {
+        if (player.IsBusy || CoolingFailure is not { } failure)
+        {
+            return false;
+        }
+
+        if (slideOut)
+        {
+            failure.Filter.SlideOut();
+        }
+        else
+        {
+            failure.Filter.SlideIn();
+        }
+
+        return true;
+    }
+
+    public bool RubFilter(PlayerProfile player, DirtPatch patch, double seconds)
+    {
+        return !player.IsBusy && CoolingFailure is { } failure && failure.Filter.Rub(patch, seconds);
+    }
+
+    // Restarting an AC whose cause is still there only brings the error back: the lost time is the whole penalty.
+    public bool RestartAc(PlayerProfile player)
+    {
+        if (player.IsBusy || CoolingFailure is not { } failure || !failure.Repair(player, PlayerAction.RestartCooling))
+        {
+            return false;
+        }
+
+        RefreshServerStatus();
+        return true;
+    }
+
     public IEnumerable<SolarPanel> BrokenPanels => _incidents
         .OfType<DamagedSolarPanel>()
         .Where(c => c.State == IncidentState.Running && c.Target != null)

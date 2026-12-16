@@ -72,6 +72,7 @@ public class IncidentSpawnerTests
         var game = new Game(new PlayerProfile("Bilal"));
         var spawner = new IncidentSpawner(game, Interval, () => new OverheatingServer());
         spawner.Tick(Interval);
+        game.CoolingFailure!.Filter.Clean();
         game.Repair(game.Players[0], PlayerAction.RestartCooling);
         Assert.Equal(IncidentState.Recovering, game.Incidents[0].State);
 

@@ -13,6 +13,7 @@ states:
   On: display lit, louvres open, green LED
   Off: display dark, louvres closed
   Broken: red LED, one door hanging open, dent in the cabinet side
+  Open: doors swung open on an empty filter slot, coil, fan and breaker box; display blank, red power switch
 ---
 
 # ACUnit

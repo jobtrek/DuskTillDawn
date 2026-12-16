@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/ServerRack_Ok.glb" id="110_rackok"]
 [ext_resource type="PackedScene" path="res://assets/models/ServerRack_Warn.glb" id="111_rackwarn"]
 [ext_resource type="PackedScene" path="res://assets/models/ServerRack_Failed.glb" id="112_rackfailed"]
+[ext_resource type="PackedScene" path="res://main/ac_repair/ac_repair_spot.tscn" id="113_acspot"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_v0o3d"]
 size = Vector2(300, 300)
@@ -2292,6 +2293,9 @@ RackWarn = NodePath("../Company/ServerRack/ServerRack_Warn")
 RackFailed = NodePath("../Company/ServerRack/ServerRack_Failed")
 HealthyDisk = NodePath("../Company/HardDrive_Healthy")
 FailedDisk = NodePath("../Company/HardDrive_Failed")
+
+[node name="AcRepairSpot" parent="." unique_id=1702548805 instance=ExtResource("113_acspot")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 77.85, -0.2, 22.84)
 
 [node name="PanelRepairSpot" parent="." unique_id=1702548790 node_paths=PackedStringArray("Slots", "CleanModel", "DamagedModel", "DirtyModel", "CleanDecor") instance=ExtResource("109_panelspot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.1, 6.4, 21.3)
