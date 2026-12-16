@@ -3,7 +3,7 @@ using Godot;
 
 public partial class PointsPopupController : Node
 {
-    // A bit longer than the Dashboard's points pop, so the player sees the points rise before the popup covers them.
+    // A bit longer than the HUD's points pop, so the player sees the points rise before the popup covers them.
     [Export] public float ShowDelay = 0.4f;
 
     private PointsPopupApp _app = null!;

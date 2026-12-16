@@ -20,12 +20,6 @@ public partial class MailApp : Control
     [Export] public float OpenDuration = 0.25f;
     [Export] public float RevealDuration = 0.5f;
 
-    private static readonly Color RowNormal = new(0f, 0f, 0f, 0f);
-    private static readonly Color RowHover = new(1f, 1f, 1f, 0.06f);
-    private static readonly Color RowSelected = new(0.32f, 0.47f, 0.75f, 0.35f);
-    private static readonly Color Good = new(0.45f, 0.85f, 0.45f);
-    private static readonly Color Bad = new(0.95f, 0.4f, 0.35f);
-
     private VBoxContainer _rows = null!;
     private Control _reader = null!;
     private Label _empty = null!;
@@ -37,7 +31,6 @@ public partial class MailApp : Control
     private Label _title = null!;
     private Godot.Button _report = null!;
     private BlockReveal _reveal = null!;
-    private FontVariation _bold = null!;
     private Tween? _openTween;
 
     private Mail? _selected;
@@ -57,7 +50,6 @@ public partial class MailApp : Control
         _report = GetNode<Godot.Button>("Body/Reader/Mail/Footer/Report");
         _reveal = GetNode<BlockReveal>("BlockReveal");
         _title = GetNode<Label>("TitleBar/Title");
-        _bold = new FontVariation { BaseFont = GetThemeFont("font", "Label"), VariationEmbolden = 0.9f };
 
         var close = GetNode<Godot.Button>("TitleBar/Close");
         close.Pressed += () => EmitSignal(SignalName.CloseRequested);
@@ -115,65 +107,40 @@ public partial class MailApp : Control
         }
     }
 
+    // Two lines like a real inbox: who sent it, then what it is about. Read mails fade to the soft ink.
     private Godot.Button MakeRow(Mail mail)
     {
-        bool selected = _selected?.Id == mail.Id;
-        var fill = selected ? RowSelected : RowNormal;
-
         var row = new Godot.Button
         {
-            CustomMinimumSize = new Vector2(0, 30),
+            CustomMinimumSize = new Vector2(0, 54),
             FocusMode = FocusModeEnum.None,
             ClipContents = true,
+            ThemeTypeVariation = _selected?.Id == mail.Id ? "MailRowSelected" : "MailRow",
         };
-        row.AddThemeStyleboxOverride("normal", Box(fill));
-        row.AddThemeStyleboxOverride("pressed", Box(fill));
-        row.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-        row.AddThemeStyleboxOverride("hover", Box(selected ? RowSelected : RowHover));
         row.Pressed += () => Select(mail);
 
-        var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        line.AddThemeConstantOverride("separation", 8);
-        row.AddChild(line);
-        line.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        line.OffsetLeft = 8;
-        line.OffsetRight = -8;
+        var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+        lines.AddThemeConstantOverride("separation", -2);
+        row.AddChild(lines);
+        lines.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        lines.OffsetLeft = 12;
+        lines.OffsetRight = -12;
 
-        line.AddChild(MakeLabel(mail.IsRead ? "" : "●", 12, 14));
-        line.AddChild(MakeLabel(mail.From, 13, 120));
-        var subject = MakeLabel(mail.Subject, 13, 0);
-        subject.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        if (!mail.IsRead)
-        {
-            subject.AddThemeFontOverride("font", _bold);
-        }
-        else
-        {
-            subject.Modulate = new Color(1f, 1f, 1f, 0.55f);
-        }
-        line.AddChild(subject);
-
+        lines.AddChild(MakeLabel(mail.IsRead ? mail.From : $"{mail.From} · new", "SoftLabel"));
+        lines.AddChild(MakeLabel(mail.Subject, mail.IsRead ? "SoftLabel" : ""));
         return row;
     }
 
-    private static Label MakeLabel(string text, int size, float minWidth)
+    private static Label MakeLabel(string text, StringName variation)
     {
-        var label = new Label
+        return new Label
         {
             Text = text,
-            CustomMinimumSize = new Vector2(minWidth, 0),
-            VerticalAlignment = VerticalAlignment.Center,
+            ThemeTypeVariation = variation,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
             ClipText = true,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        label.AddThemeFontSizeOverride("font_size", size);
-        return label;
-    }
-
-    private static StyleBoxFlat Box(Color color)
-    {
-        return new StyleBoxFlat { BgColor = color };
     }
 
     private void Select(Mail mail)
@@ -201,8 +168,8 @@ public partial class MailApp : Control
         bool reported = _reports.TryGetValue(mail.Id, out var report);
         bool correct = report.Correct;
         _report.Disabled = reported;
-        _result.Text = !reported ? "" : $"{(correct ? "Reported ✓" : "Not phishing")}{PointsText(report.Points)}";
-        _result.Modulate = correct ? Good : Bad;
+        _result.Text = !reported ? "" : $"{(correct ? "Reported" : "Not phishing")}{PointsText(report.Points)}";
+        _result.ThemeTypeVariation = correct ? "GoodLabel" : "BadLabel";
     }
 
     private static string PointsText(int points)

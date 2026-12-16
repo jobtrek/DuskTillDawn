@@ -2,7 +2,7 @@ using System;
 using Godot;
 
 /// <summary>
-/// Pixel-art NixOS desktop shown on the desk computer.
+/// Pixel-art desktop shown on the desk computer: sunset hills behind the app icons.
 /// Every time it becomes visible it plays a "raise the map" animation:
 /// the framed screen rises from the bottom, straightens, and the voxel blocks clear.
 ///
@@ -21,7 +21,7 @@ public partial class ComputerMenu : Control
     [Export] public float RevealDuration = 0.6f;
 
     private Control _map = null!;
-    private ColorRect _backdrop = null!;
+    private Control _backdrop = null!;
     private BlockReveal _reveal = null!;
     private Label _clock = null!;
     private PanelContainer _mailBadge = null!;
@@ -33,7 +33,7 @@ public partial class ComputerMenu : Control
     public override void _Ready()
     {
         _map = GetNode<Control>("Map");
-        _backdrop = GetNode<ColorRect>("Backdrop");
+        _backdrop = GetNode<Control>("Backdrop");
         _reveal = GetNode<BlockReveal>("Map/Screen/BlockReveal");
         _clock = GetNode<Label>("Map/Screen/TopBar/Clock");
 
@@ -71,32 +71,22 @@ public partial class ComputerMenu : Control
 
     private void BuildMailBadge(TextureButton icon)
     {
-        _mailBadge = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        _mailBadge.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        _mailBadge = new PanelContainer
         {
-            BgColor = new Color(0.85f, 0.2f, 0.2f),
-            BorderColor = new Color(0.06f, 0.06f, 0.08f),
-            BorderWidthLeft = 2,
-            BorderWidthTop = 2,
-            BorderWidthRight = 2,
-            BorderWidthBottom = 2,
-            ContentMarginLeft = 4,
-            ContentMarginRight = 4,
-        });
-
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+            ThemeTypeVariation = "Badge",
+        };
         _mailBadgeLabel = new Label
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
+            ThemeTypeVariation = "BadgeLabel",
         };
-        _mailBadgeLabel.AddThemeFontSizeOverride("font_size", 13);
-        _mailBadgeLabel.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, 0.85f));
-        _mailBadgeLabel.AddThemeConstantOverride("shadow_offset_x", 2);
-        _mailBadgeLabel.AddThemeConstantOverride("shadow_offset_y", 2);
         _mailBadge.AddChild(_mailBadgeLabel);
 
         icon.AddChild(_mailBadge);
-        _mailBadge.SetAnchorsPreset(LayoutPreset.TopRight);
+        _mailBadge.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         _mailBadge.GrowHorizontal = GrowDirection.Begin;
     }
 

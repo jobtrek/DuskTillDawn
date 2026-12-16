@@ -12,9 +12,6 @@ public partial class ShopApp : Control
 
     [Export] public float OpenDuration = 0.25f;
     [Export] public float RevealDuration = 0.5f;
-    [Export] public StyleBox ButtonStyle = null!;
-
-    private static readonly Color Faded = new(1f, 1f, 1f, 0.55f);
 
     private BlockReveal _reveal = null!;
     private Tween? _openTween;
@@ -77,13 +74,15 @@ public partial class ShopApp : Control
         SetEnabled(button, canBuy);
     }
 
-    private VBoxContainer MakeCard(CounterUpgrade upgrade, int index)
+    private PanelContainer MakeCard(CounterUpgrade upgrade, int index)
     {
+        var frame = new PanelContainer { ThemeTypeVariation = "Card" };
         var card = new VBoxContainer();
+        frame.AddChild(card);
         card.AddThemeConstantOverride("separation", 6);
-        card.AddChild(MakeLabel(upgrade.Name, 14, Colors.White));
+        card.AddChild(MakeLabel(upgrade.Name, "ValueLabel"));
 
-        Label lesson = MakeLabel(upgrade.Lesson, 13, Faded);
+        Label lesson = MakeLabel(upgrade.Lesson, "SoftLabel");
         lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         card.AddChild(lesson);
 
@@ -93,7 +92,7 @@ public partial class ShopApp : Control
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 12);
 
-            Label text = MakeLabel($"Level {level} · {upgrade.EffectOf(level)} · {upgrade.PriceOf(level)} pts", 14, Colors.White);
+            Label text = MakeLabel($"Level {level} · {upgrade.EffectOf(level)} · {upgrade.PriceOf(level)} pts", "");
             text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             row.AddChild(text);
 
@@ -105,25 +104,18 @@ public partial class ShopApp : Control
         }
 
         _buyButtons.Add(buttons);
-        return card;
+        return frame;
     }
 
-    private static Label MakeLabel(string text, int fontSize, Color color)
+    private static Label MakeLabel(string text, StringName variation)
     {
-        var label = new Label { Text = text, Modulate = color };
-        label.AddThemeFontSizeOverride("font_size", fontSize);
-        return label;
+        return new Label { Text = text, ThemeTypeVariation = variation };
     }
 
     private Godot.Button MakeBuyButton(int index)
     {
         // Wide enough for "Bought", so the row does not jump after a purchase.
-        var button = new Godot.Button { Text = "Buy", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(80, 0) };
-        button.AddThemeFontSizeOverride("font_size", 14);
-        button.AddThemeStyleboxOverride("normal", ButtonStyle);
-        button.AddThemeStyleboxOverride("hover", ButtonStyle);
-        button.AddThemeStyleboxOverride("pressed", ButtonStyle);
-        button.AddThemeStyleboxOverride("disabled", ButtonStyle);
+        var button = new Godot.Button { Text = "Buy", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(96, 0) };
         button.Pressed += () => EmitSignal(SignalName.BuyPressed, index);
         UiMotion.AddHover(button);
         return button;
@@ -132,7 +124,6 @@ public partial class ShopApp : Control
     private static void SetEnabled(Godot.Button button, bool enabled)
     {
         button.Disabled = !enabled;
-        button.Modulate = enabled ? Colors.White : new Color(1f, 1f, 1f, 0.4f);
     }
 
     private void PlayOpen()
