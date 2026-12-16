@@ -230,6 +230,36 @@ public sealed class Game
         return fixedIt;
     }
 
+    public SecurityAttack? AttackOn(Server server)
+    {
+        return _incidents
+            .OfType<SecurityAttack>()
+            .FirstOrDefault(attack => attack.State == IncidentState.Running && attack.Targets.Contains(server));
+    }
+
+    // The firewall only helps on the flooded Server; turning it on elsewhere during an Incident wastes the player's time.
+    public bool EnableFirewall(PlayerProfile player, Server server)
+    {
+        if (player.IsBusy)
+        {
+            return false;
+        }
+
+        if (AttackOn(server) is { } attack)
+        {
+            bool fixedIt = attack.Repair(player, PlayerAction.EnableTrafficFilter);
+            RefreshServerStatus();
+            return fixedIt;
+        }
+
+        if (IsRunning<Incident>())
+        {
+            player.MakeBusy(WrongActionBusySeconds);
+        }
+
+        return false;
+    }
+
     public IEnumerable<SolarPanel> BrokenPanels => _incidents
         .OfType<DamagedSolarPanel>()
         .Where(c => c.State == IncidentState.Running && c.Target != null)
@@ -357,6 +387,7 @@ public sealed class Game
             foreach (Server server in _incidents[i].Targets)
             {
                 server.HitByIncident = false;
+                server.Flooded = false;
             }
         }
 
@@ -364,6 +395,7 @@ public sealed class Game
     }
 
     // A Server is Down while a running incident hits it, and back to Ok once that one is fixed or failed.
+    // A flooded Server is not Down but Warn: it keeps serving, overloaded, until its traffic filter is on.
     private void RefreshServerStatus()
     {
         for (var i = 0; i < _incidents.Count; i++)
@@ -371,6 +403,7 @@ public sealed class Game
             foreach (Server server in _incidents[i].Targets)
             {
                 server.HitByIncident = false;
+                server.Flooded = false;
             }
         }
 
@@ -383,7 +416,14 @@ public sealed class Game
 
             foreach (Server server in _incidents[i].Targets)
             {
-                server.HitByIncident = true;
+                if (_incidents[i] is SecurityAttack)
+                {
+                    server.Flooded = true;
+                }
+                else
+                {
+                    server.HitByIncident = true;
+                }
             }
         }
     }

@@ -21,6 +21,9 @@ public partial class Player : CharacterBody3D
 
     public Node3D RightHand { get; private set; } = null!;
 
+    // Off while the player types in a computer app, so the typed keys don't also walk or jump.
+    public bool CanMove { get; set; } = true;
+
     public override void _Ready()
     {
         _camera = GetNode<Camera3D>("Camera3D");
@@ -57,6 +60,20 @@ public partial class Player : CharacterBody3D
 
     public override void _PhysicsProcess(double delta)
     {
+        Vector3 velocity = CanMove ? WalkVelocity() : Vector3.Zero;
+        // Gravity still pulls when the player can't move, so they never float mid-jump.
+        velocity.Y = Velocity.Y - Gravity * (float)delta;
+        if (CanMove && IsOnFloor() && Input.IsKeyPressed(Key.Space))
+        {
+            velocity.Y = JumpSpeed;
+        }
+
+        Velocity = velocity;
+        MoveAndSlide();
+    }
+
+    private Vector3 WalkVelocity()
+    {
         float x = 0f;
         float z = 0f;
         if (Input.IsKeyPressed(Key.D) || Input.IsActionPressed("ui_right"))
@@ -77,14 +94,6 @@ public partial class Player : CharacterBody3D
         }
 
         Vector3 direction = (GlobalBasis * new Vector3(x, 0, z)).Normalized();
-        Vector3 velocity = direction * (Input.IsKeyPressed(Key.Shift) ? RunSpeed : Speed);
-        velocity.Y = Velocity.Y - Gravity * (float)delta;
-        if (IsOnFloor() && Input.IsKeyPressed(Key.Space))
-        {
-            velocity.Y = JumpSpeed;
-        }
-
-        Velocity = velocity;
-        MoveAndSlide();
+        return direction * (Input.IsKeyPressed(Key.Shift) ? RunSpeed : Speed);
     }
 }

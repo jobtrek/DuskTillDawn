@@ -17,6 +17,9 @@
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_shop.png" id="15_shop"]
 [ext_resource type="PackedScene" path="res://main/shop_ui/shop_app.tscn" id="16_shopapp"]
 [ext_resource type="Script" path="res://main/shop_ui/ShopController.cs" id="17_shopctl"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_terminal.png" id="15_terminal"]
+[ext_resource type="PackedScene" path="res://main/terminal_ui/terminal_app.tscn" id="16_terminalapp"]
+[ext_resource type="Script" path="res://main/terminal_ui/TerminalController.cs" id="17_terminalctl"]
 
 [node name="ComputerMenu" type="Control"]
 texture_filter = 1
@@ -156,6 +159,7 @@ offset_left = 16.0
 offset_top = 42.0
 offset_right = 126.0
 offset_bottom = 450.0
+offset_bottom = 500.0
 theme_override_constants/separation = 6
 
 [node name="MailApp" type="VBoxContainer" parent="Map/Screen/Icons"]
@@ -260,12 +264,27 @@ ignore_texture_size = true
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="Map/Screen/Icons/ShopApp"]
+[node name="TerminalApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Button" type="TextureButton" parent="Map/Screen/Icons/TerminalApp"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Terminal"
+texture_normal = ExtResource("15_terminal")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Map/Screen/Icons/TerminalApp"]
 layout_mode = 2
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 14
 text = "Shop"
+text = "Terminal"
 horizontal_alignment = 1
 
 [node name="MailApp" parent="Map/Screen" instance=ExtResource("8_mailapp")]
@@ -281,6 +300,7 @@ visible = false
 layout_mode = 1
 
 [node name="ShopApp" parent="Map/Screen" instance=ExtResource("16_shopapp")]
+[node name="TerminalApp" parent="Map/Screen" instance=ExtResource("16_terminalapp")]
 visible = false
 layout_mode = 1
 
@@ -305,3 +325,5 @@ script = ExtResource("14_adminctl")
 
 [node name="ShopController" type="Node" parent="."]
 script = ExtResource("17_shopctl")
+[node name="TerminalController" type="Node" parent="."]
+script = ExtResource("17_terminalctl")

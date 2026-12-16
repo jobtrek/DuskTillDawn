@@ -30,6 +30,7 @@ public partial class MailController : Node
         menu.MonitoringPressed += () => _app.Hide();
         menu.AdminPressed += () => _app.Hide();
         menu.ShopPressed += () => _app.Hide();
+        menu.TerminalPressed += () => _app.Hide();
         menu.VisibilityChanged += () =>
         {
             bool atDesk = menu.IsVisibleInTree();

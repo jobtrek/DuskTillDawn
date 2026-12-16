@@ -7,6 +7,7 @@ using Godot;
 /// the framed screen rises from the bottom, straightens, and the voxel blocks clear.
 ///
 /// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, ShopPressed).
+/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, TerminalPressed).
 /// </summary>
 public partial class ComputerMenu : Control
 {
@@ -15,6 +16,7 @@ public partial class ComputerMenu : Control
     [Signal] public delegate void HelpPressedEventHandler();
     [Signal] public delegate void AdminPressedEventHandler();
     [Signal] public delegate void ShopPressedEventHandler();
+    [Signal] public delegate void TerminalPressedEventHandler();
 
     [Export] public float OpenDuration = 0.45f;
     [Export] public float RevealDuration = 0.6f;
@@ -41,6 +43,7 @@ public partial class ComputerMenu : Control
         WireIcon("Map/Screen/Icons/HelpApp", () => EmitSignal(SignalName.HelpPressed));
         WireIcon("Map/Screen/Icons/AdminApp", () => EmitSignal(SignalName.AdminPressed));
         WireIcon("Map/Screen/Icons/ShopApp", () => EmitSignal(SignalName.ShopPressed));
+        WireIcon("Map/Screen/Icons/TerminalApp", () => EmitSignal(SignalName.TerminalPressed));
         BuildMailBadge(GetNode<TextureButton>("Map/Screen/Icons/MailApp/Button"));
 
         VisibilityChanged += () =>
