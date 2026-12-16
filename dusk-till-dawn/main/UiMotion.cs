@@ -20,6 +20,12 @@ public static class UiMotion
 
     private static void SetHover(Control button, bool hovered)
     {
+        // A greyed-out button must not look clickable.
+        if (hovered && button is BaseButton { Disabled: true })
+        {
+            return;
+        }
+
         button.PivotOffset = button.Size / 2f;
         var tween = button.CreateTween().SetParallel();
         tween.TweenProperty(button, "scale", Vector2.One * (hovered ? HoverScale : 1f), HoverDuration);

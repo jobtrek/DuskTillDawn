@@ -12,21 +12,36 @@ public sealed class CounterUpgrades
         return _levels.GetValueOrDefault(upgrade);
     }
 
+    public bool HasBought(CounterUpgrade upgrade, int level)
+    {
+        return LevelOf(upgrade) >= level;
+    }
+
+    // Levels are bought in order: level 2 only after level 1.
+    internal bool CanBuy(CounterUpgrade upgrade, int level, PlayerProfile player)
+    {
+        if (level != LevelOf(upgrade) + 1 || level > CounterUpgrade.MaxLevel)
+        {
+            return false;
+        }
+
+        return player.Points >= upgrade.PriceOf(level);
+    }
+
     internal bool TryBuy(CounterUpgrade upgrade, PlayerProfile player)
     {
-        int currentLevel = LevelOf(upgrade);
-        if (currentLevel >= CounterUpgrade.MaxLevel)
+        int nextLevel = LevelOf(upgrade) + 1;
+        if (!CanBuy(upgrade, nextLevel, player))
         {
             return false;
         }
 
-        int price = currentLevel == 0 ? upgrade.Level1Price : upgrade.Level2Price;
-        if (!player.TrySpendPoints(price))
+        if (!player.TrySpendPoints(upgrade.PriceOf(nextLevel)))
         {
             return false;
         }
 
-        _levels[upgrade] = currentLevel + 1;
+        _levels[upgrade] = nextLevel;
         return true;
     }
 
