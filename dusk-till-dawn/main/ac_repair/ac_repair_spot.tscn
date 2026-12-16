@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/ACUnit_On.glb" id="4_on"]
 [ext_resource type="PackedScene" path="res://assets/models/ACUnit_Off.glb" id="5_off"]
 [ext_resource type="PackedScene" path="res://assets/models/ACUnit_Broken.glb" id="6_broken"]
+[ext_resource type="PackedScene" path="res://main/ac_repair/ac_smoke.tscn" id="7_smoke"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
 size = Vector3(1.5, 2.5, 1.4)
@@ -23,6 +24,9 @@ visible = false
 
 [node name="Broken" parent="." instance=ExtResource("6_broken")]
 visible = false
+
+[node name="Smoke" parent="." instance=ExtResource("7_smoke")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
 
 [node name="Body" type="StaticBody3D" parent="."]
 

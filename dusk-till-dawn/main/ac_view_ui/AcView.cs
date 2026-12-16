@@ -2,17 +2,23 @@ using System.Collections.Generic;
 using DuskTillDawn.Core;
 using Godot;
 
-// The AC as the AC view shows it: the code on its display (null when nothing is wrong), the room's heat and the filter.
-public readonly record struct AcReading(string? ErrorCode, double Heat, AirFilter? Filter);
+// The AC as the AC view shows it: the code on its display and its repairable parts (all null when nothing is wrong),
+// the room's heat and whether there is power.
+public readonly record struct AcReading(string? ErrorCode, double Heat, bool Powered, AirFilter? Filter, AcFan? Fan,
+    AcBreaker? Breaker);
 
 // The AC view: a 3D close-up of the open AC unit. Its display shows an error code and the sticker says what each code
-// means. The player slides the clogged filter out, rubs the dust off, puts it back and flips the red power switch.
+// means. The player repairs that part (clogged filter, stuck fan or tripped breaker), then flips the red power switch.
 // Restarting too early costs only time: the AC tries to start, then the same code comes back.
 // The trigger (AcRepairSpot) decides what each move does to the AC.
 public partial class AcView : CanvasLayer
 {
     [Signal] public delegate void FilterSlidEventHandler(bool slideOut);
     [Signal] public delegate void PatchRubbedEventHandler(int patch, double seconds);
+    [Signal] public delegate void DebrisPulledEventHandler();
+    [Signal] public delegate void BladesSpunEventHandler(double turns);
+    [Signal] public delegate void CoverOpenedEventHandler();
+    [Signal] public delegate void LeverFlippedEventHandler();
     [Signal] public delegate void RestartPressedEventHandler();
     [Signal] public delegate void CloseRequestedEventHandler();
 
@@ -25,11 +31,20 @@ public partial class AcView : CanvasLayer
     [Export] public float SwitchedOffSeconds = 0.7f;
     [Export] public float ShakeDistance = 10f;
     [Export] public float PatchSize = 0.17f;
+    [Export] public float FanSpeed = 9f;
+    [Export] public float PullDistance = 0.22f;
     [Export] public Texture2D DirtTexture { get; set; } = null!;
 
     private readonly record struct Pose(Vector3 Eye, Vector3 Target);
 
-    private static readonly Pose UnitPose = new(new Vector3(0, 1.2f, 2.65f), new Vector3(0, 1.2f, 0.4f));
+    private static readonly Pose UnitPose = new(new Vector3(0, 1.15f, 3.3f), new Vector3(0, 1.02f, 0.35f));
+    private static readonly Pose FanPose = new(new Vector3(-0.09f, 0.56f, 1.25f), new Vector3(-0.09f, 0.37f, 0.15f));
+    private static readonly Pose BreakerPose = new(new Vector3(0.18f, 0.55f, 1f), new Vector3(0.23f, 0.38f, 0.03f));
+    private static readonly Aabb FanBox = new(new Vector3(-0.26f, 0.17f, 0.08f), new Vector3(0.34f, 0.39f, 0.14f));
+    private static readonly Aabb DebrisBox = new(new Vector3(-0.08f, -0.08f, -0.05f), new Vector3(0.16f, 0.16f, 0.1f));
+    private static readonly Aabb BreakerBox = new(new Vector3(0.15f, 0.22f, 0f), new Vector3(0.16f, 0.33f, 0.17f));
+    private static readonly Aabb LeverBox = new(new Vector3(0.19f, 0.28f, 0.01f), new Vector3(0.08f, 0.2f, 0.07f));
+    private static readonly Vector3 DebrisRest = new(-0.02f, 0.43f, 0.2f);
     private static readonly Pose FilterPose = new(new Vector3(0, 0.95f, 2.1f), new Vector3(0, 0.92f, 1f));
     private static readonly Vector3 FilterIn = new(0, 0.656f, 0.36f);
     private static readonly Vector3 FilterOut = new(0, 0.68f, 1.05f);
@@ -59,6 +74,13 @@ public partial class AcView : CanvasLayer
     private TextureRect _sponge = null!;
     private CpuParticles2D _crumbs = null!;
     private CpuParticles2D _sparkle = null!;
+    private Node3D _blades = null!;
+    private Node3D _debris = null!;
+    private Node3D _breaker = null!;
+    private GpuParticles3D _smoke = null!;
+    private Focus _focus = Focus.Unit;
+    private bool _draggingDebris;
+    private float? _spinAngle;
 
     private readonly Dictionary<DirtPatch, MeshInstance3D> _patches = [];
     private readonly List<DirtPatch> _wiped = [];
@@ -82,10 +104,22 @@ public partial class AcView : CanvasLayer
         None,
         Filter,
         Switch,
+        Fan,
+        Debris,
+        Breaker,
+        Lever,
+    }
+
+    private enum Focus
+    {
+        Unit,
+        Fan,
+        Breaker,
     }
 
     private bool IsRestarting => _restartLeft > 0;
     private bool IsSliding => _slideTween?.IsRunning() == true;
+    private bool IsRepaired => _reading is { Filter.LetsAirThrough: true, Fan.Spins: true, Breaker.IsTripped: false };
 
     public override void _Ready()
     {
@@ -107,8 +141,13 @@ public partial class AcView : CanvasLayer
         _crumbs = GetNode<CpuParticles2D>("%Crumbs");
         _sparkle = GetNode<CpuParticles2D>("%Sparkle");
 
+        _blades = GetNode<Node3D>("%Blades");
+        _debris = GetNode<Node3D>("%Debris");
+        _breaker = GetNode<Node3D>("%Breaker");
+        _smoke = GetNode<GpuParticles3D>("%Smoke");
+
         UiMotion.AddHover(_putBack);
-        _putBack.Pressed += () => EmitSignal(SignalName.FilterSlid, false);
+        _putBack.Pressed += OnBackPressed;
         _stage.GuiInput += OnStageInput;
         _stage.MouseExited += OnMouseLeft;
         VisibilityChanged += OnVisibilityChanged;
@@ -139,6 +178,9 @@ public partial class AcView : CanvasLayer
             SlideFilter(isOut);
         }
 
+        ShowFan();
+        ShowBreaker();
+        _smoke.Emitting = reading.ErrorCode != null;
         ShowDisplay();
         ShowControls();
     }
@@ -152,6 +194,11 @@ public partial class AcView : CanvasLayer
         }
 
         _restartLeft = Mathf.Max(0, _restartLeft - (float)delta);
+        if (_reading.ErrorCode == null && _reading.Powered)
+        {
+            _blades.RotateZ(-FanSpeed * (float)delta);
+        }
+
         bool canRub = _filterOut && !IsSliding;
         Vector2 mouse = _stage.GlobalPosition + _mouse;
         _sponge.Visible = canRub && _mouseOnStage;
@@ -261,6 +308,132 @@ public partial class AcView : CanvasLayer
         }
     }
 
+    private void ShowFan()
+    {
+        bool hasDebris = _reading.Fan?.HasDebris == true;
+        _debris.Visible = hasDebris;
+        if (!hasDebris)
+        {
+            _draggingDebris = false;
+        }
+
+        if (!_draggingDebris)
+        {
+            _debris.Position = DebrisRest;
+        }
+    }
+
+    // A healthy breaker shows its lever up; a tripped one hides it until the cover is opened.
+    private void ShowBreaker()
+    {
+        string model = _reading.Breaker switch
+        {
+            { IsTripped: true, IsCoverOpen: false } => "Closed",
+            { IsTripped: true } => "Tripped",
+            _ => "On",
+        };
+        foreach (Node child in _breaker.GetChildren())
+        {
+            ((Node3D)child).Visible = child.Name == model;
+        }
+    }
+
+    // The debris follows the mouse; let go far enough from the hub and it is out, otherwise it falls back in.
+    private void DragDebris(Vector2 mouse, bool held)
+    {
+        if (!held)
+        {
+            _draggingDebris = false;
+            if (_debris.Position.DistanceTo(DebrisRest) >= PullDistance)
+            {
+                EmitSignal(SignalName.DebrisPulled);
+            }
+            else
+            {
+                _debris.Position = DebrisRest;
+            }
+
+            return;
+        }
+
+        if (PointAt(mouse, DebrisRest.Z) is { } point)
+        {
+            _debris.Position = point;
+        }
+    }
+
+    // Circling the hub with the button held turns the stiff blades along with the mouse.
+    private void SpinBlades(Vector2 mouse, bool held)
+    {
+        if (!held || _reading.Fan is not { HasDebris: false, Spins: false }
+            || PointAt(mouse, _blades.Position.Z) is not { } point)
+        {
+            _spinAngle = null;
+            return;
+        }
+
+        float angle = Mathf.Atan2(point.Y - _blades.Position.Y, point.X - _blades.Position.X);
+        if (_spinAngle is { } last)
+        {
+            float turned = Mathf.AngleDifference(last, angle);
+            _blades.RotateZ(turned);
+            EmitSignal(SignalName.BladesSpun, Mathf.Abs(turned) / Mathf.Tau);
+        }
+
+        _spinAngle = angle;
+    }
+
+    // Where the mouse ray crosses the upright plane at this depth.
+    private Vector3? PointAt(Vector2 mouse, float depth)
+    {
+        var plane = new Plane(Vector3.Back, depth);
+        return plane.IntersectsRay(_camera.ProjectRayOrigin(mouse), _camera.ProjectRayNormal(mouse));
+    }
+
+    private void OnBackPressed()
+    {
+        if (_filterOut)
+        {
+            EmitSignal(SignalName.FilterSlid, false);
+        }
+        else
+        {
+            MoveFocus(Focus.Unit);
+        }
+    }
+
+    private void MoveFocus(Focus focus)
+    {
+        _focus = focus;
+        Hover(Spot.None);
+        Glide(PoseFor(focus));
+    }
+
+    private static Pose PoseFor(Focus focus)
+    {
+        return focus switch
+        {
+            Focus.Fan => FanPose,
+            Focus.Breaker => BreakerPose,
+            _ => UnitPose,
+        };
+    }
+
+    private void Glide(Pose to)
+    {
+        _slideTween?.Kill();
+        _slideTween = CreateTween();
+        TweenCamera(_slideTween, to);
+    }
+
+    private void TweenCamera(Tween tween, Pose to)
+    {
+        Pose from = _pose;
+        tween.TweenMethod(
+            Callable.From<float>(t => Look(new Pose(from.Eye.Lerp(to.Eye, t), from.Target.Lerp(to.Target, t)))),
+            0f, 1f, SlideDuration).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+    }
+
     private void ShowDisplay()
     {
         (string code, Color tint) = (IsRestarting, _reading.ErrorCode) switch
@@ -276,15 +449,27 @@ public partial class AcView : CanvasLayer
 
     private void ShowControls()
     {
-        _title.Text = _filterOut ? "AC unit: filter" : "AC unit";
-        _putBack.Visible = _filterOut && !IsSliding;
+        _title.Text = (_filterOut, _focus) switch
+        {
+            (true, _) => "AC unit: filter",
+            (_, Focus.Fan) => "AC unit: fan",
+            (_, Focus.Breaker) => "AC unit: breaker",
+            _ => "AC unit",
+        };
+        _putBack.Visible = (_filterOut || _focus != Focus.Unit) && !IsSliding;
+        _putBack.Text = _filterOut ? "Put the filter back" : "Step back";
         string step = (_reading.Filter, _filterOut) switch
         {
             _ when IsRestarting => "The AC is starting",
             (null, _) => "The AC is running",
             ({ IsClean: false }, true) => "Hold left-click and rub the dust off",
             (_, true) => "Put the filter back",
-            ({ IsClean: true }, _) => "Switch the AC off and on with the red switch",
+            _ when _focus == Focus.Fan && _reading.Fan?.HasDebris == true => "Drag the rubbish out of the fan",
+            _ when _focus == Focus.Fan && _reading.Fan?.Spins == false => "Hold left-click and circle the hub to spin the blades free",
+            _ when _focus == Focus.Breaker && _reading.Breaker is { IsTripped: true, IsCoverOpen: false } => "Open the cover",
+            _ when _focus == Focus.Breaker && _reading.Breaker?.IsTripped == true => "Flip the breaker back on",
+            _ when _focus != Focus.Unit => "Step back to the AC",
+            _ when IsRepaired => "Switch the AC off and on with the red switch",
             _ => "Find the error code on the sticker, then fix that part",
         };
         _hint.Text = $"{step} · Esc to close";
@@ -297,12 +482,31 @@ public partial class AcView : CanvasLayer
             _mouse = motion.Position;
             _mouseOnStage = true;
             _rubbing = motion.ButtonMask.HasFlag(MouseButtonMask.Left);
+            if (_draggingDebris)
+            {
+                DragDebris(motion.Position, _rubbing);
+                return;
+            }
+
+            if (_focus == Focus.Fan)
+            {
+                SpinBlades(motion.Position, _rubbing);
+            }
+
             Hover(SpotUnder(motion.Position));
         }
         else if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click)
         {
             Press(SpotUnder(click.Position));
             _stage.AcceptEvent();
+        }
+        else if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } release)
+        {
+            _spinAngle = null;
+            if (_draggingDebris)
+            {
+                DragDebris(release.Position, held: false);
+            }
         }
     }
 
@@ -322,12 +526,24 @@ public partial class AcView : CanvasLayer
 
         Vector3 from = _camera.ProjectRayOrigin(mouse);
         Vector3 to = from + _camera.ProjectRayNormal(mouse) * 20f;
-        if (SwitchBox.IntersectsSegment(from, to))
+        bool Hits(Aabb box) => box.IntersectsSegment(from, to);
+        return _focus switch
         {
-            return Spot.Switch;
-        }
-
-        return FilterBox.IntersectsSegment(from, to) ? Spot.Filter : Spot.None;
+            Focus.Fan => _debris.Visible && Hits(new Aabb(_debris.Position + DebrisBox.Position, DebrisBox.Size))
+                ? Spot.Debris
+                : Spot.None,
+            Focus.Breaker => _reading.Breaker switch
+            {
+                { IsTripped: true, IsCoverOpen: false } when Hits(BreakerBox) => Spot.Breaker,
+                { IsTripped: true, IsCoverOpen: true } when Hits(LeverBox) => Spot.Lever,
+                _ => Spot.None,
+            },
+            _ when Hits(SwitchBox) => Spot.Switch,
+            _ when Hits(FilterBox) => Spot.Filter,
+            _ when Hits(BreakerBox) => Spot.Breaker,
+            _ when Hits(FanBox) => Spot.Fan,
+            _ => Spot.None,
+        };
     }
 
     private void Press(Spot spot)
@@ -339,7 +555,23 @@ public partial class AcView : CanvasLayer
                 _restartLeft = RestartSeconds;
                 EmitSignal(SignalName.RestartPressed);
                 break;
-            case Spot.Filter when _reading.Filter != null:
+            case Spot.Fan:
+                MoveFocus(Focus.Fan);
+                break;
+            case Spot.Breaker when _focus == Focus.Unit:
+                MoveFocus(Focus.Breaker);
+                break;
+            case Spot.Breaker:
+                EmitSignal(SignalName.CoverOpened);
+                break;
+            case Spot.Lever:
+                EmitSignal(SignalName.LeverFlipped);
+                break;
+            case Spot.Debris:
+                _draggingDebris = true;
+                break;
+            // Only the failed part needs work: a clean filter stays where it is.
+            case Spot.Filter when _reading.Filter is { IsClean: false }:
                 EmitSignal(SignalName.FilterSlid, true);
                 break;
             // A running AC keeps its filter: pulling it out would stop the air.
@@ -357,7 +589,7 @@ public partial class AcView : CanvasLayer
         }
 
         _hovered = spot;
-        if (_filterOut || IsSliding)
+        if (_filterOut || IsSliding || _focus != Focus.Unit)
         {
             return;
         }
@@ -377,14 +609,11 @@ public partial class AcView : CanvasLayer
         _hoverTween?.Kill();
         _power.Scale = Vector3.One;
         _slideTween?.Kill();
-        Pose from = _pose;
-        Pose to = slideOut ? FilterPose : UnitPose;
+        _focus = Focus.Unit;
         _slideTween = CreateTween().SetParallel();
         _slideTween.TweenProperty(_filter, "position", slideOut ? FilterOut : FilterIn, SlideDuration)
             .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
-        _slideTween.TweenMethod(
-            Callable.From<float>(t => Look(new Pose(from.Eye.Lerp(to.Eye, t), from.Target.Lerp(to.Target, t)))),
-            0f, 1f, SlideDuration).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        TweenCamera(_slideTween, slideOut ? FilterPose : UnitPose);
     }
 
     private void Look(Pose pose)
@@ -426,6 +655,9 @@ public partial class AcView : CanvasLayer
         _hoverTween?.Kill();
         _hovered = Spot.None;
         _restartLeft = 0;
+        _focus = Focus.Unit;
+        _draggingDebris = false;
+        _spinAngle = null;
         _power.Scale = Vector3.One;
         _filter.Position = _filterOut ? FilterOut : FilterIn;
         Look(_filterOut ? FilterPose : UnitPose);

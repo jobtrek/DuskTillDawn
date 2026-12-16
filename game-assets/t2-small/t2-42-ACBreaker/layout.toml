@@ -1,0 +1,55 @@
+# ACBreaker layout. Base State On (cover open); Tripped and Closed are overrides at the bottom.
+[box]
+
+[cover]
+on = "box.front"
+align = "right"
+
+["cover window"]
+on = "cover.right"
+gap = -1.56
+
+["switch plate"]
+on = "box.front"
+gap = -1.56
+
+["lever slot"]
+on = "box.front"
+gap = -1.56
+
+[lever]
+on = "box.front"
+offset_z = 4.69
+
+["tripped flag"]
+on = "box.front"
+gap = -1.56
+offset_z = 4.69
+states = ["Tripped"]
+
+["status LED"]
+on = "box.front"
+gap = -1.56
+offset_x = -4.69
+offset_z = 14.06
+
+["warning label"]
+on = "box.front"
+gap = -1.56
+offset_z = -12.5
+
+[hinges]
+on = "box.front"
+align = "right"
+repeat = { z = 2, pitch_z = 21.88 }
+
+[states.Tripped]
+"status LED" = { key = "led_red" }
+lever = { offset_z = -4.69 }
+
+[states.Closed]
+cover = { size = [15.62, 1.56, 32.81] }
+"cover window" = { size = [9.38, 1.56, 12.5], offset_x = -10.94 }
+"status LED" = { key = "led_red", offset_y = -1.56 }
+"warning label" = { offset_y = -1.56 }
+lever = { omit = true }

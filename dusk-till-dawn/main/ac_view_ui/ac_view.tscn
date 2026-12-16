@@ -9,6 +9,13 @@
 [ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/sparkle.png" id="8_sparkle"]
 [ext_resource type="PackedScene" path="res://assets/models/ACUnit_Open.glb" id="10_unit"]
 [ext_resource type="PackedScene" path="res://assets/models/ACFilter.glb" id="11_filter"]
+[ext_resource type="PackedScene" path="res://assets/models/ACFan.glb" id="12_fan"]
+[ext_resource type="PackedScene" path="res://assets/models/ACFanBlades.glb" id="13_blades"]
+[ext_resource type="PackedScene" path="res://assets/models/FanDebris.glb" id="14_debris"]
+[ext_resource type="PackedScene" path="res://assets/models/ACBreaker_On.glb" id="15_on"]
+[ext_resource type="PackedScene" path="res://assets/models/ACBreaker_Tripped.glb" id="16_tripped"]
+[ext_resource type="PackedScene" path="res://assets/models/ACBreaker_Closed.glb" id="17_closed"]
+[ext_resource type="PackedScene" path="res://main/ac_repair/ac_smoke.tscn" id="18_smoke"]
 
 [sub_resource type="Theme" id="Theme_view"]
 default_font_size = 14
@@ -144,7 +151,7 @@ render_target_update_mode = 4
 
 [node name="Camera" type="Camera3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 2.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 3.3)
 fov = 40.0
 
 [node name="Sun" type="DirectionalLight3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
@@ -158,6 +165,40 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.656, 0.36)
 
 [node name="Model" parent="Root/Panel/Content/Body/Stage/Viewport/Filter" instance=ExtResource("11_filter")]
+
+[node name="Fan" parent="Root/Panel/Content/Body/Stage/Viewport" instance=ExtResource("12_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09375, 0.171875, 0.1406)
+
+[node name="Blades" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09375, 0.3672, 0.1484)
+
+[node name="Model" parent="Root/Panel/Content/Body/Stage/Viewport/Blades" instance=ExtResource("13_blades")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1172, 0)
+
+[node name="Debris" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.43, 0.2)
+
+[node name="Model" parent="Root/Panel/Content/Body/Stage/Viewport/Debris" instance=ExtResource("14_debris")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+
+[node name="Breaker" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2266, 0.21875, 0)
+
+[node name="On" parent="Root/Panel/Content/Body/Stage/Viewport/Breaker" instance=ExtResource("15_on")]
+
+[node name="Tripped" parent="Root/Panel/Content/Body/Stage/Viewport/Breaker" instance=ExtResource("16_tripped")]
+visible = false
+
+[node name="Closed" parent="Root/Panel/Content/Body/Stage/Viewport/Breaker" instance=ExtResource("17_closed")]
+visible = false
+
+[node name="Smoke" parent="Root/Panel/Content/Body/Stage/Viewport" instance=ExtResource("18_smoke")]
+unique_name_in_owner = true
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.09375, 0.55, 0.2)
 
 [node name="Code" type="Label3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
 unique_name_in_owner = true

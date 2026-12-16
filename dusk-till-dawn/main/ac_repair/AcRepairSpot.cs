@@ -15,6 +15,7 @@ public partial class AcRepairSpot : Node3D
     private Node3D _on = null!;
     private Node3D _off = null!;
     private Node3D _broken = null!;
+    private GpuParticles3D _smoke = null!;
     private bool _playerInRange;
 
     public bool IsViewOpen => _view.Visible;
@@ -29,9 +30,14 @@ public partial class AcRepairSpot : Node3D
         _on = GetNode<Node3D>("On");
         _off = GetNode<Node3D>("Off");
         _broken = GetNode<Node3D>("Broken");
+        _smoke = GetNode<GpuParticles3D>("Smoke");
         _view.CloseRequested += () => _view.Hide();
         _view.FilterSlid += slideOut => _game.SlideFilter(_game.Players[0], slideOut);
         _view.PatchRubbed += OnPatchRubbed;
+        _view.DebrisPulled += () => _game.PullFanDebris(_game.Players[0]);
+        _view.BladesSpun += turns => _game.SpinFan(_game.Players[0], turns);
+        _view.CoverOpened += () => _game.OpenBreakerCover(_game.Players[0]);
+        _view.LeverFlipped += () => _game.FlipBreaker(_game.Players[0]);
         _view.RestartPressed += () => _game.RestartAc(_game.Players[0]);
 
         var zone = GetNode<Area3D>("Zone");
@@ -50,6 +56,7 @@ public partial class AcRepairSpot : Node3D
     public override void _Process(double delta)
     {
         ShowModel();
+        _smoke.Emitting = _game.CoolingFailure != null;
         if (_view.Visible)
         {
             _view.ShowUnit(Reading());
@@ -75,7 +82,8 @@ public partial class AcRepairSpot : Node3D
     private AcReading Reading()
     {
         OverheatingServer? failure = _game.CoolingFailure;
-        return new AcReading(failure?.ErrorCode, _serverRoom.Heat, failure?.Filter);
+        return new AcReading(failure?.ErrorCode, _serverRoom.Heat, _serverRoom.Battery > 0, failure?.Filter,
+            failure?.Fan, failure?.Breaker);
     }
 
     private void OnPatchRubbed(int patch, double seconds)

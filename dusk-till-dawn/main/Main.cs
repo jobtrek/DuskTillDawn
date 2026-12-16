@@ -255,7 +255,7 @@ public partial class Main : Node3D
         {
             0 => new BrokenDisk(_state.Servers),
             1 => new SecurityAttack(_state.Servers),
-            2 => new OverheatingServer(),
+            2 => new OverheatingServer(randomCause: true),
             3 => new ElectricalFault(),
             4 => new ExpiredCertificate(_state.Certificate),
             5 => new HardwareFailure(_state.Servers),
@@ -272,7 +272,7 @@ public partial class Main : Node3D
         // The certificate fix only counts once it is renewed, like the player's first step.
         _state.Certificate.Renew();
         // Same for the cooling: the AC only restarts once its cause is fixed.
-        _game.CoolingFailure?.Filter.Clean();
+        _game.CoolingFailure?.FixCause();
         foreach (Incident incident in _game.Incidents)
         {
             foreach (PlayerAction action in System.Enum.GetValues<PlayerAction>())
