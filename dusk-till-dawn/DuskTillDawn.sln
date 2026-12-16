@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DuskTillDawn", "DuskTillDaw
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameCore", "..\game-core\GameCore.csproj", "{319DDFEB-F0DB-44BC-8190-DEAA4A3C8910}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameCore.Tests", "..\game-core.tests\GameCore.Tests.csproj", "{4B683F0F-F48D-4798-9443-A6D8437F3A68}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameCore.Tests", "..\game-core\Tests\GameCore.Tests.csproj", "{4B683F0F-F48D-4798-9443-A6D8437F3A68}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

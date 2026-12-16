@@ -1,0 +1,357 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/ac_view_ui/AcView.cs" id="1_view"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/frame.png" id="3_frame"]
+[ext_resource type="StyleBoxFlat" path="res://main/action_button.tres" id="4_button"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/dirt.png" id="5_dirt"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/sponge.png" id="6_sponge"]
+[ext_resource type="Texture2D" path="res://main/panel_view_ui/textures/sparkle.png" id="8_sparkle"]
+[ext_resource type="PackedScene" path="res://assets/models/ACUnit_Open.glb" id="10_unit"]
+[ext_resource type="PackedScene" path="res://assets/models/ACFilter.glb" id="11_filter"]
+[ext_resource type="PackedScene" path="res://assets/models/ACFan.glb" id="12_fan"]
+[ext_resource type="PackedScene" path="res://assets/models/ACFanBlades.glb" id="13_blades"]
+[ext_resource type="PackedScene" path="res://assets/models/FanDebris.glb" id="14_debris"]
+[ext_resource type="PackedScene" path="res://assets/models/ACBreaker_On.glb" id="15_on"]
+[ext_resource type="PackedScene" path="res://assets/models/ACBreaker_Tripped.glb" id="16_tripped"]
+[ext_resource type="PackedScene" path="res://assets/models/ACBreaker_Closed.glb" id="17_closed"]
+[ext_resource type="PackedScene" path="res://main/ac_repair/ac_smoke.tscn" id="18_smoke"]
+
+[sub_resource type="Theme" id="Theme_view"]
+default_font_size = 14
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+
+[sub_resource type="Environment" id="Environment_stage"]
+background_mode = 1
+background_color = Color(0.06, 0.06, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.9, 1)
+ambient_light_energy = 0.4
+
+[sub_resource type="World3D" id="World3D_stage"]
+environment = SubResource("Environment_stage")
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sticker"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.93, 0.91, 0.84, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.95, 0.75, 0.2, 1)
+
+[node name="AcView" type="CanvasLayer"]
+layer = 2
+visible = false
+script = ExtResource("1_view")
+DirtTexture = ExtResource("5_dirt")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_view")
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.12
+anchor_top = 0.05
+anchor_right = 0.88
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="ColorRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.06, 0.06, 0.08, 1)
+
+[node name="Frame" type="NinePatchRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_frame")
+draw_center = false
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "AC unit"
+horizontal_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Root/Panel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Stage" type="SubViewportContainer" parent="Root/Panel/Content/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Root/Panel/Content/Body/Stage"]
+own_world_3d = true
+world_3d = SubResource("World3D_stage")
+handle_input_locally = false
+size = Vector2i(512, 512)
+render_target_update_mode = 4
+
+[node name="Camera" type="Camera3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 3.3)
+fov = 40.0
+
+[node name="Sun" type="DirectionalLight3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 2, 2)
+light_energy = 0.55
+
+[node name="Unit" parent="Root/Panel/Content/Body/Stage/Viewport" instance=ExtResource("10_unit")]
+
+[node name="Filter" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.656, 0.36)
+
+[node name="Model" parent="Root/Panel/Content/Body/Stage/Viewport/Filter" instance=ExtResource("11_filter")]
+
+[node name="Fan" parent="Root/Panel/Content/Body/Stage/Viewport" instance=ExtResource("12_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09375, 0.171875, 0.1406)
+
+[node name="Blades" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09375, 0.3672, 0.1484)
+
+[node name="Model" parent="Root/Panel/Content/Body/Stage/Viewport/Blades" instance=ExtResource("13_blades")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1172, 0)
+
+[node name="Debris" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.43, 0.2)
+
+[node name="Model" parent="Root/Panel/Content/Body/Stage/Viewport/Debris" instance=ExtResource("14_debris")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+
+[node name="Breaker" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2266, 0.21875, 0)
+
+[node name="On" parent="Root/Panel/Content/Body/Stage/Viewport/Breaker" instance=ExtResource("15_on")]
+
+[node name="Tripped" parent="Root/Panel/Content/Body/Stage/Viewport/Breaker" instance=ExtResource("16_tripped")]
+visible = false
+
+[node name="Closed" parent="Root/Panel/Content/Body/Stage/Viewport/Breaker" instance=ExtResource("17_closed")]
+visible = false
+
+[node name="Smoke" parent="Root/Panel/Content/Body/Stage/Viewport" instance=ExtResource("18_smoke")]
+unique_name_in_owner = true
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.09375, 0.55, 0.2)
+
+[node name="Code" type="Label3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.655, 0.475)
+pixel_size = 0.0025
+texture_filter = 0
+text = "OK"
+font_size = 32
+outline_size = 4
+
+[node name="Heat" type="Label3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.565, 0.475)
+pixel_size = 0.002
+texture_filter = 0
+text = "22 °C"
+font_size = 24
+outline_size = 4
+
+[node name="Power" type="Label3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.243, 1.765, 0.48)
+pixel_size = 0.0013
+texture_filter = 0
+text = "Power"
+font_size = 24
+outline_size = 4
+
+[node name="Tray" type="VBoxContainer" parent="Root/Panel/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Sticker" type="PanelContainer" parent="Root/Panel/Content/Body/Tray"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sticker")
+
+[node name="Codes" type="VBoxContainer" parent="Root/Panel/Content/Body/Tray/Sticker"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Root/Panel/Content/Body/Tray/Sticker/Codes"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.12, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Error codes"
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="E1" type="Label" parent="Root/Panel/Content/Body/Tray/Sticker/Codes"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.12, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "E1  Clogged filter"
+autowrap_mode = 2
+
+[node name="E2" type="Label" parent="Root/Panel/Content/Body/Tray/Sticker/Codes"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.12, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "E2  Stuck fan"
+autowrap_mode = 2
+
+[node name="E3" type="Label" parent="Root/Panel/Content/Body/Tray/Sticker/Codes"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.12, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "E3  Tripped breaker"
+autowrap_mode = 2
+
+[node name="Spacer" type="Control" parent="Root/Panel/Content/Body/Tray"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PutBack" type="Button" parent="Root/Panel/Content/Body/Tray"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("4_button")
+theme_override_styles/hover = ExtResource("4_button")
+theme_override_styles/pressed = ExtResource("4_button")
+text = "Put the filter back"
+
+[node name="Hint" type="Label" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "The AC is running · Esc to close"
+horizontal_alignment = 1
+
+[node name="BlockReveal" type="Control" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+script = ExtResource("2_reveal")
+
+[node name="Crumbs" type="CPUParticles2D" parent="Root"]
+unique_name_in_owner = true
+emitting = false
+amount = 14
+lifetime = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(24, 6)
+direction = Vector2(0, 1)
+spread = 50.0
+gravity = Vector2(0, 600)
+initial_velocity_min = 40.0
+initial_velocity_max = 120.0
+scale_amount_min = 3.0
+scale_amount_max = 5.0
+color = Color(0.42, 0.34, 0.22, 1)
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Sparkle" type="CPUParticles2D" parent="Root"]
+unique_name_in_owner = true
+emitting = false
+amount = 10
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+texture = ExtResource("8_sparkle")
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 180.0
+damping_min = 200.0
+damping_max = 300.0
+angle_min = -45.0
+angle_max = 45.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Sponge" type="TextureRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 66.0
+offset_bottom = 45.0
+pivot_offset = Vector2(33, 22.5)
+mouse_filter = 2
+texture = ExtResource("6_sponge")
+expand_mode = 1

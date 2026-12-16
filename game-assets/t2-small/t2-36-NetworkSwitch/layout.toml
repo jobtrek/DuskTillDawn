@@ -1,0 +1,90 @@
+# NetworkSwitch layout, 1U 24-port. Front: 12 RJ45 columns x 2 rows on the left, 2 SFP cages and status LEDs on the right.
+[chassis]
+size = [43.75, 28.91, 4.69]
+
+[faceplate]
+on = "chassis.front"
+
+["rack ear left"]
+on = "chassis.left"
+y = "flush-front"
+
+["rack ear right"]
+on = "chassis.right"
+y = "flush-front"
+
+["rj45 ports"]
+on = "faceplate.front"
+gap = -1.56
+size = [1.56, 1.56, 1.56]
+align = ["left", "bottom"]
+offset_x = 0.78
+repeat = { x = 12, pitch_x = 3.12, z = 2, pitch_z = 2.34 }
+
+["sfp cages"]
+on = "faceplate.front"
+gap = -1.56
+size = [2.34, 1.56, 2.34]
+align = ["right", "bottom"]
+offset_x = -0.78
+repeat = { x = 2, pitch_x = 3.12 }
+
+["link leds"]
+on = "faceplate.front"
+gap = -0.78
+align = ["left", "top"]
+offset_x = 0.78
+repeat = { x = 12, pitch_x = 3.12 }
+
+["status leds"]
+on = "faceplate.front"
+gap = -0.78
+align = ["right", "top"]
+offset_x = -0.78
+repeat = { x = 2, pitch_x = 3.12 }
+
+["ear slots"]
+on = "faceplate.front"
+gap = -0.78
+align = "bottom"
+offset_z = 1.56
+repeat = { x = 2, pitch_x = 46.09 }
+
+["top vents"]
+on = "chassis.top"
+gap = -0.78
+y = "flush-back"
+offset_y = -3.12
+repeat = { x = 16, pitch_x = 2.34 }
+
+[label]
+on = "chassis.top"
+gap = -0.78
+size = [9.38, 5.47, 0.78]
+align = "left"
+y = "flush-front"
+offset_x = 3.12
+offset_y = 3.12
+
+["rear fan grilles"]
+on = "chassis.back"
+gap = -0.78
+align = ["left", "bottom"]
+offset_x = 2.34
+offset_z = 0.78
+repeat = { x = 3, pitch_x = 7.03 }
+
+["rear inlet"]
+on = "chassis.back"
+gap = -0.78
+align = ["right", "bottom"]
+offset_x = -2.34
+offset_z = 0.78
+
+[states.Off]
+"link leds" = { key = "led_off" }
+"status leds" = { key = "led_off" }
+
+[states.Failed]
+"link leds" = { key = "led_off" }
+"status leds#2" = { key = "led_red" }

@@ -104,12 +104,6 @@ theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
 text = "Certificates"
 
-[node name="Firewall" type="Label" parent="Body/Tabs"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
-text = "Firewall"
-
 [node name="Power" type="Label" parent="Body/Tabs"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
@@ -162,25 +156,6 @@ theme_override_styles/normal = ExtResource("3_button")
 theme_override_styles/hover = ExtResource("3_button")
 theme_override_styles/pressed = ExtResource("3_button")
 text = "Reload web server"
-
-[node name="Firewall" type="VBoxContainer" parent="Body/Panel/Sections"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Status" type="Label" parent="Body/Panel/Sections/Firewall"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "Traffic filtering blocks suspicious visits."
-
-[node name="EnableTrafficFilter" type="Button" parent="Body/Panel/Sections/Firewall"]
-layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = ExtResource("3_button")
-theme_override_styles/hover = ExtResource("3_button")
-theme_override_styles/pressed = ExtResource("3_button")
-text = "Enable traffic filtering"
 
 [node name="Power" type="VBoxContainer" parent="Body/Panel/Sections"]
 layout_mode = 2

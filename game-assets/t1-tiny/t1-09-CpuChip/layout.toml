@@ -1,0 +1,47 @@
+# CpuChip layout. Base State Healthy.
+[palette]
+pcb = [0.04, 0.26, 0.1]
+
+[socket]
+
+[package]
+on = "socket.top"
+
+["heat spreader"]
+on = "package.top"
+
+["retention frame"]
+on = "socket.top"
+y = "flush-back"
+
+["socket lever"]
+size = [1.56, 6.25, 1.56]
+on = "socket.right"
+y = "flush-front"
+align = "bottom"
+offset_y = 0.78
+
+["gold contacts"]
+on = "socket.top"
+align = "left"
+y = "flush-front"
+repeat = { x = 4, pitch_x = 1.56 }
+
+["corner mark"]
+on = "package.top"
+align = "left"
+y = "flush-front"
+gap = -0.78
+
+["spreader label"]
+on = "heat spreader.top"
+gap = -0.78
+
+["socket led"]
+on = "socket.top"
+align = "right"
+y = "flush-front"
+
+[states.Failed]
+"socket led" = { key = "led_red" }
+"spreader label" = { key = "rust" }

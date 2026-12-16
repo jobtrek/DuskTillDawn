@@ -1,0 +1,255 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/rack_view_ui/RackView.cs" id="1_view"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/frame.png" id="3_frame"]
+[ext_resource type="StyleBoxFlat" path="res://main/action_button.tres" id="4_button"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerNode_Closed.glb" id="10_ServerNode_Closed"]
+[ext_resource type="PackedScene" path="res://assets/models/ServerNode_Open.glb" id="11_ServerNode_Open"]
+[ext_resource type="PackedScene" path="res://assets/models/StorageArray_Closed.glb" id="12_StorageArray_Closed"]
+[ext_resource type="PackedScene" path="res://assets/models/NetworkSwitch_On.glb" id="15_NetworkSwitch_On"]
+[ext_resource type="PackedScene" path="res://assets/models/NetworkSwitch_Off.glb" id="16_NetworkSwitch_Off"]
+[ext_resource type="PackedScene" path="res://assets/models/CpuChip_Healthy.glb" id="17_CpuChip_Healthy"]
+[ext_resource type="PackedScene" path="res://assets/models/CpuChip_Failed.glb" id="18_CpuChip_Failed"]
+[ext_resource type="PackedScene" path="res://assets/models/RamModule_Healthy.glb" id="19_RamModule_Healthy"]
+[ext_resource type="PackedScene" path="res://assets/models/RamModule_Failed.glb" id="20_RamModule_Failed"]
+[ext_resource type="PackedScene" path="res://assets/models/CoolingFan_Spinning.glb" id="21_CoolingFan_Spinning"]
+[ext_resource type="PackedScene" path="res://assets/models/CoolingFan_Failed.glb" id="22_CoolingFan_Failed"]
+
+[sub_resource type="Theme" id="Theme_view"]
+default_font_size = 14
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+
+[sub_resource type="Environment" id="Environment_stage"]
+background_mode = 1
+background_color = Color(0.06, 0.06, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.9, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="World3D" id="World3D_stage"]
+environment = SubResource("Environment_stage")
+
+[node name="RackView" type="CanvasLayer"]
+layer = 2
+visible = false
+script = ExtResource("1_view")
+NodeClosed = ExtResource("10_ServerNode_Closed")
+NodeOpen = ExtResource("11_ServerNode_Open")
+ArrayClosed = ExtResource("12_StorageArray_Closed")
+SwitchOn = ExtResource("15_NetworkSwitch_On")
+SwitchOff = ExtResource("16_NetworkSwitch_Off")
+CpuHealthy = ExtResource("17_CpuChip_Healthy")
+CpuFailed = ExtResource("18_CpuChip_Failed")
+RamHealthy = ExtResource("19_RamModule_Healthy")
+RamFailed = ExtResource("20_RamModule_Failed")
+FanHealthy = ExtResource("21_CoolingFan_Spinning")
+FanFailed = ExtResource("22_CoolingFan_Failed")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_view")
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.12
+anchor_top = 0.05
+anchor_right = 0.88
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="ColorRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.06, 0.06, 0.08, 1)
+
+[node name="Frame" type="NinePatchRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_frame")
+draw_center = false
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Server rack"
+horizontal_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Root/Panel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Stage" type="SubViewportContainer" parent="Root/Panel/Content/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Root/Panel/Content/Body/Stage"]
+own_world_3d = true
+world_3d = SubResource("World3D_stage")
+handle_input_locally = false
+size = Vector2i(512, 512)
+render_target_update_mode = 4
+
+[node name="Camera" type="Camera3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 1.75)
+fov = 40.0
+
+[node name="Sun" type="DirectionalLight3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 2, 2)
+light_energy = 1.2
+
+[node name="RackStage" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+
+[node name="NodeStage" type="Node3D" parent="Root/Panel/Content/Body/Stage/Viewport"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Tray" type="VBoxContainer" parent="Root/Panel/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TrayTitle" type="Label" parent="Root/Panel/Content/Body/Tray"]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Spare parts"
+horizontal_alignment = 1
+
+[node name="SpareCpu" type="Button" parent="Root/Panel/Content/Body/Tray"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("4_button")
+theme_override_styles/hover = ExtResource("4_button")
+theme_override_styles/pressed = ExtResource("4_button")
+text = "Spare CPU"
+
+[node name="SpareRam" type="Button" parent="Root/Panel/Content/Body/Tray"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("4_button")
+theme_override_styles/hover = ExtResource("4_button")
+theme_override_styles/pressed = ExtResource("4_button")
+text = "Spare RAM stick"
+
+[node name="SpareFan" type="Button" parent="Root/Panel/Content/Body/Tray"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("4_button")
+theme_override_styles/hover = ExtResource("4_button")
+theme_override_styles/pressed = ExtResource("4_button")
+text = "Spare Fan"
+
+[node name="SpareDrive" type="Button" parent="Root/Panel/Content/Body/Tray"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("4_button")
+theme_override_styles/hover = ExtResource("4_button")
+theme_override_styles/pressed = ExtResource("4_button")
+text = "Spare Drive"
+
+[node name="Spacer" type="Control" parent="Root/Panel/Content/Body/Tray"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="CloseLid" type="Button" parent="Root/Panel/Content/Body/Tray"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("4_button")
+theme_override_styles/hover = ExtResource("4_button")
+theme_override_styles/pressed = ExtResource("4_button")
+text = "Close the lid"
+
+[node name="Back" type="Button" parent="Root/Panel/Content/Body/Tray"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("4_button")
+theme_override_styles/hover = ExtResource("4_button")
+theme_override_styles/pressed = ExtResource("4_button")
+text = "Back to the rack"
+
+[node name="Hint" type="Label" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Click a server to slide it out and open it · Esc to close"
+horizontal_alignment = 1
+
+[node name="BlockReveal" type="Control" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+script = ExtResource("2_reveal")

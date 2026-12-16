@@ -1,0 +1,169 @@
+# ServerNode layout, 2U. Front to back: drive cage (19 vox), fan wall, motherboard (DIMMs, CPUs, risers), PSUs.
+# Interior parts sink from chassis.top so they sit on the tray floor (floor = 1 voxel, tray = 11).
+[palette]
+pcb = [0.04, 0.26, 0.1]
+mobo = [0.02, 0.09, 0.16]
+
+[chassis]
+size = [43.75, 70.31, 8.59]
+shape = "hollow"
+thickness = 0.78
+open = ["top"]
+
+["rack ear left"]
+on = "chassis.left"
+y = "flush-front"
+
+["rack ear right"]
+on = "chassis.right"
+y = "flush-front"
+
+["drive carriers"]
+on = "chassis.front"
+gap = -14.84
+size = [9.38, 14.84, 2.34]
+align = ["left", "bottom"]
+offset_x = 2.34
+offset_z = 0.78
+repeat = { x = 4, pitch_x = 10.16, z = 3, pitch_z = 2.34 }
+
+["carrier seams"]
+on = "chassis.front"
+gap = -0.78
+size = [9.38, 0.78, 0.78]
+align = ["left", "bottom"]
+offset_x = 2.34
+offset_z = 0.78
+repeat = { x = 4, pitch_x = 10.16, z = 3, pitch_z = 2.34 }
+
+["carrier latches"]
+on = "chassis.front"
+gap = -0.78
+size = [3.9, 0.78, 0.78]
+align = ["left", "bottom"]
+offset_x = 3.12
+offset_z = 1.56
+repeat = { x = 4, pitch_x = 10.16, z = 3, pitch_z = 2.34 }
+
+["carrier leds"]
+on = "chassis.front"
+gap = -0.78
+size = [1.56, 0.78, 0.78]
+align = ["left", "bottom"]
+offset_x = 8.59
+offset_z = 1.56
+repeat = { x = 4, pitch_x = 10.16, z = 3, pitch_z = 2.34 }
+
+["fan modules"]
+on = "chassis.top"
+gap = -7.81
+size = [6.25, 3.12, 6.25]
+y = "flush-front"
+offset_y = 14.84
+repeat = { x = 6, pitch_x = 7.03 }
+
+["fan rotors"]
+on = "chassis.top"
+gap = -7.03
+size = [4.69, 0.78, 4.69]
+y = "flush-front"
+offset_y = 14.84
+repeat = { x = 6, pitch_x = 7.03 }
+
+[motherboard]
+on = "chassis.top"
+gap = -7.81
+size = [41.41, 33.59, 0.78]
+y = "flush-front"
+offset_y = 17.97
+
+["dimm boards"]
+on = "motherboard.top"
+size = [13.28, 0.78, 3.12]
+y = "flush-front"
+offset_y = 0.78
+repeat = { x = 2, pitch_x = 20.31, y = 8, pitch_y = 2.34 }
+
+["dimm chips"]
+on = "motherboard.top"
+size = [10.94, 0.78, 1.56]
+y = "flush-front"
+offset_y = 1.56
+offset_z = 0.78
+repeat = { x = 2, pitch_x = 20.31, y = 8, pitch_y = 2.34 }
+
+["cpu heatsinks"]
+on = "motherboard.top"
+size = [9.38, 9.38, 6.25]
+y = "flush-front"
+offset_y = 19.53
+repeat = { x = 2, pitch_x = 20.31 }
+
+["heatsink fins"]
+on = "motherboard.top"
+gap = 5.47
+size = [9.38, 0.78, 0.78]
+y = "flush-front"
+offset_y = 20.31
+repeat = { x = 2, pitch_x = 20.31, y = 6, pitch_y = 1.56 }
+
+["pcie risers"]
+on = "motherboard.top"
+size = [10.16, 1.56, 5.47]
+y = "flush-back"
+repeat = { x = 2, pitch_x = 20.31 }
+
+["power supplies"]
+on = "chassis.top"
+gap = -7.81
+size = [9.38, 17.19, 5.47]
+y = "flush-back"
+repeat = { x = 2, pitch_x = 31.25 }
+
+["psu handles"]
+on = "chassis.back"
+gap = -0.78
+size = [4.69, 0.78, 1.56]
+align = "bottom"
+offset_z = 1.56
+repeat = { x = 2, pitch_x = 31.25 }
+
+["psu inlets"]
+on = "chassis.back"
+gap = -0.78
+size = [3.12, 0.78, 2.34]
+align = "bottom"
+offset_z = 3.12
+repeat = { x = 2, pitch_x = 31.25 }
+
+["rear ports"]
+on = "chassis.back"
+gap = -1.56
+size = [3.12, 1.56, 2.34]
+align = "bottom"
+offset_z = 3.12
+repeat = { x = 4, pitch_x = 3.9 }
+
+[lid]
+states = ["Closed"]
+on = "chassis.top"
+gap = -0.78
+size = [43.75, 70.31, 0.78]
+
+["lid vents"]
+states = ["Closed"]
+on = "chassis.top"
+gap = -0.78
+y = "flush-front"
+offset_y = 15.62
+repeat = { x = 12, pitch_x = 3.12 }
+
+["service label"]
+states = ["Closed"]
+on = "chassis.top"
+gap = -0.78
+size = [7.81, 5.47, 0.78]
+align = "right"
+y = "flush-back"
+offset_x = -3.12
+offset_y = -3.12

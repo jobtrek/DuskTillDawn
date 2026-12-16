@@ -38,5 +38,5 @@ The shop opens after nights 1–4, so a run earns **about 3,000 points**.
 
 ## Shop
 
-- 8 counter-upgrades + 4 server stages. Prices TBD, range 300–1500.
+- 5 counter-upgrades with two levels each, 300–1500 points (prices in [game-v1.md](game-v1.md) §9), + 4 server stages (prices TBD).
 - A counter-upgrade also removes that incident's future points.

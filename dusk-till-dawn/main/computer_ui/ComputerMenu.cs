@@ -6,7 +6,7 @@ using Godot;
 /// Every time it becomes visible it plays a "raise the map" animation:
 /// the framed screen rises from the bottom, straightens, and the voxel blocks clear.
 ///
-/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, BlackjackPressed).
+/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, TerminalPressed, BlackjackPressed).
 /// </summary>
 public partial class ComputerMenu : Control
 {
@@ -15,6 +15,7 @@ public partial class ComputerMenu : Control
     [Signal] public delegate void HelpPressedEventHandler();
     [Signal] public delegate void AdminPressedEventHandler();
     [Signal] public delegate void BlackjackPressedEventHandler();
+    [Signal] public delegate void TerminalPressedEventHandler();
 
     [Export] public float OpenDuration = 0.45f;
     [Export] public float RevealDuration = 0.6f;
@@ -26,6 +27,8 @@ public partial class ComputerMenu : Control
     private PanelContainer _mailBadge = null!;
     private Label _mailBadgeLabel = null!;
     private Tween? _openTween;
+
+    public Control MonitoringButton => GetNode<Control>("Map/Screen/Icons/MonitoringApp/Button");
 
     public override void _Ready()
     {
@@ -39,6 +42,7 @@ public partial class ComputerMenu : Control
         WireIcon("Map/Screen/Icons/HelpApp", () => EmitSignal(SignalName.HelpPressed));
         WireIcon("Map/Screen/Icons/AdminApp", () => EmitSignal(SignalName.AdminPressed));
         WireIcon("Map/Screen/Icons/BlackjackApp", () => EmitSignal(SignalName.BlackjackPressed));
+        WireIcon("Map/Screen/Icons/TerminalApp", () => EmitSignal(SignalName.TerminalPressed));
         BuildMailBadge(GetNode<TextureButton>("Map/Screen/Icons/MailApp/Button"));
 
         VisibilityChanged += () =>

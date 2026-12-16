@@ -9,11 +9,13 @@ using Godot;
 public partial class Hud : CanvasLayer
 {
     private const double NightSurvivedBannerSeconds = 5;
+    // About 5 real seconds (one in-game hour is 50 real seconds).
+    private const double NightStartBannerInGameMinutes = 6;
     private const double NightStartHour = 20;
     private const double NightEndHour = 8;
     private const double SlaDangerPercent = 25;
     private const string SlaLostMessage = "SLA at 0 %: the company is bankrupt";
-    private static readonly string FailuresLostMessage = $"{SoloGame.MaxFailures} incidents missed: the company is bankrupt";
+    private static readonly string FailuresLostMessage = $"{Game.MaxFailures} incidents missed: the company is bankrupt";
 
     [Export] public float AppearDuration = 0.4f;
     [Export] public float PopDuration = 0.25f;
@@ -38,14 +40,19 @@ public partial class Hud : CanvasLayer
     private Label _bannerLabel = null!;
     private Control _mailToast = null!;
     private Label _mailToastLabel = null!;
+    private Control _roofToast = null!;
+    private Label _roofToastLabel = null!;
 
     private readonly Dictionary<Control, Tween> _popTweens = new();
     private Tween? _bannerTween;
     private Tween? _toastTween;
+    private Tween? _roofToastTween;
     // Mails the current toast is announcing; a second arrival while it shows adds up instead of hiding the first.
     private int _toastMails;
     private GameState _state = null!;
+    private Game _game = null!;
     private bool? _isNight;
+    private int _clockMinute = -1;
     private double _sla = double.NaN;
     private int? _points;
     private string? _message;
@@ -64,18 +71,41 @@ public partial class Hud : CanvasLayer
         _bannerLabel = GetNode<Label>("%BannerLabel");
         _mailToast = GetNode<Control>("%MailToast");
         _mailToastLabel = GetNode<Label>("%MailToastLabel");
+        _roofToast = GetNode<Control>("%RoofToast");
+        _roofToastLabel = GetNode<Label>("%RoofToastLabel");
 
         _banner.Resized += () => _banner.PivotOffset = _banner.Size / 2f;
         _mailToast.Resized += () => _mailToast.PivotOffset = _mailToast.Size / 2f;
+        _roofToast.Resized += () => _roofToast.PivotOffset = _roofToast.Size / 2f;
         PlayAppear();
 
-        _state = ((Main)GetTree().CurrentScene).State;
+        var main = (Main)GetTree().CurrentScene;
+        _state = main.State;
+        _game = main.Game;
         _state.MailReceived += OnMailReceived;
+        _state.SolarPanels.PanelGotDirty += OnPanelGotDirty;
+        _game.IncidentLaunched += OnIncidentLaunched;
     }
 
     public override void _ExitTree()
     {
         _state.MailReceived -= OnMailReceived;
+        _state.SolarPanels.PanelGotDirty -= OnPanelGotDirty;
+        _game.IncidentLaunched -= OnIncidentLaunched;
+    }
+
+    // The roof is out of sight from the other floors, so the player learns about it here.
+    private void OnPanelGotDirty(SolarPanel panel)
+    {
+        ShowRoofToast($"{panel.Name} is dirty");
+    }
+
+    private void OnIncidentLaunched(Incident incident)
+    {
+        if (incident is DamagedSolarPanel damaged)
+        {
+            ShowRoofToast($"{damaged.Target?.Name ?? "A solar panel"} is damaged");
+        }
     }
 
     private void OnMailReceived(Mail mail)
@@ -99,12 +129,12 @@ public partial class Hud : CanvasLayer
         _slaValue.SelfModulate = Colors.White.Lerp(_slaBar.BadColor, t);
     }
 
-    public void ShowState(GameState state, Game game)
+    public void ShowState(GameState state, Game game, int night)
     {
         ShowClock(state);
         ShowSla(state.Sla);
         ShowPoints(state.Points);
-        ShowBanner(EndMessage(state, game));
+        ShowBanner(EndMessage(state, game, night));
     }
 
     // Only the count, never sender or subject: the player has to go to the computer to judge a mail.
@@ -115,22 +145,37 @@ public partial class Hud : CanvasLayer
         _mailToastLabel.Text = _toastMails == 1 ? "New mail" : $"{_toastMails} new mails";
 
         _toastTween?.Kill();
-        _mailToast.Visible = true;
-        _mailToast.PivotOffset = _mailToast.Size / 2f;
-        // Already on screen: a small bump, so the new count gets noticed without a full re-entry.
-        _mailToast.Scale = Vector2.One * (showing ? 1.15f : 0.6f);
+        _toastTween = PopToast(_mailToast, HideMailToast);
+    }
+
+    // The newest roof event replaces the text; several panels at once still get one toast.
+    private void ShowRoofToast(string text)
+    {
+        _roofToastLabel.Text = text;
+        _roofToastTween?.Kill();
+        _roofToastTween = PopToast(_roofToast, () => _roofToast.Visible = false);
+    }
+
+    private Tween PopToast(Control toast, System.Action hide)
+    {
+        bool showing = toast.Visible;
+        toast.Visible = true;
+        toast.PivotOffset = toast.Size / 2f;
+        // Already on screen: a small bump, so the new text gets noticed without a full re-entry.
+        toast.Scale = Vector2.One * (showing ? 1.15f : 0.6f);
         if (!showing)
         {
-            _mailToast.Modulate = Colors.Transparent;
+            toast.Modulate = Colors.Transparent;
         }
 
-        _toastTween = CreateTween().SetParallel();
-        _toastTween.TweenProperty(_mailToast, "scale", Vector2.One, PopDuration)
+        Tween tween = CreateTween().SetParallel();
+        tween.TweenProperty(toast, "scale", Vector2.One, PopDuration)
             .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-        _toastTween.TweenProperty(_mailToast, "modulate", Colors.White, PopDuration * 0.6f);
-        _toastTween.Chain().TweenInterval(ToastSeconds);
-        _toastTween.Chain().TweenProperty(_mailToast, "modulate", Colors.Transparent, ToastFadeDuration);
-        _toastTween.Chain().TweenCallback(Callable.From(HideMailToast));
+        tween.TweenProperty(toast, "modulate", Colors.White, PopDuration * 0.6f);
+        tween.Chain().TweenInterval(ToastSeconds);
+        tween.Chain().TweenProperty(toast, "modulate", Colors.Transparent, ToastFadeDuration);
+        tween.Chain().TweenCallback(Callable.From(hide));
+        return tween;
     }
 
     public void HideMailToast()
@@ -142,7 +187,12 @@ public partial class Hud : CanvasLayer
 
     private void ShowClock(GameState state)
     {
-        _clockValue.Text = state.ClockText;
+        int minute = (int)state.MinutesSinceNightStart;
+        if (minute != _clockMinute)
+        {
+            _clockMinute = minute;
+            _clockValue.Text = state.ClockText;
+        }
 
         double hour = state.HourOfDay;
         bool night = hour >= NightStartHour || hour < NightEndHour;
@@ -240,7 +290,7 @@ public partial class Hud : CanvasLayer
     }
 
     // The night is lost two ways: the SLA hits 0 %, or too many incidents are missed.
-    private static string? EndMessage(GameState state, Game game)
+    private static string? EndMessage(GameState state, Game game, int night)
     {
         if (state.Status == NightStatus.Lost)
         {
@@ -252,9 +302,11 @@ public partial class Hud : CanvasLayer
             return FailuresLostMessage;
         }
 
-        if (state.DaySurvived)
+        // From night 2 the next night starts by itself at 20:00, so the player is told which one it is.
+        if (state.Status == NightStatus.Running && night > NightPlan.FirstNight
+            && state.MinutesSinceNightStart < NightStartBannerInGameMinutes)
         {
-            return "Day 1 survived";
+            return $"Night {night}";
         }
 
         // Shown for a few seconds at 08:00, then the day goes on without the banner.

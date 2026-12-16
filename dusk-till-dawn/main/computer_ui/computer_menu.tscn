@@ -17,6 +17,9 @@
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_blackjack.png" id="15_blackjack"]
 [ext_resource type="PackedScene" path="res://main/blackjack_ui/blackjack_app.tscn" id="16_blackjackapp"]
 [ext_resource type="Script" path="res://main/blackjack_ui/BlackjackController.cs" id="17_blackjackctl"]
+[ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_terminal.png" id="15_terminal"]
+[ext_resource type="PackedScene" path="res://main/terminal_ui/terminal_app.tscn" id="16_terminalapp"]
+[ext_resource type="Script" path="res://main/terminal_ui/TerminalController.cs" id="17_terminalctl"]
 
 [node name="ComputerMenu" type="Control"]
 texture_filter = 1
@@ -150,13 +153,15 @@ text = "EN    100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Icons" type="VBoxContainer" parent="Map/Screen"]
+[node name="Icons" type="GridContainer" parent="Map/Screen"]
 layout_mode = 0
 offset_left = 16.0
 offset_top = 42.0
-offset_right = 126.0
-offset_bottom = 450.0
-theme_override_constants/separation = 14
+offset_right = 252.0
+offset_bottom = 500.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 6
+columns = 2
 
 [node name="MailApp" type="VBoxContainer" parent="Map/Screen/Icons"]
 layout_mode = 2
@@ -246,6 +251,28 @@ theme_override_font_sizes/font_size = 14
 text = "Admin"
 horizontal_alignment = 1
 
+[node name="TerminalApp" type="VBoxContainer" parent="Map/Screen/Icons"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Button" type="TextureButton" parent="Map/Screen/Icons/TerminalApp"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Terminal"
+texture_normal = ExtResource("15_terminal")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Map/Screen/Icons/TerminalApp"]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 14
+text = "Terminal"
+horizontal_alignment = 1
+
 [node name="BlackjackApp" type="VBoxContainer" parent="Map/Screen/Icons"]
 layout_mode = 2
 theme_override_constants/separation = 2
@@ -280,6 +307,10 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
+[node name="TerminalApp" parent="Map/Screen" instance=ExtResource("16_terminalapp")]
+visible = false
+layout_mode = 1
+
 [node name="BlackjackApp" parent="Map/Screen" instance=ExtResource("16_blackjackapp")]
 visible = false
 layout_mode = 1
@@ -302,6 +333,9 @@ script = ExtResource("10_monctl")
 
 [node name="AdminController" type="Node" parent="."]
 script = ExtResource("14_adminctl")
+
+[node name="TerminalController" type="Node" parent="."]
+script = ExtResource("17_terminalctl")
 
 [node name="BlackjackController" type="Node" parent="."]
 script = ExtResource("17_blackjackctl")

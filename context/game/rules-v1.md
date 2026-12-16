@@ -1,0 +1,42 @@
+# Game rules (v1)
+
+Numbers are starting values; the full tables (fix steps, upgrades, nights) are in `docs/game-v1.md` §5–§9.
+
+## Time
+
+- Night 20:00 → 08:00. 1 in-game hour = 50 real s (night = 10 min).
+- Day 08:00 → 20:00, SLA frozen. Implemented in `game-core/GameState.cs`.
+- At 20:00 the next night starts: SLA 100, inbox empty, 0 failures, open incidents dropped. Points and upgrades kept. `game-core/Night/Run.cs`.
+
+## Simulation: 5 values
+
+| Value | Range | Key rule |
+|---|---|---|
+| Power | 0–100 % | Battery: 100 % at the first night's 20:00 (later nights keep the 08:00 level), drains all night, solar 06–08. 0 % = UPS 15 s |
+| Heat | 18–55 °C | 27 warning, 32 throttling, 45 Auto-shutdown (no fire) |
+| Traffic | 0–100 % | > 100 % requests dropped |
+| Disk | 0–100 % | 100 % = app crash |
+| SLA | 0–100 % | The score. Starts at 100 each night |
+
+Cascades: dirty or broken panels → slower charge from 06:00 to 08:00; cooling fails → Heat → Auto-shutdown;
+DDoS → load → Heat and Power draw → Electrical fault → Fire.
+
+## Win and lose
+
+- Lose: SLA hits 0 % (bankruptcy). Win a night: reach 08:00 with SLA > 0.
+- SLA drain/min: Clients on broken Servers × 0.05 % (each Server once) + flat rate of Incidents with no Server.
+
+## Incident life cycle
+
+`Dormant → Warning → Active → Escalated → Resolved`
+
+- Warning → Active after 60 s; Active → Escalated after 3 min (drain doubles).
+- Fixing at Warning gives +50 % points.
+- A fix only happens with the player standing in the Incident's room.
+
+## The 8 Incidents
+
+TLS cert, DDoS, vulnerable dependency, bad update, phishing mail (Control room); dirty solar panels (Roof); cooling failure, Electrical fault → Fire, failing drive (Basement).
+Cooling failure: E at the AC unit opens the AC view; its display shows an error code. E1 clogged filter: slide it out, rub 3–5 dust patches off, put it back, then flip the red switch. E2 stuck fan: drag the rubbish out, then circle the hub to spin the blades free. E3 tripped breaker: open its cover, then flip the lever. The cause is random, never the same twice in a row; the tutorial always uses E1. Restarting with the cause still there costs 3 s and the code comes back, never Busy. Then wait below 32 °C and reboot the servers if they shut down.
+Dirty panel: E opens the Panel view with 3–5 dirt patches; hold left-click and rub each off (~0.5 s). Clean only once every patch is gone; Esc keeps the progress; the clock keeps running.
+Damaged panel (30 s): it burns first; E with the server room extinguisher puts it out (without it: "Put out the fire first"). Then E opens the Panel view: drag its 2–4 missing pieces from the tray into their holes (one hole each, no rotation; a wrong piece flies back, no penalty). Fixed only when the fire is out and every piece is in; Esc keeps the progress. The panel fire is a step of this Incident, never a Fire Incident.

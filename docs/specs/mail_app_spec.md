@@ -1,6 +1,6 @@
 # Mail app (computer)
 
-Opens from the `MailPressed` signal on the desk computer. Content rules come from [game-v1.md](../game-v1.md) §7, §8 and §10. Look and feel: [GUI guide](../../agent_context/gui/README.md). Terms (Incident, Mail): [CONTEXT.md](../../CONTEXT.md).
+Opens from the `MailPressed` signal on the desk computer. Content rules come from [game-v1.md](../game-v1.md) §7, §8 and §10. Look and feel: [GUI guide](../../context/gui/README.md). Terms (Incident, Mail): [glossary](../../context/glossary.md).
 
 ## Purpose
 
@@ -53,7 +53,7 @@ Points (100 base, −25 wrong report) live in the Incident data file, so they ca
 | `Id` | int |
 | `Kind` | Warning, News or Phishing (never shown) |
 | `From`, `Subject`, `Body` | string |
-| `ChallengeId` | int or null (News mails have none) |
+| `IncidentId` | int or null (News mails have none) |
 | `IsRead`, `IsReported` | bool |
 
 Listens to `MailReceived` to add new rows while open.

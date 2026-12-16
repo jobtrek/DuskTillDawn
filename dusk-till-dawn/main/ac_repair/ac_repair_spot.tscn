@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/ac_repair/AcRepairSpot.cs" id="1_spot"]
+[ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="2_prompt"]
+[ext_resource type="PackedScene" path="res://main/ac_view_ui/ac_view.tscn" id="3_view"]
+[ext_resource type="PackedScene" path="res://assets/models/ACUnit_On.glb" id="4_on"]
+[ext_resource type="PackedScene" path="res://assets/models/ACUnit_Off.glb" id="5_off"]
+[ext_resource type="PackedScene" path="res://assets/models/ACUnit_Broken.glb" id="6_broken"]
+[ext_resource type="PackedScene" path="res://main/ac_repair/ac_smoke.tscn" id="7_smoke"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
+size = Vector3(1.5, 2.5, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.7, 2, 0.9)
+
+[node name="AcRepairSpot" type="Node3D"]
+script = ExtResource("1_spot")
+
+[node name="On" parent="." instance=ExtResource("4_on")]
+
+[node name="Off" parent="." instance=ExtResource("5_off")]
+visible = false
+
+[node name="Broken" parent="." instance=ExtResource("6_broken")]
+visible = false
+
+[node name="Smoke" parent="." instance=ExtResource("7_smoke")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Zone" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
+shape = SubResource("BoxShape3D_zone")
+
+[node name="InteractionPrompt" parent="." instance=ExtResource("2_prompt")]
+Text = "Press E to open the AC"
+
+[node name="AcView" parent="." instance=ExtResource("3_view")]

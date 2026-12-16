@@ -13,14 +13,14 @@ flowchart TD
     Mode -.->|"Co-op (M3)"| Start
     Mode -.->|"Infinite mode (M2)"| Endless["Endless night<br/>incidents keep speeding up"]
 
-    Start --> Play["Play from 22:00 to 06:00<br/>(10 real minutes)"]
-    Play --> Sla{"SLA at 0 %<br/>before 06:00?"}
+    Start --> Play["Play from 20:00 to 08:00<br/>(10 real minutes)"]
+    Play --> Sla{"SLA at 0 %<br/>before 08:00?"}
     Sla -->|"Yes"| Lost["LOSE: company bankrupt<br/>everything resets"]
     Sla -->|"No"| Report["Night report<br/>SLA, incidents, points"]
     Report --> Last{"Was it night 5?"}
     Last -->|"Yes"| Won["WIN the run"]
-    Last -->|"No"| Shop["Shop<br/>buy upgrades with points"]
-    Shop -->|"Next night, harder"| Start
+    Last -->|"No"| Day["Day 08:00–20:00<br/>Shop app: buy counter-upgrades with points"]
+    Day -->|"20:00, next night, harder"| Start
 
     Endless -.->|"SLA at 0 %"| Score["Score = hours survived"]
     Lost --> Menu
@@ -127,7 +127,7 @@ Each State of an Element is its own model, swapped in place:
 |---|---|
 | Panel clean, dirty or damaged | `SolarPanel_Clean`, `SolarPanel_Dirty`, `SolarPanel_Damaged` |
 | Server on, hot, off or failed | `Server1U_On`, `Server1U_Hot`, `Server1U_Off`, `Server1U_Failed` |
-| Cooling on, off or broken | `ACUnit_On`, `ACUnit_Off`, `ACUnit_Broken` |
+| Cooling on, off or broken | `ACUnit_On`, `ACUnit_Off`, `ACUnit_Broken` (`ACUnit_Open` in the AC view) |
 | Drive healthy or failed | `HardDrive_Healthy`, `HardDrive_Failed` |
 
 ## 8. Multiplayer (M3, not in v1)

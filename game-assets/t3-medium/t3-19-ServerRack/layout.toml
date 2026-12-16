@@ -1,0 +1,147 @@
+# ServerRack layout. Open-front 25U frame, equipment stacked from the bottom: Storage, Server, Switch (top to bottom: Switch, Server, Storage).
+# Equipment sits between the two rack rails; blanking panels fill the empty U above the switch.
+[casters]
+size = [3.91, 3.91, 3.91]
+repeat = { x = 2, pitch_x = 54.69, y = 2, pitch_y = 73.44 }
+
+["base plate"]
+on = "casters.top"
+size = [60.94, 79.69, 2.34]
+
+["front posts"]
+on = "base plate.top"
+size = [3.12, 3.12, 111.72]
+y = "flush-front"
+offset_y = 4.69
+repeat = { x = 2, pitch_x = 51.56 }
+
+["rear posts"]
+on = "base plate.top"
+size = [3.12, 3.12, 111.72]
+y = "flush-back"
+offset_y = -4.69
+repeat = { x = 2, pitch_x = 51.56 }
+
+["top plate"]
+on = "base plate.top"
+gap = 111.72
+size = [60.94, 79.69, 2.34]
+
+["side panels"]
+on = "base plate.top"
+size = [0.78, 74.22, 108.59]
+repeat = { x = 2, pitch_x = 60.16 }
+
+["rack rails"]
+on = "base plate.top"
+size = [2.34, 1.56, 111.72]
+y = "flush-front"
+offset_y = 4.69
+repeat = { x = 2, pitch_x = 46.09 }
+
+["rail holes"]
+on = "rack rails.front"
+gap = -0.78
+size = [1.56, 0.78, 0.78]
+repeat = { x = 2, pitch_x = 46.09, z = 47, pitch_z = 2.34 }
+
+["storage array"]
+on = "base plate.top"
+size = [43.75, 70.31, 13.28]
+y = "flush-front"
+offset_y = 4.69
+
+["storage drives"]
+on = "storage array.front"
+gap = -0.78
+size = [9.38, 0.78, 2.34]
+align = ["left", "bottom"]
+offset_x = 2.34
+offset_z = 0.78
+repeat = { x = 4, pitch_x = 10.16, z = 4, pitch_z = 3.12 }
+
+["storage leds"]
+on = "storage array.front"
+gap = -0.78
+size = [1.56, 0.78, 0.78]
+align = ["left", "bottom"]
+offset_x = 8.59
+offset_z = 1.56
+repeat = { x = 4, pitch_x = 10.16, z = 4, pitch_z = 3.12 }
+
+["server node"]
+on = "base plate.top"
+size = [43.75, 70.31, 8.59]
+y = "flush-front"
+offset_y = 4.69
+offset_z = 14.06
+
+["server drives"]
+on = "server node.front"
+gap = -0.78
+size = [9.38, 0.78, 2.34]
+align = ["left", "bottom"]
+offset_x = 2.34
+offset_z = 0.78
+repeat = { x = 4, pitch_x = 10.16, z = 3, pitch_z = 2.34 }
+
+["server leds"]
+on = "server node.front"
+gap = -0.78
+size = [1.56, 0.78, 0.78]
+align = ["left", "bottom"]
+offset_x = 8.59
+offset_z = 1.56
+repeat = { x = 4, pitch_x = 10.16, z = 3, pitch_z = 2.34 }
+
+["network switch"]
+on = "base plate.top"
+size = [43.75, 28.91, 4.69]
+y = "flush-front"
+offset_y = 4.69
+offset_z = 23.44
+
+["switch ports"]
+on = "network switch.front"
+gap = -0.78
+size = [1.56, 0.78, 1.56]
+align = ["left", "bottom"]
+offset_x = 0.78
+repeat = { x = 12, pitch_x = 3.12, z = 2, pitch_z = 2.34 }
+
+["switch leds"]
+on = "network switch.front"
+gap = -0.78
+size = [1.56, 0.78, 0.78]
+align = ["left", "top"]
+offset_x = 0.78
+repeat = { x = 12, pitch_x = 3.12 }
+
+["blanking panels"]
+on = "base plate.top"
+size = [43.75, 0.78, 3.91]
+y = "flush-front"
+offset_y = 4.69
+offset_z = 28.91
+repeat = { z = 17, pitch_z = 4.69 }
+
+["top led"]
+on = "top plate.front"
+gap = -0.78
+size = [3.12, 0.78, 1.56]
+align = "right"
+offset_x = -3.12
+
+["rack label"]
+on = "top plate.front"
+gap = -0.78
+size = [9.38, 0.78, 1.56]
+align = "left"
+offset_x = 3.12
+
+[states.Warn]
+"top led" = { key = "led_orange" }
+
+[states.Failed]
+"top led" = { key = "led_red" }
+"storage leds#6" = { key = "led_red" }

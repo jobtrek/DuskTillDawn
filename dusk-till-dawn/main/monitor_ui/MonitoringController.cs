@@ -30,6 +30,7 @@ public partial class MonitoringController : Node
         menu.MailPressed += () => _app.Hide();
         menu.AdminPressed += () => _app.Hide();
         menu.BlackjackPressed += () => _app.Hide();
+        menu.TerminalPressed += () => _app.Hide();
         // Player walked away from the computer: close the window too.
         menu.VisibilityChanged += () =>
         {
@@ -54,6 +55,7 @@ public partial class MonitoringController : Node
         _historyShown.Clear();
         Refresh();
         _app.Show();
+        _state.Tutorial.Guided?.OpenMonitoring();
     }
 
     private void Refresh()

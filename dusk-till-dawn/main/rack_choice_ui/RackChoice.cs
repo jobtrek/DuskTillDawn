@@ -1,8 +1,8 @@
 using Godot;
 
 // The choice at the server room rack (docs/player-flow/challenges.md, Rack choice): the player picks the fix,
-// the rack does not pick it for them. ReplaceDisk and RestartCooling are PlayerAction names; RebootServers is not
-// a repair.
+// the rack does not pick it for them. OpenRack opens the Rack view, where drives and server parts are swapped by
+// hand; RebootServers is not a repair.
 public partial class RackChoice : CanvasLayer
 {
     [Signal] public delegate void ChoicePressedEventHandler(string action);
@@ -10,14 +10,15 @@ public partial class RackChoice : CanvasLayer
 
     [Export] public float FadeDuration = 0.15f;
 
+    private const string ActionsPath = "Root/Panel/Content/Actions";
+
     private Control _root = null!;
     private Tween? _fade;
 
     public override void _Ready()
     {
         _root = GetNode<Control>("Root");
-        AddChoice("ReplaceDisk");
-        AddChoice("RestartCooling");
+        AddChoice("OpenRack");
         AddChoice("RebootServers");
         VisibilityChanged += OnVisibilityChanged;
     }
@@ -30,9 +31,14 @@ public partial class RackChoice : CanvasLayer
         }
     }
 
+    public Control ChoiceButton(string action)
+    {
+        return GetNode<Control>($"{ActionsPath}/{action}");
+    }
+
     private void AddChoice(string action)
     {
-        var button = GetNode<Godot.Button>($"Root/Panel/Content/Actions/{action}");
+        var button = GetNode<Godot.Button>($"{ActionsPath}/{action}");
         button.Pressed += () => EmitSignal(SignalName.ChoicePressed, action);
         UiMotion.AddHover(button);
     }

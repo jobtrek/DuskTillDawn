@@ -1,6 +1,6 @@
 # New mail toast
 
-How a new Mail reaches the player wherever they are. Part of issue #46. Mail rules: [mail_app_spec.md](mail_app_spec.md). Look and motion: [GUI guide](../../agent_context/gui/README.md).
+How a new Mail reaches the player wherever they are. Part of issue #46. Mail rules: [mail_app_spec.md](mail_app_spec.md). Look and motion: [GUI guide](../../context/gui/README.md).
 
 ## Flow
 
@@ -45,14 +45,14 @@ public event Action<Mail>? MailReceived;
 | Rule | Value |
 |---|---|
 | Text | "New mail". No sender, no subject ([mail_app_spec.md](mail_app_spec.md) "New Mail" rule). |
-| Show | Pop with a quick scale, no backdrop ([motion.md](../../agent_context/gui/motion.md)). |
+| Show | Pop with a quick scale, no backdrop ([motion.md](../../context/gui/motion.md)). |
 | Stay | 3 s (starting value, tune in playtests). |
 | Second Mail while showing | Restart the 3 s timer, text becomes "2 new mails". |
 | Hide | Fade out. |
 | Position | Anchored bottom-right. Never over the status bar or the end-of-night banner. |
 | Input | `MouseFilter = Ignore`, never steals clicks. |
 
-## Tests (`game-core.tests`)
+## Tests (`game-core/Mail/Tests/`)
 
 1. Tick past a Mail's time: `MailReceived` fires once, unread count +1.
 2. Tick past two Mail times in one tick: the event fires twice, in order.
