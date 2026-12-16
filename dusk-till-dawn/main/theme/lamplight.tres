@@ -226,6 +226,16 @@ content_margin_bottom = 5.0
 bg_color = Color(0.949, 0.690, 0.290, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="mail_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1.000, 0.824, 0.498, 1)
+anti_aliasing = false
+border_width_bottom = 2
+border_color = Color(0.863, 0.749, 0.549, 1)
+
 [sub_resource type="StyleBoxFlat" id="mail"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -391,7 +401,7 @@ MailRow/colors/font_hover_pressed_color = Color(0.290, 0.184, 0.114, 1)
 MailRow/colors/font_pressed_color = Color(0.290, 0.184, 0.114, 1)
 MailRow/styles/disabled = SubResource("mail")
 MailRow/styles/focus = SubResource("none")
-MailRow/styles/hover = SubResource("mail")
+MailRow/styles/hover = SubResource("mail_hover")
 MailRow/styles/normal = SubResource("mail")
 MailRow/styles/pressed = SubResource("mail")
 MailRowSelected/base_type = &"Button"
@@ -403,7 +413,7 @@ MailRowSelected/colors/font_hover_pressed_color = Color(0.290, 0.184, 0.114, 1)
 MailRowSelected/colors/font_pressed_color = Color(0.290, 0.184, 0.114, 1)
 MailRowSelected/styles/disabled = SubResource("mail_on")
 MailRowSelected/styles/focus = SubResource("none")
-MailRowSelected/styles/hover = SubResource("mail_on")
+MailRowSelected/styles/hover = SubResource("mail_hover")
 MailRowSelected/styles/normal = SubResource("mail_on")
 MailRowSelected/styles/pressed = SubResource("mail_on")
 PanelContainer/styles/panel = SubResource("frame")

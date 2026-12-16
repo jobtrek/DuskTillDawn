@@ -122,12 +122,12 @@ class Theme:
     def label(self, name, size, ink, **extra):
         self.set(name, "Label", colors__font_color=color(ink), font_sizes__font_size=size, **extra)
 
-    def button(self, name, base, ink, normal, pressed=None, disabled=None, size=None):
+    def button(self, name, base, ink, normal, pressed=None, disabled=None, size=None, hover=None):
         items = {f"colors__font_{s}color": color(ink) for s in ("", "focus_", "hover_", "hover_pressed_", "pressed_")}
         items["colors__font_disabled_color"] = color(ink, 0.5)
         if size:
             items["font_sizes__font_size"] = size
-        self.set(name, base, **items, styles__normal=normal, styles__hover=normal,
+        self.set(name, base, **items, styles__normal=normal, styles__hover=hover or normal,
                  styles__pressed=pressed or normal, styles__disabled=disabled or normal, styles__focus=self.none)
 
     def build(self):
@@ -209,8 +209,9 @@ class Theme:
         self.button("TabButton", "Button", p["soft"], self.flat("tab", p["tray"], (14, 5, 14, 5)))
         self.button("TabButtonSelected", "Button", p["on_accent"], self.flat("tab_on", p["accent"], (14, 5, 14, 5)))
         line = {"border_width_bottom": 2, "border_color": color(p["shade"])}
-        self.button("MailRow", "Button", p["ink"], self.flat("mail", p["paper"], **line))
-        self.button("MailRowSelected", "Button", p["ink"], self.flat("mail_on", p["row"], **line))
+        lit = self.flat("mail_hover", p["accent_hi"], **line)
+        self.button("MailRow", "Button", p["ink"], self.flat("mail", p["paper"], **line), hover=lit)
+        self.button("MailRowSelected", "Button", p["ink"], self.flat("mail_on", p["row"], **line), hover=lit)
         self.set("Badge", "PanelContainer", styles__panel=self.flat("badge", "b8331f", (6, 0, 6, 0)))
         self.label("BadgeLabel", 18, "ffffff")
 
