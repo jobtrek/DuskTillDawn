@@ -143,7 +143,7 @@ Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), 
 - A night lasts 10 real minutes, so night 1 gets about 3 incidents and night 5 about 8.
 - Fire spawns on its own from night 4; before that it only comes from Electrical faults (`ElectricalFaultRisk`).
 - Two spawned incidents overlapping on night 5 is not built: one spawned incident runs at a time, plus at most one Fake e-mail.
-- The game only plays night 1 for now; nights 2 to 5 come with the shop (#64).
+- Nights 2 to 5 start by themselves at 20:00 (#214); the Shop app that sells counter-upgrades comes with #216.
 - Tutorial (proposal, to validate with the team): when the player opens the computer for the first
   time on night 1, an Overheating server starts. Arrows show each step: Monitoring, the server
   room, the rack (Restart cooling), then wait below 32 °C and reboot the servers if they shut down.

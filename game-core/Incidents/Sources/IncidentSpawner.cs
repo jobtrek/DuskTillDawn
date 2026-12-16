@@ -87,9 +87,14 @@ public sealed class IncidentSpawner
             }
 
             Incident incident = _kinds[kind]();
+            // A kind stopped by a level-2 counter-upgrade gives its turn to the next kind.
+            if (!_game.Launch(incident))
+            {
+                continue;
+            }
+
             _lastOfKind[kind] = incident;
             _lastEndedAt[kind] = double.NaN;
-            _game.Launch(incident);
             _nextKind = (kind + 1) % _kinds.Length;
             return;
         }

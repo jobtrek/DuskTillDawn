@@ -12,20 +12,25 @@ public sealed class Game
 
     private readonly List<PlayerProfile> _players;
     private readonly List<Incident> _incidents = [];
+    private readonly CounterUpgrades _upgrades;
 
     // Placeholder until the team agrees on the number (issue #105).
     private const double SlaDrainPerClient = 0.05;
+    // RAID level 1: 120 s to swap the disk instead of 60 (docs/game-v1.md §9).
+    private const double RaidExtraSeconds = 60;
 
     // Placeholder until the team validates the number (issue #136).
     public const double WrongActionBusySeconds = 5;
 
-    public Game(PlayerProfile player)
+    public Game(PlayerProfile player, CounterUpgrades? upgrades = null)
     {
         _players = [player];
+        _upgrades = upgrades ?? new CounterUpgrades();
     }
 
     public IReadOnlyList<PlayerProfile> Players => _players;
     public IReadOnlyList<Incident> Incidents => _incidents;
+    public CounterUpgrades Upgrades => _upgrades;
     public int Failures { get; private set; }
     public int Solved { get; private set; }
 
@@ -46,11 +51,17 @@ public sealed class Game
                     continue;
                 }
 
+                // With 2FA a stolen password alone is useless, so phishing costs no SLA.
+                if (_incidents[i] is PhishingEmail && _upgrades.Owns(typeof(PhishingEmail)))
+                {
+                    continue;
+                }
+
                 if (_incidents[i].Targets.Count == 0)
                 {
                     drain += _incidents[i].SlaDrainPerMinute;
                 }
-                else
+                else if (!KeepsServerUp(_incidents[i]))
                 {
                     broken.UnionWith(_incidents[i].Targets);
                 }
@@ -94,8 +105,18 @@ public sealed class Game
     }
 
     /// <summary>Adds an incident if needed and starts it.</summary>
-    public void Launch(Incident incident)
+    public bool Launch(Incident incident)
     {
+        if (_upgrades.Stops(incident))
+        {
+            return false;
+        }
+
+        if (incident.State == IncidentState.Pending && KeepsServerUp(incident))
+        {
+            incident.AddTime(RaidExtraSeconds);
+        }
+
         Add(incident);
         bool wasPending = incident.State == IncidentState.Pending;
         incident.Start();
@@ -105,6 +126,8 @@ public sealed class Game
         {
             IncidentLaunched?.Invoke(incident);
         }
+
+        return true;
     }
 
     // A player's fix reaches every incident; each one decides whether this action repairs it.
@@ -353,7 +376,7 @@ public sealed class Game
 
         for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_incidents[i].State != IncidentState.Running)
+            if (_incidents[i].State != IncidentState.Running || KeepsServerUp(_incidents[i]))
             {
                 continue;
             }
@@ -364,6 +387,9 @@ public sealed class Game
             }
         }
     }
+
+    // With RAID the other disks still hold the data, so a broken disk doesn't take its server down.
+    private bool KeepsServerUp(Incident incident) => incident is BrokenDisk && _upgrades.Owns(typeof(BrokenDisk));
 
     // A missed incident hurts the whole company, so every player pays for it.
     private void LoseFailurePenalty(Incident incident)

@@ -16,6 +16,7 @@ public sealed class Run
     }
 
     public int Night { get; private set; } = NightPlan.FirstNight;
+    public CounterUpgrades Upgrades => _state.Upgrades;
 
     public void Tick()
     {
@@ -27,5 +28,15 @@ public sealed class Run
             _phishing.StartNight();
             _spawner.StartNight();
         }
+    }
+
+    public bool TryBuy(CounterUpgrade upgrade)
+    {
+        if (_state.Status != NightStatus.Won || _game.IsLost)
+        {
+            return false;
+        }
+
+        return Upgrades.TryBuy(upgrade, _state.Player);
     }
 }

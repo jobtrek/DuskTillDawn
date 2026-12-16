@@ -33,6 +33,10 @@ public sealed class ServerRoom
 
     public const double NormalTraffic = 40;
     public const double DdosTraffic = 130;
+    // CDN shield level 1: the CDN absorbs half the attack traffic (docs/game-v1.md §9).
+    private const double CdnAttackFactor = 0.5;
+    // Second AC level 1: heat rises half as fast when cooling fails (docs/game-v1.md §9).
+    private const double SecondAcHeatFactor = 0.5;
     public const double ReducedCapacity = 70;
 
     public const double LowBattery = 15;
@@ -131,10 +135,12 @@ public sealed class ServerRoom
 
         double minutes = realSeconds / RealSecondsPerInGameMinute;
         bool coolingBroken = game.IsRunning<OverheatingServer>();
-        double demand = game.IsRunning<SecurityAttack>() ? DdosTraffic : NormalTraffic;
+        bool backupCooling = coolingBroken && game.Upgrades.Owns(typeof(OverheatingServer));
+        double attackTraffic = game.Upgrades.Owns(typeof(SecurityAttack)) ? DdosTraffic * CdnAttackFactor : DdosTraffic;
+        double demand = game.IsRunning<SecurityAttack>() ? attackTraffic : NormalTraffic;
 
         Traffic = ServersServing ? Math.Min(demand, Capacity()) : 0;
-        UpdateHeat(minutes, coolingBroken);
+        UpdateHeat(minutes, coolingBroken, backupCooling);
         UpdateBattery(minutes, hourOfDay, Math.Clamp(solarOutput, 0, 1));
         UpdateStatus(realSeconds);
     }
@@ -182,7 +188,7 @@ public sealed class ServerRoom
         return EcoMode || Zone == HeatZone.Throttling ? ReducedCapacity : 100;
     }
 
-    private void UpdateHeat(double minutes, bool coolingBroken)
+    private void UpdateHeat(double minutes, bool coolingBroken, bool backupCooling)
     {
         double target;
         if (!ServersServing)
@@ -199,6 +205,11 @@ public sealed class ServerRoom
         }
 
         double step = HeatChangePerMinute * minutes;
+        if (backupCooling && Heat < target)
+        {
+            step *= SecondAcHeatFactor;
+        }
+
         Heat = Math.Clamp(Heat < target ? Math.Min(Heat + step, target) : Math.Max(Heat - step, target), MinHeat, MaxHeat);
     }
 

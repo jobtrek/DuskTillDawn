@@ -23,8 +23,9 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     private const double RealSecondsPerSample = RealSecondsPerInGameHour * SampleEveryInGameMinutes / 60;
     private const int HistoryInGameHours = 2;
     private const int HistorySamples = HistoryInGameHours * 60 / SampleEveryInGameMinutes;
-
     private const int WrongReportPenalty = 25;
+    // Panel protection level 1: dust settles half as fast (docs/game-v1.md §9).
+    private const double ProtectedDustFactor = 0.5;
 
     private double _elapsedRealSeconds;
     // Counted in real seconds, so the Monitoring graphs keep moving while the tutorial holds the clock.
@@ -53,6 +54,9 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
 
     /// <summary>The one player and the one points source: the HUD, the mail and the incidents all use it.</summary>
     public PlayerProfile Player { get; } = CreatePlayer();
+
+    // Bought in the Shop and kept for the whole Run: a new night never takes them away.
+    public CounterUpgrades Upgrades { get; } = new();
 
     public int Points => Player.Points;
 
@@ -112,7 +116,8 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         Weather.Tick(realSeconds);
         if (Status == NightStatus.Running)
         {
-            SolarPanels.GatherDust(realSeconds / RealSecondsPerInGameHour);
+            double dustFactor = Upgrades.Owns(typeof(DamagedSolarPanel)) ? ProtectedDustFactor : 1;
+            SolarPanels.GatherDust(realSeconds / RealSecondsPerInGameHour * dustFactor);
         }
 
         _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
