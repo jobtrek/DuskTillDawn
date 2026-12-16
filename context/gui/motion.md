@@ -25,7 +25,7 @@ The signature of the style. When a panel appears, its content is covered with da
 
 - Use it on every panel bigger than a small prompt.
 - Last child of the content area, so it draws on top. `mouse_filter = Ignore`.
-- Drive it by tweening `Progress` 0 → 1. `Columns` (default 24) and `BlockColor` are exported.
+- Drive it by tweening `Progress` 0 → 1. `Columns` (default 24) is exported; the block colour comes from the theme (`reveal`).
 
 ## Hover (`UiMotion.AddHover`)
 
