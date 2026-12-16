@@ -39,6 +39,14 @@ public sealed class TerminalSession
 
     public event Action? Cleared;
 
+    // A wipe by day costs no SLA, so the machine is reinstalled and ready for the next night.
+    public void Reinstall()
+    {
+        _server = null;
+        LastFailed = false;
+        IsWiped = false;
+    }
+
     public bool IsServer(string name)
     {
         return _rack.FindByName(name) != null;

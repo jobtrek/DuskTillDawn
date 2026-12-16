@@ -145,6 +145,14 @@ public partial class TerminalApp : Control
         tween.TweenCallback(Callable.From(() => EmitSignal(SignalName.WipeFinished)));
     }
 
+    public void ResetAfterWipe()
+    {
+        _wiping = false;
+        GetNode<Control>("Body/Lines/InputLine").Visible = true;
+        _promptInfo.Visible = true;
+        ClearScreen();
+    }
+
     // A wrong guess costs the sysadmin time: the shell stops taking commands until it runs out.
     public void ShowBusy(double secondsLeft)
     {

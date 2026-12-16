@@ -6,6 +6,7 @@ using Godot;
 public partial class TerminalController : Node
 {
     private Game _game = null!;
+    private GameState _state = null!;
     private TerminalSession _session = null!;
     private TerminalApp _app = null!;
 
@@ -14,7 +15,8 @@ public partial class TerminalController : Node
         // global:: because "Main" alone could resolve to the DuskTillDawn.Main namespace.
         var main = (global::Main)GetTree().CurrentScene;
         _game = main.Game;
-        _session = new TerminalSession(_game, main.State.Servers, _game.Players[0]);
+        _state = main.State;
+        _session = new TerminalSession(_game, _state.Servers, _game.Players[0]);
 
         var menu = GetParent<ComputerMenu>();
         _app = menu.GetNode<TerminalApp>("Map/Screen/TerminalApp");
@@ -24,7 +26,7 @@ public partial class TerminalController : Node
         _app.VisibilityChanged += () => player.CanMove = !_app.IsVisibleInTree();
         _app.UseHighlighter(new ShellHighlighter(_session.IsServer));
         _session.Cleared += _app.ClearScreen;
-        _app.WipeFinished += main.State.WipeEverything;
+        _app.WipeFinished += OnWipeFinished;
         ShowPrompt();
         _app.Print([new("Type help to list the commands.", TerminalTone.Muted)]);
 
@@ -67,6 +69,21 @@ public partial class TerminalController : Node
         }
 
         _app.Print(output);
+        ShowPrompt();
+        ShowBusy();
+    }
+
+    private void OnWipeFinished()
+    {
+        _state.WipeEverything();
+        if (_state.Status == NightStatus.Lost)
+        {
+            return;
+        }
+
+        _session.Reinstall();
+        _app.ResetAfterWipe();
+        _app.Print([new("System reinstalled from backup.", TerminalTone.Muted)]);
         ShowPrompt();
         ShowBusy();
     }
