@@ -1,7 +1,7 @@
 # Night 1 popup
 
 The first thing the player reads when a new game starts (tutorial step 1 in
-[game-v1.md](../game-v1.md), section 14). The clock keeps running while it is open.
+[game-v1.md](../game-v1.md), section 14). The clock is frozen while it is open (the whole tutorial holds it at 20:00).
 
 | Part | Text |
 |---|---|

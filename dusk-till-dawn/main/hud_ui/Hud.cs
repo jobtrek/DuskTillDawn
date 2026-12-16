@@ -9,6 +9,8 @@ using Godot;
 public partial class Hud : CanvasLayer
 {
     private const double NightSurvivedBannerSeconds = 5;
+    // About 5 real seconds (one in-game hour is 50 real seconds).
+    private const double NightStartBannerInGameMinutes = 6;
     private const double NightStartHour = 20;
     private const double NightEndHour = 8;
     private const double SlaDangerPercent = 25;
@@ -127,12 +129,12 @@ public partial class Hud : CanvasLayer
         _slaValue.SelfModulate = Colors.White.Lerp(_slaBar.BadColor, t);
     }
 
-    public void ShowState(GameState state, Game game)
+    public void ShowState(GameState state, Game game, int night)
     {
         ShowClock(state);
         ShowSla(state.Sla);
         ShowPoints(state.Points);
-        ShowBanner(EndMessage(state, game));
+        ShowBanner(EndMessage(state, game, night));
     }
 
     // Only the count, never sender or subject: the player has to go to the computer to judge a mail.
@@ -288,7 +290,7 @@ public partial class Hud : CanvasLayer
     }
 
     // The night is lost two ways: the SLA hits 0 %, or too many incidents are missed.
-    private static string? EndMessage(GameState state, Game game)
+    private static string? EndMessage(GameState state, Game game, int night)
     {
         if (state.Status == NightStatus.Lost)
         {
@@ -300,9 +302,11 @@ public partial class Hud : CanvasLayer
             return FailuresLostMessage;
         }
 
-        if (state.DaySurvived)
+        // From night 2 the next night starts by itself at 20:00, so the player is told which one it is.
+        if (state.Status == NightStatus.Running && night > NightPlan.FirstNight
+            && state.MinutesSinceNightStart < NightStartBannerInGameMinutes)
         {
-            return "Day 1 survived";
+            return $"Night {night}";
         }
 
         // Shown for a few seconds at 08:00, then the day goes on without the banner.

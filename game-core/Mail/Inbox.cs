@@ -16,6 +16,7 @@ public sealed class Inbox
     private readonly List<Mail> _mails = new();
     private readonly List<(int Minute, Mail Mail)> _schedule = new();
     private int _nextId = 1;
+    private string? _scheduleJson;
 
     // In arrival order, oldest first.
     public IReadOnlyList<Mail> Mails => _mails;
@@ -24,6 +25,7 @@ public sealed class Inbox
 
     public void LoadSchedule(string json, Random? random = null)
     {
+        _scheduleJson = json;
         random ??= Random.Shared;
         var data = JsonSerializer.Deserialize<Dictionary<MailKind, List<ScheduledMail>>>(json)
             ?? throw new ArgumentException("The mail schedule is empty or invalid.", nameof(json));
@@ -51,6 +53,16 @@ public sealed class Inbox
         _mails.Clear();
         _schedule.Clear();
         _schedule.AddRange(scheduled.OrderBy(item => item.Minute));
+    }
+
+    internal void StartNight()
+    {
+        if (_scheduleJson is null)
+        {
+            return;
+        }
+
+        LoadSchedule(_scheduleJson);
     }
 
     public void MarkRead(int mailId)

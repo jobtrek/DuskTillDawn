@@ -10,7 +10,7 @@ public enum NightStatus
 }
 
 /// <summary>All game state lives here. Scene nodes display it, they never own it.</summary>
-public sealed class GameState(int? seed = null)
+public sealed class GameState(int? seed = null, bool playTutorial = false)
 {
     private const double RealSecondsPerInGameHour = 50;
     private const int NightLengthInGameHours = 12;
@@ -20,18 +20,23 @@ public sealed class GameState(int? seed = null)
     private const double RealSecondsPerNight = RealSecondsPerInGameHour * NightLengthInGameHours;
     private const double RealSecondsPerDay = RealSecondsPerInGameHour * DayLengthInGameHours;
     private const int SampleEveryInGameMinutes = 5;
+    private const double RealSecondsPerSample = RealSecondsPerInGameHour * SampleEveryInGameMinutes / 60;
     private const int HistoryInGameHours = 2;
     private const int HistorySamples = HistoryInGameHours * 60 / SampleEveryInGameMinutes;
-
     private const int WrongReportPenalty = 25;
+    // Panel protection level 1: dust settles half as fast (docs/game-v1.md §9).
+    private const double ProtectedDustFactor = 0.5;
 
     private double _elapsedRealSeconds;
-    private double _nextSampleMinute;
+    // Counted in real seconds, so the Monitoring graphs keep moving while the tutorial holds the clock.
+    private double _secondsUntilSample;
 
-    public ServerRack Servers { get; } = new(seed is null ? null : new Random(seed.Value));
+    private int _pointsAtNightStart = StartingPoints;
+
+    public ServerRack Servers => ServerRoom.Rack;
     public SolarArray SolarPanels { get; } = new(seed is null ? null : new Random(seed.Value));
     public double Sla { get; private set; } = 100;
-    public ServerRoom ServerRoom { get; } = new();
+    public ServerRoom ServerRoom { get; } = new(seed is null ? null : new Random(seed.Value));
     public Certificate Certificate { get; } = new();
     public ValueHistory PowerHistory { get; } = new(HistorySamples);
     public ValueHistory HeatHistory { get; } = new(HistorySamples);
@@ -50,16 +55,19 @@ public sealed class GameState(int? seed = null)
     /// <summary>The one player and the one points source: the HUD, the mail and the incidents all use it.</summary>
     public PlayerProfile Player { get; } = CreatePlayer();
 
+    // Bought in the Shop and kept for the whole Run: a new night never takes them away.
+    public CounterUpgrades Upgrades { get; } = new();
+
     public int Points => Player.Points;
 
     // Negative when the failure penalties cost more than the repairs and the night bonus earned.
-    public int PointsEarnedThisNight => Points - StartingPoints;
+    public int PointsEarnedThisNight => Points - _pointsAtNightStart;
 
     /// <summary>The night (20:00 to 08:00): Running, then Won at 08:00 or Lost when the SLA hits 0.</summary>
     public NightStatus Status { get; private set; } = NightStatus.Running;
 
-    /// <summary>True once the clock is back at 20:00 after a won night. The game is over for this day.</summary>
-    public bool DaySurvived { get; private set; }
+    // The clock is back at 20:00 after a won night: the Run starts the next night.
+    public bool IsDayOver => Status == NightStatus.Won && _elapsedRealSeconds >= RealSecondsPerDay;
 
     /// <summary>The weather. It ticks with the game clock.</summary>
     public WeatherSystem Weather { get; } = new(WeatherKind.Clear, seed ?? Random.Shared.Next());
@@ -75,7 +83,8 @@ public sealed class GameState(int? seed = null)
 
     public Inbox Inbox { get; } = new();
 
-    public Tutorial Tutorial { get; } = new();
+    // While the tutorial runs, the night waits: it starts at 20:00 once the player has learned the basics.
+    public Tutorial Tutorial { get; } = new(playTutorial);
 
     public event Action<Mail>? MailReceived;
 
@@ -93,7 +102,13 @@ public sealed class GameState(int? seed = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
 
-        if (Status == NightStatus.Lost || DaySurvived)
+        if (Status == NightStatus.Lost || IsDayOver)
+        {
+            return;
+        }
+
+        SampleOnRealTime(realSeconds);
+        if (Tutorial.IsRunning)
         {
             return;
         }
@@ -101,16 +116,11 @@ public sealed class GameState(int? seed = null)
         Weather.Tick(realSeconds);
         if (Status == NightStatus.Running)
         {
-            SolarPanels.GatherDust(realSeconds / RealSecondsPerInGameHour);
+            double dustFactor = Upgrades.Owns(typeof(DamagedSolarPanel)) ? ProtectedDustFactor : 1;
+            SolarPanels.GatherDust(realSeconds / RealSecondsPerInGameHour * dustFactor);
         }
 
         _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
-
-        while (MinutesSinceNightStart >= _nextSampleMinute)
-        {
-            Sample();
-            _nextSampleMinute += SampleEveryInGameMinutes;
-        }
 
         foreach (Mail mail in Inbox.DeliverDue(MinutesSinceNightStart))
         {
@@ -122,10 +132,24 @@ public sealed class GameState(int? seed = null)
             Status = NightStatus.Won;
             Player.EarnPoints(PointsRule.NightBonus(Sla));
         }
+    }
 
-        if (_elapsedRealSeconds >= RealSecondsPerDay)
+    internal void StartNight()
+    {
+        _elapsedRealSeconds = 0;
+        Status = NightStatus.Running;
+        Sla = 100;
+        Inbox.StartNight();
+        _pointsAtNightStart = Points;
+    }
+
+    private void SampleOnRealTime(double realSeconds)
+    {
+        _secondsUntilSample -= Math.Min(realSeconds, RealSecondsPerDay);
+        while (_secondsUntilSample <= 0)
         {
-            DaySurvived = true;
+            Sample();
+            _secondsUntilSample += RealSecondsPerSample;
         }
     }
 
@@ -175,6 +199,11 @@ public sealed class GameState(int? seed = null)
 
     public void DrainSlaOverTime(double percentPerInGameMinute, double realSeconds)
     {
+        if (Tutorial.IsRunning)
+        {
+            return;
+        }
+
         DrainSla(percentPerInGameMinute * realSeconds * 60 / RealSecondsPerInGameHour);
     }
 

@@ -12,9 +12,11 @@ public enum TutorialStep
 }
 
 // The guided first night: each step waits for one player action before the next one shows.
-public sealed class Tutorial
+// Without play, the night starts as if the tutorial were already done.
+public sealed class Tutorial(bool play)
 {
-    public TutorialStep Step { get; private set; } = TutorialStep.Intro;
+    public TutorialStep Step { get; private set; } = play ? TutorialStep.Intro : TutorialStep.Done;
+    public bool IsRunning => Step != TutorialStep.Done;
     public GuidedOverheating? Guided { get; private set; }
 
     public event Action<TutorialStep>? StepChanged;
@@ -47,6 +49,17 @@ public sealed class Tutorial
     public void ClosePointsPopup()
     {
         if (Step != TutorialStep.PointsExplained)
+        {
+            return;
+        }
+
+        MoveTo(TutorialStep.Done);
+    }
+
+    // Debug shortcut: jumps over every remaining step, so the night can run.
+    public void Skip()
+    {
+        if (Step == TutorialStep.Done)
         {
             return;
         }

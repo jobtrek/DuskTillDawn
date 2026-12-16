@@ -109,6 +109,19 @@ In two-player mode, both players get the same incident at the same time. The fir
 - Code: `game-core/World/Roof/SolarPanel.cs` (dust, sweep), `SolarArray.cs` (`Output`), `game-core/World/Servers/ServerRoom.cs` (charge);
   roof: `dusk-till-dawn/main/solar_repair/PanelRepairSpot.cs`.
 
+### Server heat on Monitoring
+
+The Servers tab shows the server room's heat on every server, so the player sees
+the room getting hot before the servers stop.
+
+- **Warn** (yellow): the room is at 27 °C or more and below 45 °C
+  (Warning or Throttling heat zone).
+- **Down** (red): the servers are shut down by heat (45 °C) or are rebooting.
+- **Ok**: the room is below 27 °C and the servers are running.
+- The worse status wins: a server hit by an Incident stays Down, even when the
+  room is only Warn.
+- Running on battery (UPS) is not heat, so it does not change the status here.
+
 ## 4. Incidents per night (proposal, to validate with the team)
 
 Our six implemented incidents mapped to the v1 incidents (`docs/game-v1.md` §8):
@@ -130,14 +143,13 @@ Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), 
 - A night lasts 10 real minutes, so night 1 gets about 3 incidents and night 5 about 8.
 - Fire spawns on its own from night 4; before that it only comes from Electrical faults (`ElectricalFaultRisk`).
 - Two spawned incidents overlapping on night 5 is not built: one spawned incident runs at a time, plus at most one Fake e-mail.
-- The game only plays night 1 for now; nights 2 to 5 come with the shop (#64).
+- Nights 2 to 5 start by themselves at 20:00 (#214); the Shop app that sells counter-upgrades comes with #216.
 - Tutorial (proposal, to validate with the team): when the player opens the computer for the first
   time on night 1, an Overheating server starts. Arrows show each step: Monitoring, the server
   room, the rack (Restart cooling), then wait below 32 °C and reboot the servers if they shut down.
   This Overheating server has no time limit, so the player cannot fail the tutorial. The clock
-  and the SLA keep going. The normal spawns start when the guided Incident launches, then come
-  every 180 s, so the Overheating server is always the first spawned Incident. Fake e-mails
-  (Phishing schedule) and Electrical faults do not wait for it: to agree with the team.
+  and the SLA are frozen until the points popup closes. The normal spawns, Fake e-mails and
+  Electrical faults wait for that too, then spawns come every 180 s.
 - Code: `game-core/Night/NightPlan.cs`.
 
 ## 5. Fake e-mail (proposal, to validate with the team)

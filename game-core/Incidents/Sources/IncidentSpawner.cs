@@ -87,12 +87,26 @@ public sealed class IncidentSpawner
             }
 
             Incident incident = _kinds[kind]();
+            // A kind stopped by a level-2 counter-upgrade gives its turn to the next kind.
+            if (!_game.Launch(incident))
+            {
+                continue;
+            }
+
             _lastOfKind[kind] = incident;
             _lastEndedAt[kind] = double.NaN;
-            _game.Launch(incident);
             _nextKind = (kind + 1) % _kinds.Length;
             return;
         }
+    }
+
+    // A new night starts without the last night's incidents, so none of them holds its kind back.
+    internal void StartNight()
+    {
+        Array.Clear(_lastOfKind);
+        Array.Clear(_lastEndedAt);
+        _elapsedSeconds = 0;
+        _secondsSinceLast = 0;
     }
 
     private bool IsAvailable(int kind, double now)

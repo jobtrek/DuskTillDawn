@@ -16,7 +16,7 @@ servers alive from 20:00 until 08:00. Things break, some by accident, some by at
 | Nights | 5 (surviving night 5 wins the run) |
 | Incidents | 8 |
 | Computer apps | Monitoring, Mail, Admin console, AI helper |
-| Shop | Between nights, counter-upgrades only |
+| Shop | App on the computer, buys during the Day (08:00–20:00); two-level counter-upgrades only |
 
 ## Pillars (every feature supports one, or it waits)
 

@@ -51,14 +51,19 @@ public abstract class Incident
         HasTimeLimit = hasTimeLimit;
     }
 
-
+    internal void AddTime(double seconds)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(seconds);
+        DurationSeconds += seconds;
+        TimeRemaining += seconds;
+    }
 
     // Set by Game when the incident joins the night; 0 until then.
     public int Id { get; internal set; }
     public string Alert { get; }
     public Room Room { get; }
     public int Points { get; }
-    public double DurationSeconds { get; }
+    public double DurationSeconds { get; private set; }
     public bool HasTimeLimit { get; }
     public double TimeRemaining { get; private set; }
     public IncidentState State { get; private set; } = IncidentState.Pending;
