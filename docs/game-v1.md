@@ -109,7 +109,7 @@ One per row. Each gets a spec file in `docs/design/incidents/` and a data file i
 | 3 | **Vulnerable dependency** | Control room | Log4Shell | Read mail → update package → restart app | Vulnerability scanner |
 | 4 | **Bad update** | Control room | CrowdStrike | Roll back the update → reboot servers | Staged rollouts |
 | 5 | **Dirty or damaged solar panels** | Roof | Snow / dust / lightning | Walk up → sweep  or repair panels | Panel protection |
-| 6 | **Cooling failure** | Basement | OVHcloud outage | Restart AC → wait below 32 °C → reboot servers | Second AC |
+| 6 | **Cooling failure** | Basement | OVHcloud outage | Read the AC's error code → fix its cause → restart the AC → wait below 32 °C → reboot servers | Second AC |
 | 7 | **Failing hard drive** | Basement | Drive failures | Find red drive → swap with spare | RAID |
 | 8 | **Phishing email** | Control room | Social engineering | Read mail → spot the fake → report it | 2FA |
 

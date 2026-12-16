@@ -6,6 +6,7 @@ public partial class ComputerMarkerController : Node
     private const string ComputerPath = "Company/Desk/MeshInstance3D";
     private const string MenuPath = "Company/Desk/MeshInstance3D/Menu/ComputerMenu";
     private const string RackPath = "DiskRepairSpot";
+    private const string AcPath = "AcRepairSpot";
     private const string CameraPath = "Player/Camera3D";
 
     private ComputerMarkerApp _app = null!;
@@ -16,7 +17,7 @@ public partial class ComputerMarkerController : Node
     private Control _monitoringIcon = null!;
     private DiskRepairSpot _rack = null!;
     private RackChoice _rackChoice = null!;
-    private Control _restartCooling = null!;
+    private AcRepairSpot _ac = null!;
     private Control _rebootServers = null!;
 
     public override void _Ready()
@@ -29,7 +30,7 @@ public partial class ComputerMarkerController : Node
         _monitoringIcon = _menu.MonitoringButton;
         _rack = _main.GetNode<DiskRepairSpot>(RackPath);
         _rackChoice = _rack.Choice;
-        _restartCooling = _rackChoice.ChoiceButton("RestartCooling");
+        _ac = _main.GetNode<AcRepairSpot>(AcPath);
         _rebootServers = _rackChoice.ChoiceButton("RebootServers");
 
         _app.Track(_main.GetNode<Camera3D>(CameraPath));
@@ -71,7 +72,7 @@ public partial class ComputerMarkerController : Node
     }
 
     // Inside the computer or the rack popup the arrow points at the button to press; outside, at where to walk.
-    // No arrow while the room cools down: the player only has to wait.
+    // No arrow inside the AC view (its hint names the next step) or while the room cools down.
     private Node? NextPlace()
     {
         if (_tutorial.Step == TutorialStep.GoToComputer)
@@ -87,7 +88,7 @@ public partial class ComputerMarkerController : Node
         return _tutorial.Guided.Step switch
         {
             GuidedStep.CheckMonitoring => _menu.IsVisibleInTree() ? _monitoringIcon : _computer,
-            GuidedStep.RestartCooling => _rackChoice.Visible ? _restartCooling : _rack,
+            GuidedStep.RepairCooling => _ac.IsViewOpen ? null : _ac,
             GuidedStep.RebootServers => _rackChoice.Visible ? _rebootServers : _rack,
             _ => null,
         };
@@ -95,9 +96,17 @@ public partial class ComputerMarkerController : Node
 
     private string PlaceLabel()
     {
-        return _tutorial.Step == TutorialStep.GoToComputer || _tutorial.Guided?.Step == GuidedStep.CheckMonitoring
-            ? "Computer"
-            : "Servers";
+        if (_tutorial.Step == TutorialStep.GoToComputer)
+        {
+            return "Computer";
+        }
+
+        return _tutorial.Guided?.Step switch
+        {
+            GuidedStep.CheckMonitoring => "Computer",
+            GuidedStep.RepairCooling => "AC unit",
+            _ => "Servers",
+        };
     }
 
     private string ButtonLabel()

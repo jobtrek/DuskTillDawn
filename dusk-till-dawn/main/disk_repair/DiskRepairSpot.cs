@@ -4,8 +4,8 @@ using DuskTillDawn.Core;
 using Godot;
 
 // The rack in the server room. E opens the RackChoice: the player opens the rack to swap a drive or a dead server
-// part by hand, restarts the AC, or reboots the servers after a heat Auto-shutdown. A wrong AC or reboot choice
-// makes them Busy; a wrong move inside the Rack view never does.
+// part by hand, or reboots the servers after a heat Auto-shutdown. A wrong move inside the Rack view never makes
+// them Busy.
 public partial class DiskRepairSpot : Node3D
 {
     private const string RepairAction = "repair";
@@ -101,16 +101,7 @@ public partial class DiskRepairSpot : Node3D
         if (action == RebootServers)
         {
             _serverRoom.TryReboot();
-            return;
         }
-
-        if (!System.Enum.TryParse(action, out PlayerAction playerAction) || !System.Enum.IsDefined(playerAction))
-        {
-            GD.PushError($"Rack choice '{action}' is not a PlayerAction.");
-            return;
-        }
-
-        _game.Repair(_game.Players[0], playerAction);
     }
 
     // The zone also overlaps the rack and the floor; only the player counts.

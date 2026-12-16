@@ -23,7 +23,7 @@ flowchart LR
 | --- | ------------------ | ----------------------------- | ---------------------------- | ---------------------------------------------------------- | ------ |
 | 1   | Security attack    | "Too many suspicious visits!" | Control room                 | Turn on the filter on the computer                         | 150    |
 | 2   | Broken hard drive  | "A disk is not responding"    | Server room                  | Find the red disk and replace it                           | 100    |
-| 3   | Overheating server | "Temperature too high"        | Server room                  | Restart the air conditioning                               | 100    |
+| 3   | Overheating server | "Temperature too high"        | Server room                  | Fix what the AC's error code names, then restart the AC     | 100    |
 | 4   | Fire               | "Fire alarm!"                 | Server room                  | Grab the extinguisher and put out the fire                 | 200    |
 | 5   | Unplugged cable    | "A server is offline"         | Server room                  | Find the right cable and plug it back in                   | 100    |
 | 6   | Fake e-mail        | "New urgent message"          | Control room                 | Spot that the e-mail is fake and report it                 | 100    |
@@ -70,11 +70,29 @@ In two-player mode, both players get the same incident at the same time. The fir
 
 ### Rack choice
 
-- **E** at the server room rack opens a choice: **Replace disk**, **Restart cooling**, **Reboot servers**. The game no longer picks the fix for the player.
-- Replace disk and Restart cooling are repairs: a choice that fixes nothing while an incident runs makes the player Busy (see Wrong action).
+- **E** at the server room rack opens a choice: **Open the rack**, **Reboot servers**. The game no longer picks the fix for the player.
+- Open the rack opens the Rack view, where drives and server parts are swapped by hand. A wrong move there never makes the player Busy.
+- The cooling is not repaired here but at the AC unit (see Cooling failure steps).
 - Reboot servers is not a repair: it only works after an Auto-shutdown once the room has cooled, and otherwise does nothing and costs nothing (like Eco Mode on the admin console).
 - While Busy, E shows the countdown and does not open the choice.
 - Code: `dusk-till-dawn/main/disk_repair/DiskRepairSpot.cs`.
+
+### Cooling failure steps
+
+- **E** at the AC unit in the server room opens the AC view. Its display shows an error code, and the sticker says what each code means:
+
+  | Code | Cause | Repair | Status |
+  |---|---|---|---|
+  | E1 | Clogged filter | Slide it out, rub its 3–5 dust patches off, put it back | Built (#219) |
+  | E2 | Stuck fan | Pull the debris out, spin the blades free | Planned (#220) |
+  | E3 | Tripped breaker | Open the cover, flip the AC's own switch | Planned (#220) |
+
+- Then the player switches the AC off and on with the red switch, waits until the room is below 32 °C, and reboots the servers at the rack if they shut down.
+- Restarting before the cause is fixed: the AC tries for 3 s, then shows the same code. The lost time is the only cost, never Busy.
+- Esc keeps the progress and the clock keeps running. With no cooling failure the display shows OK and nothing needs fixing.
+- The tutorial's cooling failure is always E1.
+- Why: a restart does not fix a cause. The player reads the code first, then repairs.
+- Code: `game-core/Incidents/OverheatingServer.cs`, `game-core/World/Servers/AirFilter.cs`, `game-core/Game.cs` (`RestartAc`); AC unit: `dusk-till-dawn/main/ac_repair/AcRepairSpot.cs`, `dusk-till-dawn/main/ac_view_ui/AcView.cs`.
 
 ### Expired certificate (proposal, to validate with the team)
 
@@ -146,7 +164,7 @@ Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), 
 - Nights 2 to 5 start by themselves at 20:00 (#214); the Shop app that sells counter-upgrades comes with #216.
 - Tutorial (proposal, to validate with the team): when the player opens the computer for the first
   time on night 1, an Overheating server starts. Arrows show each step: Monitoring, the server
-  room, the rack (Restart cooling), then wait below 32 °C and reboot the servers if they shut down.
+  room, the AC unit (clean the filter, restart the AC), then wait below 32 °C and reboot the servers if they shut down.
   This Overheating server has no time limit, so the player cannot fail the tutorial. The clock
   and the SLA are frozen until the points popup closes. The normal spawns, Fake e-mails and
   Electrical faults wait for that too, then spawns come every 180 s.

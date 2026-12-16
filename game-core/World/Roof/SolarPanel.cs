@@ -47,8 +47,7 @@ public sealed class SolarPanel(string name, double dustPerHour = SolarPanel.Aver
             return false;
         }
 
-        patch.Dirt = Math.Max(0, patch.Dirt - seconds / DirtPatch.RubSeconds);
-        if (patch.Dirt > 0)
+        if (!patch.Rub(seconds))
         {
             return true;
         }

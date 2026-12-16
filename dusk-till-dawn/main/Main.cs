@@ -271,6 +271,8 @@ public partial class Main : Node3D
     {
         // The certificate fix only counts once it is renewed, like the player's first step.
         _state.Certificate.Renew();
+        // Same for the cooling: the AC only restarts once its cause is fixed.
+        _game.CoolingFailure?.Filter.Clean();
         foreach (Incident incident in _game.Incidents)
         {
             foreach (PlayerAction action in System.Enum.GetValues<PlayerAction>())

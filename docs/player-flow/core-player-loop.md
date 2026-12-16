@@ -127,7 +127,7 @@ Each State of an Element is its own model, swapped in place:
 |---|---|
 | Panel clean, dirty or damaged | `SolarPanel_Clean`, `SolarPanel_Dirty`, `SolarPanel_Damaged` |
 | Server on, hot, off or failed | `Server1U_On`, `Server1U_Hot`, `Server1U_Off`, `Server1U_Failed` |
-| Cooling on, off or broken | `ACUnit_On`, `ACUnit_Off`, `ACUnit_Broken` |
+| Cooling on, off or broken | `ACUnit_On`, `ACUnit_Off`, `ACUnit_Broken` (`ACUnit_Open` in the AC view) |
 | Drive healthy or failed | `HardDrive_Healthy`, `HardDrive_Failed` |
 
 ## 8. Multiplayer (M3, not in v1)

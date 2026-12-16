@@ -3,7 +3,7 @@ namespace DuskTillDawn.Core;
 public enum GuidedStep
 {
     CheckMonitoring,
-    RestartCooling,
+    RepairCooling,
     WaitForCooling,
     RebootServers,
     Done,
@@ -26,7 +26,7 @@ public sealed class GuidedOverheating
     {
         IncidentState.Succeeded => GuidedStep.Done,
         IncidentState.Recovering => _room.CanReboot ? GuidedStep.RebootServers : GuidedStep.WaitForCooling,
-        _ => _monitoringChecked ? GuidedStep.RestartCooling : GuidedStep.CheckMonitoring,
+        _ => _monitoringChecked ? GuidedStep.RepairCooling : GuidedStep.CheckMonitoring,
     };
 
     public void OpenMonitoring()
