@@ -34,6 +34,7 @@ public partial class Main : Node3D
 
     public GameState State => _state;
     public Game Game => _game;
+    public Run Run => _run;
     public PhishingIncidents Phishing { get; }
 
     public Main()

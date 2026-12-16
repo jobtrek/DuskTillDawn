@@ -18,6 +18,9 @@ public sealed class Run
     public int Night { get; private set; } = NightPlan.FirstNight;
     public CounterUpgrades Upgrades => _state.Upgrades;
 
+    // The shop only opens during the Day, after a night the player survived.
+    public bool IsShopOpen => _state.Status == NightStatus.Won && !_game.IsLost;
+
     public void Tick()
     {
         if (_state.IsDayOver)
@@ -30,9 +33,14 @@ public sealed class Run
         }
     }
 
+    public bool CanBuy(CounterUpgrade upgrade, int level)
+    {
+        return IsShopOpen && Upgrades.CanBuy(upgrade, level, _state.Player);
+    }
+
     public bool TryBuy(CounterUpgrade upgrade)
     {
-        if (_state.Status != NightStatus.Won || _game.IsLost)
+        if (!IsShopOpen)
         {
             return false;
         }
