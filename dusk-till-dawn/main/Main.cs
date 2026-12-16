@@ -29,8 +29,9 @@ public partial class Main : Node3D
     private NightReportPanel _nightReportPanel = null!;
     private NightReport? _nightReport;
 
-    // Every night plays night 1's incidents until #157 picks each night's plan.
-    private const int CurrentNight = NightPlan.FirstNight;
+    private const string RunWonScenePath = "res://main/run_won_ui/run_won.tscn";
+    private const string MainMenuScenePath = "res://main/main_menu_ui/main_menu.tscn";
+    private RunWonPanel _runWonPanel = null!;
 
     public GameState State => _state;
     public Game Game => _game;
@@ -44,11 +45,11 @@ public partial class Main : Node3D
         _lightningDamage = new LightningDamage(_state.Weather, _game, _state.SolarPanels, new Random());
         _game.IncidentSucceeded += incident => _state.RestoreSla(incident.SlaRestoredOnSuccess);
         _game.IncidentLaunched += _state.ReceiveWarning;
-        NightPlan plan = NightPlan.For(CurrentNight, _state.Servers);
+        NightPlan plan = NightPlan.For(NightPlan.FirstNight, _state.Servers);
         Phishing = new PhishingIncidents(_state, _game, plan.FakeEmails);
         _incidents = new IncidentPool(plan.Kinds);
         _spawner = new IncidentSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
-        _run = new Run(_state, _game, Phishing, _spawner);
+        _run = new Run(_state, _game, Phishing, _spawner, _incidents);
         _faultRisk = new ElectricalFaultRisk(_game);
         _state.ServerRoom.StartNight();
     }
@@ -116,6 +117,10 @@ public partial class Main : Node3D
         _hud = GetNode<Hud>("Hud");
         _nightReportPanel = GD.Load<PackedScene>(NightReportScenePath).Instantiate<NightReportPanel>();
         AddChild(_nightReportPanel);
+        _nightReportPanel.MainMenuPressed += GoToMainMenu;
+        _runWonPanel = GD.Load<PackedScene>(RunWonScenePath).Instantiate<RunWonPanel>();
+        AddChild(_runWonPanel);
+        _runWonPanel.MainMenuPressed += GoToMainMenu;
         AddChild(GD.Load<PackedScene>(NightIntroScenePath).Instantiate());
         AddChild(GD.Load<PackedScene>(ComputerMarkerScenePath).Instantiate());
         AddChild(GD.Load<PackedScene>(PointsPopupScenePath).Instantiate());
@@ -466,6 +471,12 @@ public partial class Main : Node3D
     // Shown at 08:00 for a while, and for good once the night is lost.
     private void ShowNightReport()
     {
+        if (_run.IsRunWon)
+        {
+            ShowRunWon();
+            return;
+        }
+
         bool nightOver = _state.Status != NightStatus.Running || _game.IsLost;
         if (nightOver && _nightReport == null)
         {
@@ -475,10 +486,38 @@ public partial class Main : Node3D
 
         _nightReportPanel.Visible = _nightReport != null
             && (NightEnded() || _state.RealSecondsSinceNightEnded < NightReportSeconds);
+        // A lost night ends the run: its report stays and leads back to the main menu.
+        _nightReportPanel.ShowMainMenu(NightEnded());
+        if (_nightReportPanel.Visible && NightEnded())
+        {
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        }
+    }
+
+    // Surviving the last night replaces its report with the end of the run.
+    private void ShowRunWon()
+    {
+        _nightReportPanel.Visible = false;
+        if (_runWonPanel.Visible)
+        {
+            return;
+        }
+
+        _runWonPanel.ShowRun(NightPlan.LastNight, _state.Points);
+        _runWonPanel.Visible = true;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    // Leaving the run: the next Start loads a fresh Main, so night 1, the starting Points and no upgrades.
+    private void GoToMainMenu()
+    {
+        GetTree().Paused = false;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        GetTree().ChangeSceneToFile(MainMenuScenePath);
     }
 
     private bool NightEnded()
     {
-        return _state.Status == NightStatus.Lost || _game.IsLost;
+        return _state.Status == NightStatus.Lost || _game.IsLost || _run.IsRunWon;
     }
 }

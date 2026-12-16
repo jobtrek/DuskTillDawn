@@ -6,13 +6,15 @@ public sealed class Run
     private readonly GameState _state;
     private readonly PhishingIncidents _phishing;
     private readonly IncidentSpawner _spawner;
+    private readonly IncidentPool _pool;
 
-    public Run(GameState state, Game game, PhishingIncidents phishing, IncidentSpawner spawner)
+    public Run(GameState state, Game game, PhishingIncidents phishing, IncidentSpawner spawner, IncidentPool pool)
     {
         _state = state;
         _game = game;
         _phishing = phishing;
         _spawner = spawner;
+        _pool = pool;
     }
 
     public int Night { get; private set; } = NightPlan.FirstNight;
@@ -21,16 +23,23 @@ public sealed class Run
     // The shop only opens during the Day, after a night the player survived.
     public bool IsShopOpen => _state.Status == NightStatus.Won && !_game.IsLost;
 
+    public bool IsRunWon => Night == NightPlan.LastNight && _state.Status == NightStatus.Won && !_game.IsLost;
+
     public void Tick()
     {
-        if (_state.IsDayOver)
+        // Night 5 is the last: surviving it ends the run instead of starting a night 6.
+        if (!_state.IsDayOver || IsRunWon)
         {
-            Night++;
-            _state.StartNight();
-            _game.StartNight();
-            _phishing.StartNight();
-            _spawner.StartNight();
+            return;
         }
+
+        Night++;
+        NightPlan plan = NightPlan.For(Night, _state.Servers);
+        _state.StartNight();
+        _game.StartNight();
+        _phishing.StartNight(plan.FakeEmails);
+        _spawner.StartNight(plan.SpawnIntervalSeconds);
+        _pool.StartNight(plan.Kinds);
     }
 
     public bool CanBuy(CounterUpgrade upgrade, int level)
