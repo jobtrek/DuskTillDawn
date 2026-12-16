@@ -1,4 +1,4 @@
-# Look: textures, frame, colours, text
+# Look: textures and frame
 
 Part of the [GUI guide](README.md).
 
@@ -13,23 +13,10 @@ Part of the [GUI guide](README.md).
 
 Panels look like physical blocky objects:
 
-- A pixel-art frame around the content. Default: wood, `computer_ui/textures/frame.png` as a `NinePatchRect` with 16px margins.
-- The content area is inset by the same 16px.
+- A frame around a calm fill, both drawn by the [theme](theme.md): a plain `PanelContainer` for small elements, a `Panel` with the `BigFrame` variation for full panels.
+- Blocks are lit from the top left: light top and left edges, dark bottom and right edges, notched corners.
 - Other materials (metal, stone) are fine when drawn in the same tiny pixel style.
 
-## Palette
+## Colours and text
 
-| Use | Colour |
-|---|---|
-| Backdrop over 3D world | `#000000` at 60% |
-| Bars / panel fills | `Color(0.06, 0.06, 0.08)` |
-| Reveal blocks | `Color(0.05, 0.06, 0.1)`, lightened up to 12% per block |
-| Frame | warm wood brown (`frame.png`) |
-| Text | white; faded/secondary text at 55% opacity |
-| Accent | one or two, taken from the content (e.g. NixOS blue on the computer) |
-
-## Text
-
-- Size 13 for chrome and secondary text, 14 for labels.
-- White. Secondary text at 55% opacity.
-- A 2px black drop shadow when text sits on a picture or on the 3D world.
+All of them come from the theme, the backdrop and the reveal blocks included: see [theme.md](theme.md).

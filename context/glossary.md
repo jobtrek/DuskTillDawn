@@ -81,7 +81,7 @@ A program on the desk computer: Mail, Monitoring or Admin. The player opens it f
 _Avoid_: screen, program
 
 **Dashboard**:
-The small HUD panel (top right) with points, failures and every running Incident. Not the computer's Monitoring app.
+The small HUD panel (top right) with failures and every running Incident. It shrinks to "All good" when nothing is wrong. Points are in the HUD status bar. Not the computer's Monitoring app.
 _Avoid_: monitoring (for the HUD panel)
 
 **Points**:
