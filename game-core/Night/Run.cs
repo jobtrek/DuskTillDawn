@@ -1,3 +1,5 @@
+using System;
+
 namespace DuskTillDawn.Core;
 
 public sealed class Run
@@ -22,6 +24,8 @@ public sealed class Run
         _lightning = lightning;
         _state.Weather.LightningStruck += OnLightningStruck;
     }
+
+    public event Action<int>? NightStarted;
 
     public int Night { get; private set; } = NightPlan.FirstNight;
     public CounterUpgrades Upgrades => _state.Upgrades;
@@ -119,6 +123,7 @@ public sealed class Run
         _phishing.StartNight(plan.FakeEmails);
         _spawner.StartNight(plan.SpawnIntervalSeconds);
         _pool.StartNight(plan.Kinds);
+        NightStarted?.Invoke(Night);
     }
 
     public bool CanBuy(CounterUpgrade upgrade, int level)
