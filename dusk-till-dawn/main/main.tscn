@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://dfav5v0m55k08"]
 
+[ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="desk_prompt"]
 [ext_resource type="Script" uid="uid://b0l1qmxexlxd4" path="res://main/Main.cs" id="1_main"]
 [ext_resource type="Script" uid="uid://cvacxd3l2bouw" path="res://player/Player.cs" id="2_player"]
 [ext_resource type="Script" uid="uid://b5w6vfe5pj33j" path="res://main/Movement.cs" id="3_67ri8"]
@@ -275,8 +276,8 @@ directional_shadow_mode = 1
 directional_shadow_max_distance = 60.0
 
 [node name="MoonLight3D" type="DirectionalLight3D" parent="." unique_id=2012649102]
-light_color = Color(0.45, 0.55, 1, 1)
-light_energy = 0.25
+light_color = Color(0.72, 0.68, 1, 1)
+light_energy = 0.3
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 60.0
@@ -1844,23 +1845,8 @@ visible = false
 mesh = SubResource("BoxMesh_3s6sg")
 script = ExtResource("8_bsumw")
 
-[node name="UserHelper" type="Control" parent="Company/Desk/MeshInstance3D" unique_id=900438411]
-layout_mode = 3
-anchors_preset = 0
-offset_top = 118.0
-offset_right = 435.0
-offset_bottom = 158.0
-
-[node name="Label" type="Label" parent="Company/Desk/MeshInstance3D/UserHelper" unique_id=569888442]
-layout_mode = 0
-offset_left = 423.0
-offset_top = 176.0
-offset_right = 733.0
-offset_bottom = 253.0
-text = "Click E to open the computer MENU"
-horizontal_alignment = 1
-vertical_alignment = 1
-uppercase = true
+[node name="UserHelper" parent="Company/Desk/MeshInstance3D" unique_id=900438411 instance=ExtResource("desk_prompt")]
+Text = "Press E to use the computer"
 
 [node name="Menu" type="Control" parent="Company/Desk/MeshInstance3D" unique_id=393041213]
 layout_mode = 3

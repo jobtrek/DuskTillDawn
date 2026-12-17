@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cheiklrboy32j"
-path="res://.godot/imported/wallpaper.png-3d6b83f93560a71b9e94caf307ea6e6f.ctex"
+uid="uid://ggop30d8jgfg"
+path="res://.godot/imported/suit_diamonds.png-0480b1396eaa0fa9bf823b49367c7522.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://main/computer_ui/textures/wallpaper.png"
-dest_files=["res://.godot/imported/wallpaper.png-3d6b83f93560a71b9e94caf307ea6e6f.ctex"]
+source_file="res://main/blackjack_ui/textures/suit_diamonds.png"
+dest_files=["res://.godot/imported/suit_diamonds.png-0480b1396eaa0fa9bf823b49367c7522.ctex"]
 
 [params]
 

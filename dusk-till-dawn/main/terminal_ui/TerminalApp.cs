@@ -4,7 +4,7 @@ using Godot;
 
 // Terminal window on the desk computer: the player types shell commands, the game answers them.
 // Fixes a DDoS by SSHing into the flooded Server and turning on its traffic filter.
-// Styled like a sysadmin's own setup: Catppuccin Mocha, a two-line starship prompt, fish highlighting.
+// Styled like a sysadmin's own setup: a warm dark palette, a two-line starship prompt, fish highlighting.
 public partial class TerminalApp : Control
 {
     // A real terminal keeps a long scrollback; this one keeps enough to reread the last commands.
@@ -44,7 +44,6 @@ public partial class TerminalApp : Control
         _input = GetNode<TextEdit>("Body/Lines/InputLine/Input");
         _tab = GetNode<Label>("TitleBar/Tabs/Tab");
         _busy = GetNode<Label>("Body/Lines/Busy");
-        _busy.SelfModulate = UiMotion.LossTint;
 
         var close = GetNode<Godot.Button>("TitleBar/Close");
         close.Pressed += () =>
@@ -94,7 +93,7 @@ public partial class TerminalApp : Control
         var bbcode = new List<string>();
         foreach (TerminalLine line in lines)
         {
-            bbcode.Add($"[color={Mocha.Hex(ToneColor(line.Tone))}]{ShellHighlighter.Escape(line.Text)}[/color]");
+            bbcode.Add($"[color={ShellHighlighter.Hex(ToneColor(line.Tone))}]{ShellHighlighter.Escape(line.Text)}[/color]");
         }
 
         AddLines(bbcode);
@@ -104,10 +103,10 @@ public partial class TerminalApp : Control
     public void SetPrompt(string? server, bool lastFailed)
     {
         string host = server ?? "desk";
-        string via = server == null ? "" : $" [color={Mocha.Hex(Mocha.Overlay1)}]via[/color] [b][color={Mocha.Hex(Mocha.Teal)}]ssh[/color][/b]";
-        _promptInfo.Text = $"[b][color={Mocha.Hex(Mocha.Lavender)}]~[/color][/b] [color={Mocha.Hex(Mocha.Overlay1)}]on[/color] "
-            + $"[b][color={Mocha.Hex(Mocha.Peach)}]{host}[/color][/b]{via}";
-        _promptSymbol.AddThemeColorOverride("font_color", lastFailed ? Mocha.Red : Mocha.Green);
+        string via = server == null ? "" : $" [color={ShellHighlighter.Hex(UiTheme.TerminalColor("muted"))}]via[/color] [b][color={ShellHighlighter.Hex(UiTheme.TerminalColor("option"))}]ssh[/color][/b]";
+        _promptInfo.Text = $"[b][color={ShellHighlighter.Hex(UiTheme.TerminalColor("path"))}]~[/color][/b] [color={ShellHighlighter.Hex(UiTheme.TerminalColor("muted"))}]on[/color] "
+            + $"[b][color={ShellHighlighter.Hex(UiTheme.TerminalColor("host"))}]{host}[/color][/b]{via}";
+        _promptSymbol.ThemeTypeVariation = lastFailed ? "TerminalSymbolFailed" : "TerminalSymbol";
         _tab.Text = server == null ? " 1  sysadmin@desk " : $" 1  admin@{server} ";
     }
 
@@ -251,17 +250,17 @@ public partial class TerminalApp : Control
     private string SymbolColor()
     {
         Color color = _promptSymbol.GetThemeColor("font_color");
-        return Mocha.Hex(color);
+        return ShellHighlighter.Hex(color);
     }
 
     private static Color ToneColor(TerminalTone tone)
     {
         return tone switch
         {
-            TerminalTone.Success => Mocha.Green,
-            TerminalTone.Error => Mocha.Red,
-            TerminalTone.Muted => Mocha.Overlay1,
-            _ => Mocha.Text,
+            TerminalTone.Success => UiTheme.TerminalColor("good"),
+            TerminalTone.Error => UiTheme.TerminalColor("bad"),
+            TerminalTone.Muted => UiTheme.TerminalColor("muted"),
+            _ => UiTheme.TerminalColor("text"),
         };
     }
 

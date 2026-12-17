@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/blackjack_ui/BlackjackApp.cs" id="1_blackjack"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
+[ext_resource type="Texture2D" path="res://main/blackjack_ui/textures/suit_clubs.png" id="clubs"]
+[ext_resource type="Texture2D" path="res://main/blackjack_ui/textures/suit_diamonds.png" id="diamonds"]
+[ext_resource type="Texture2D" path="res://main/blackjack_ui/textures/suit_hearts.png" id="hearts"]
+[ext_resource type="Texture2D" path="res://main/blackjack_ui/textures/suit_spades.png" id="spades"]
+
+[node name="BlackjackApp" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchor_left = 0.13
+anchor_top = 0.09
+anchor_right = 0.97
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_blackjack")
+Clubs = ExtResource("clubs")
+Diamonds = ExtResource("diamonds")
+Hearts = ExtResource("hearts")
+Spades = ExtResource("spades")
+
+[node name="Window" type="Panel" parent="."]
+theme_type_variation = &"AppWindow"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleBar" type="Panel" parent="."]
+theme_type_variation = &"TitleBar"
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 38.0
+grow_horizontal = 2
+
+[node name="Title" type="Label" parent="TitleBar"]
+theme_type_variation = &"TitleBarLabel"
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = 320.0
+grow_vertical = 2
+text = "Blackjack"
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="TitleBar"]
+theme_type_variation = &"CloseButton"
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -34.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 0
+text = "X"
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 38.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Table" type="PanelContainer" parent="Body"]
+theme_type_variation = &"Felt"
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Body/Table"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="HandsLeft" type="Label" parent="Body/Table/Rows"]
+theme_type_variation = &"FeltLabel"
+layout_mode = 2
+text = "Stake: 100 points per hand"
+horizontal_alignment = 1
+
+[node name="DealerHand" type="Label" parent="Body/Table/Rows"]
+theme_type_variation = &"FeltLabel"
+layout_mode = 2
+text = "Dealer"
+horizontal_alignment = 1
+
+[node name="DealerCards" type="HBoxContainer" parent="Body/Table/Rows"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ResultCard" type="PanelContainer" parent="Body/Table/Rows"]
+theme_type_variation = &"Card"
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Result" type="Label" parent="Body/Table/Rows/ResultCard"]
+theme_type_variation = &"ValueLabel"
+layout_mode = 2
+text = "Win +100 or lose -100 points"
+horizontal_alignment = 1
+
+[node name="PlayerCards" type="HBoxContainer" parent="Body/Table/Rows"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PlayerHand" type="Label" parent="Body/Table/Rows"]
+theme_type_variation = &"FeltLabel"
+layout_mode = 2
+text = "You"
+horizontal_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Body/Table/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Deal" type="Button" parent="Body/Table/Rows/Actions"]
+layout_mode = 2
+focus_mode = 0
+text = "Deal"
+
+[node name="Hit" type="Button" parent="Body/Table/Rows/Actions"]
+layout_mode = 2
+focus_mode = 0
+text = "Hit"
+
+[node name="Stand" type="Button" parent="Body/Table/Rows/Actions"]
+layout_mode = 2
+focus_mode = 0
+text = "Stand"
+
+[node name="BlockReveal" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_reveal")
+Columns = 16

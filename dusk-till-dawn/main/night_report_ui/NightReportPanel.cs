@@ -8,8 +8,6 @@ public partial class NightReportPanel : CanvasLayer
 
     [Export] public float OpenDuration = 0.45f;
     [Export] public float RevealDuration = 0.6f;
-    [Export] public Color SurvivedColor = new(0.45f, 0.85f, 0.45f);
-    [Export] public Color LostColor = new(0.9f, 0.35f, 0.3f);
 
     private Control _panel = null!;
     private BlockReveal _reveal = null!;
@@ -46,7 +44,7 @@ public partial class NightReportPanel : CanvasLayer
     public void ShowReport(NightReport report)
     {
         _title.Text = report.Survived ? "Night report" : "Night lost";
-        _title.Modulate = report.Survived ? SurvivedColor : LostColor;
+        _title.ThemeTypeVariation = report.Survived ? "GoodTitle" : "BadTitle";
         _slaValue.Text = $"{report.SlaLeft:0} %";
         _solvedValue.Text = report.Solved.ToString();
         _failedValue.Text = report.Failed.ToString();

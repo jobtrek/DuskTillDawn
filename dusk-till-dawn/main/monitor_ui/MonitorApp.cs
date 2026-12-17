@@ -20,14 +20,6 @@ public partial class MonitorApp : Control
     [Export] public float OpenDuration = 0.25f;
     [Export] public float RevealDuration = 0.5f;
 
-    private static readonly Color Track = new(1f, 1f, 1f, 0.08f);
-    private static readonly Color Green = new(0.45f, 0.85f, 0.45f);
-    private static readonly Color Orange = new(0.95f, 0.65f, 0.25f);
-    private static readonly Color Red = new(0.95f, 0.4f, 0.35f);
-    private static readonly Color Muted = new(1f, 1f, 1f, 0.55f);
-    private static readonly Color TabNormal = new(1f, 1f, 1f, 0.06f);
-    private static readonly Color TabSelected = new(0.32f, 0.47f, 0.75f, 0.35f);
-
     private readonly Dictionary<Metric, Row> _rows = new();
     private readonly Dictionary<string, ServerRow> _serverRows = new();
     private readonly List<(Godot.Button Tab, Control Page)> _tabs = new();
@@ -51,7 +43,7 @@ public partial class MonitorApp : Control
         AddRow(Metric.Disk, "Disk", "%");
         AddRow(Metric.Sla, "SLA", "%");
 
-        _servers.AddChild(MakeServerLine("SERVER", "STATUS", "CLIENTS", "LOAD", Muted).Line);
+        _servers.AddChild(MakeServerLine("SERVER", "STATUS", "CLIENTS", "LOAD", "SoftLabel").Line);
 
         var tabs = GetNode<HBoxContainer>("Body/Pages/Tabs");
         AddTab(tabs, "Metrics", _list);
@@ -86,11 +78,10 @@ public partial class MonitorApp : Control
         var row = _rows[metric];
         danger = Mathf.Clamp(danger, 0f, 1f);
 
-        var color = DangerColor(danger);
         row.Value.Text = $"{value:0} {row.Unit}";
-        row.Value.Modulate = color;
+        row.Value.AddThemeColorOverride("font_color", DangerInk(danger));
         row.Fill.AnchorRight = danger;
-        row.Fill.Color = color;
+        row.Fill.Color = DangerColor(danger);
     }
 
     // Each danger (0..1) is one sample of the last in-game hours, oldest first, drawn in the bar's colours.
@@ -105,33 +96,43 @@ public partial class MonitorApp : Control
         {
             if (!_serverRows.TryGetValue(server.Name, out var row))
             {
-                var made = MakeServerLine(server.Name, "", "", "", Colors.White);
+                var made = MakeServerLine(server.Name, "", "", "", "");
                 _servers.AddChild(made.Line);
                 row = made.Row;
                 _serverRows[server.Name] = row;
             }
 
-            var color = server.Status switch
+            string color = server.Status switch
             {
-                ServerHealth.Down => Red,
-                ServerHealth.Warn => Orange,
-                _ => Green,
+                ServerHealth.Down => "bad_ink",
+                ServerHealth.Warn => "warn_ink",
+                _ => "good_ink",
             };
-            row.Status.Text = $"● {server.Status.ToString().ToUpperInvariant()}";
-            row.Status.Modulate = color;
+            row.Status.Text = server.Status.ToString().ToUpperInvariant();
+            row.Status.AddThemeColorOverride("font_color", UiTheme.Color(color));
             row.Clients.Text = string.Join(", ", server.Clients);
             row.Load.Text = server.Status == ServerHealth.Down ? "—" : $"{server.Load * 100:0} %";
-            row.Load.Modulate = server.Load > 1 ? Red : Colors.White;
+            row.Load.AddThemeColorOverride("font_color", UiTheme.Color(server.Load > 1 ? "bad_ink" : "ink"));
         }
     }
 
     private static Color DangerColor(float t)
     {
-        if (t < 0.5f)
-        {
-            return Green.Lerp(Orange, t * 2f);
-        }
-        return Orange.Lerp(Red, (t - 0.5f) * 2f);
+        return Blend(t, "good", "warn", "bad");
+    }
+
+    // Text needs darker shades than the bars to stay readable on the window.
+    private static Color DangerInk(float t)
+    {
+        return Blend(t, "good_ink", "warn_ink", "bad_ink");
+    }
+
+    private static Color Blend(float t, string good, string warn, string bad)
+    {
+        Color middle = UiTheme.Color(warn);
+        return t < 0.5f
+            ? UiTheme.Color(good).Lerp(middle, t * 2f)
+            : middle.Lerp(UiTheme.Color(bad), (t - 0.5f) * 2f);
     }
 
     private void AddRow(Metric metric, string name, string unit)
@@ -140,19 +141,19 @@ public partial class MonitorApp : Control
         line.AddThemeConstantOverride("separation", 10);
         line.SizeFlagsVertical = SizeFlags.ExpandFill;
 
-        var label = MakeLabel(name, 14);
-        label.CustomMinimumSize = new Vector2(70, 0);
+        var label = MakeLabel(name);
+        label.CustomMinimumSize = new Vector2(80, 0);
         line.AddChild(label);
 
         var bar = new ColorRect
         {
-            Color = Track,
+            Color = UiTheme.Color("bar_empty"),
             CustomMinimumSize = new Vector2(0, 14),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        var fill = new ColorRect { Color = Green, MouseFilter = MouseFilterEnum.Ignore };
+        var fill = new ColorRect { Color = UiTheme.Color("good"), MouseFilter = MouseFilterEnum.Ignore };
         bar.AddChild(fill);
         fill.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         fill.AnchorRight = 0f;
@@ -166,7 +167,7 @@ public partial class MonitorApp : Control
         };
         line.AddChild(graph);
 
-        var value = MakeLabel("", 14);
+        var value = MakeLabel("");
         value.CustomMinimumSize = new Vector2(64, 0);
         value.HorizontalAlignment = HorizontalAlignment.Right;
         line.AddChild(value);
@@ -176,26 +177,26 @@ public partial class MonitorApp : Control
     }
 
     private static (HBoxContainer Line, ServerRow Row) MakeServerLine(
-        string name, string status, string clients, string load, Color color)
+        string name, string status, string clients, string load, StringName variation)
     {
         var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         line.AddThemeConstantOverride("separation", 10);
 
-        var nameLabel = MakeLabel(name, 14);
-        nameLabel.CustomMinimumSize = new Vector2(70, 0);
-        var statusLabel = MakeLabel(status, 14);
-        statusLabel.CustomMinimumSize = new Vector2(70, 0);
-        var clientsLabel = MakeLabel(clients, 14);
+        var nameLabel = MakeLabel(name);
+        nameLabel.CustomMinimumSize = new Vector2(80, 0);
+        var statusLabel = MakeLabel(status);
+        statusLabel.CustomMinimumSize = new Vector2(80, 0);
+        var clientsLabel = MakeLabel(clients);
         clientsLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         clientsLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         clientsLabel.ClipText = true;
-        var loadLabel = MakeLabel(load, 14);
+        var loadLabel = MakeLabel(load);
         loadLabel.CustomMinimumSize = new Vector2(50, 0);
         loadLabel.HorizontalAlignment = HorizontalAlignment.Right;
 
         foreach (var label in new[] { nameLabel, statusLabel, clientsLabel, loadLabel })
         {
-            label.Modulate = color;
+            label.ThemeTypeVariation = variation;
             line.AddChild(label);
         }
         return (line, new ServerRow(statusLabel, clientsLabel, loadLabel));
@@ -206,11 +207,8 @@ public partial class MonitorApp : Control
         var tab = new Godot.Button
         {
             Text = text,
-            CustomMinimumSize = new Vector2(90, 24),
             FocusMode = FocusModeEnum.None,
         };
-        tab.AddThemeFontSizeOverride("font_size", 13);
-        tab.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
         tab.Pressed += () => SelectTab(page);
         UiMotion.AddHover(tab);
         tabs.AddChild(tab);
@@ -223,24 +221,18 @@ public partial class MonitorApp : Control
         {
             bool selected = tabPage == page;
             tabPage.Visible = selected;
-            var box = new StyleBoxFlat { BgColor = selected ? TabSelected : TabNormal };
-            foreach (var state in new[] { "normal", "hover", "pressed" })
-            {
-                tab.AddThemeStyleboxOverride(state, box);
-            }
+            tab.ThemeTypeVariation = selected ? "TabButtonSelected" : "TabButton";
         }
     }
 
-    private static Label MakeLabel(string text, int size)
+    private static Label MakeLabel(string text)
     {
-        var label = new Label
+        return new Label
         {
             Text = text,
             VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        label.AddThemeFontSizeOverride("font_size", size);
-        return label;
     }
 
     private void PlayOpen()

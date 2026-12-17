@@ -2,13 +2,13 @@
 
 Part of the [GUI guide](README.md). Read the component's `.tscn`, its scripts, and its `textures/` folder, then apply every check below. Done when each check has a verdict: **pass**, **fail** (with `file:line` and the fix), or **n/a** (with the reason, e.g. "small element, no reveal").
 
-## Look ([look.md](look.md))
+## Look ([look.md](look.md), [theme.md](theme.md))
 
 1. Root has `texture_filter = 1`.
 2. Every texture is tiny pixel art (open the PNGs: icons ~16×16, frames ~48×48, backgrounds ~160×90).
-3. Content sits in a pixel-art frame (`NinePatchRect`, 16px margins) or, for small elements, a small frame or dark fill. A plain `StyleBoxFlat` border counts as a fail on full panels.
-4. Colours match the palette: fills `Color(0.06, 0.06, 0.08)`, white text, accents from the content.
-5. Text is 13 or 14, white or 55% white, shadowed (2px black) on pictures and the 3D world.
+3. Content sits in the theme frame: `BigFrame` for full panels, a plain `PanelContainer` for small elements. A copied `StyleBoxFlat` border counts as a fail on full panels.
+4. Colours come from the theme: no `Color(...)`, `theme_override_colors` or `StyleBox` in the scene or script, except particles and 3D.
+5. Text uses the theme font, never below 16, timers 20 or more. Text straight on the 3D world uses `WorldLabel`.
 
 ## Motion ([motion.md](motion.md))
 
@@ -23,7 +23,7 @@ Part of the [GUI guide](README.md). Read the component's `.tscn`, its scripts, a
 11. Panels are sized with anchors in percent; pixel offsets only for inner details.
 12. Overlays (reveal, glows, vignettes) have `mouse_filter = Ignore`.
 13. Actions leave the component only as `[Signal]`s; the component never hides itself or touches game state.
-14. Shared pieces (`BlockReveal`, `frame.png`, `UiMotion`, `action_button.tres`) are referenced, not copied. A second user of a piece still living in `computer_ui/` is a fail: move it to `main/`.
+14. Shared pieces (`BlockReveal`, `UiMotion`, the theme variations) are referenced, not copied. A second user of a piece still living in `computer_ui/` is a fail: move it to `main/`.
 15. Coexists with the other UI ([coexist.md](coexist.md)): every component that can be visible at the same time is named, and space, stacking, input and meaning each pass against it.
 
 ## Code

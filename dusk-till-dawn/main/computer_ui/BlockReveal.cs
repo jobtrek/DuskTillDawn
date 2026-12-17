@@ -7,7 +7,6 @@ using Godot;
 public partial class BlockReveal : Control
 {
     [Export] public int Columns = 24;
-    [Export] public Color BlockColor = new(0.05f, 0.06f, 0.1f);
 
     private float _progress = 1f;
 
@@ -35,6 +34,7 @@ public partial class BlockReveal : Control
             return;
         }
 
+        Color blockColor = UiTheme.Color("reveal");
         float cell = Size.X / Columns;
         int rows = Mathf.CeilToInt(Size.Y / cell);
         var centre = new Vector2(Columns, rows) / 2f;
@@ -52,7 +52,7 @@ public partial class BlockReveal : Control
                     continue;
                 }
 
-                var shade = BlockColor.Lightened(noise * 0.12f);
+                var shade = blockColor.Lightened(noise * 0.12f);
                 DrawRect(new Rect2(x * cell, y * cell, cell + 1f, cell + 1f), shade);
             }
         }

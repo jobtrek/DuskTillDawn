@@ -148,7 +148,7 @@ At 08:00 after night 5 a "You won the run" panel shows the nights survived and t
 
 ### Points and shop
 
-- Points per solved incident (see data file) plus **+200** for surviving the night plus **+1 per SLA %** left.
+- Points per solved incident (see data file) plus **+100 per won** and **−100 per lost Blackjack hand** (section 10) plus **+200** for surviving the night plus **+1 per SLA %** left.
 - Shop opens after every night. Items are the counter-upgrades from the table in section 8. The shop is an app on the computer: purchases only during the day (08:00–20:00), read-only at night. No limit per day.
 - Rule: each counter-upgrade has two levels. Level 1 makes its incident easier; level 2 (needs level 1) stops it from starting again in the run. The shop explains the lesson either way.
   Example: after buying RAID level 2, a broken disk can no longer happen, and the shop explains why.
@@ -177,7 +177,7 @@ Same rules, but the spawn rate keeps rising every hour of play and nights never 
 
 ## 10. The computer
 
-Four apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
+Five apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
 
 | App | v1 content |
 |---|---|
@@ -185,6 +185,7 @@ Four apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
 | **Mail** | Warnings for each incident, tech news (flavor + hints), phishing mails. "Report phishing" on every mail. |
 | **Admin console** | Fix actions for incidents #1–#4 (certificates, firewall, packages, updates) |
 | **AI helper** | Our own character (not a real brand). Gives a hint when the player has been stuck for 60 s. Never solves it for them. |
+| **Blackjack** | Extra game while waiting for Incidents: blackjack against the dealer (Deal, Hit, Stand; face cards 10, Ace 11 or 1; over 21 loses; the dealer draws below 17; no split, no double). No limit on hands per night. Incidents keep running while the player plays. A fresh 52-card deck each hand, shuffled with Fisher–Yates from a CSPRNG. A won hand gives **100 points**, a lost hand costs **100 points** (the total never goes below 0), a push gives nothing. |
 
 ## 11. Parked ideas (not in v1)
 

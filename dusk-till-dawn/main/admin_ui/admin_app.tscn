@@ -2,25 +2,6 @@
 
 [ext_resource type="Script" path="res://main/admin_ui/AdminApp.cs" id="1_admin"]
 [ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
-[ext_resource type="StyleBoxFlat" path="res://main/action_button.tres" id="3_button"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
-bg_color = Color(0.06, 0.06, 0.08, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.47, 0.75, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close"]
-bg_color = Color(0.75, 0.25, 0.25, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
-bg_color = Color(0.32, 0.47, 0.75, 0.35)
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
 
 [node name="AdminApp" type="Control"]
 texture_filter = 1
@@ -34,50 +15,47 @@ grow_vertical = 2
 script = ExtResource("1_admin")
 
 [node name="Window" type="Panel" parent="."]
+theme_type_variation = &"AppWindow"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_window")
 
-[node name="TitleBar" type="ColorRect" parent="."]
+[node name="TitleBar" type="Panel" parent="."]
+theme_type_variation = &"TitleBar"
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 26.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 38.0
 grow_horizontal = 2
-color = Color(0.32, 0.47, 0.75, 1)
 
 [node name="Title" type="Label" parent="TitleBar"]
+theme_type_variation = &"TitleBarLabel"
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_right = 160.0
+offset_right = 320.0
 grow_vertical = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 14
 text = "Admin"
 vertical_alignment = 1
 
 [node name="Close" type="Button" parent="TitleBar"]
+theme_type_variation = &"CloseButton"
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -26.0
+offset_left = -34.0
 grow_horizontal = 0
 grow_vertical = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_close")
-theme_override_styles/hover = SubResource("StyleBoxFlat_close")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_close")
 text = "X"
 
 [node name="Body" type="HBoxContainer" parent="."]
@@ -85,10 +63,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 2.0
-offset_top = 26.0
-offset_right = -2.0
-offset_bottom = -2.0
+offset_left = 4.0
+offset_top = 38.0
+offset_right = -4.0
+offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
@@ -99,15 +77,13 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.33
 
 [node name="Certificates" type="Label" parent="Body/Tabs"]
+theme_type_variation = &"SideTab"
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
 text = "Certificates"
 
 [node name="Power" type="Label" parent="Body/Tabs"]
+theme_type_variation = &"SideTab"
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
 text = "Power"
 
 [node name="Panel" type="MarginContainer" parent="Body"]
@@ -123,9 +99,9 @@ layout_mode = 2
 theme_override_constants/separation = 24
 
 [node name="Busy" type="Label" parent="Body/Panel/Sections"]
+theme_type_variation = &"BadLabel"
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "Wrong action: busy 5 s"
 
 [node name="Certificates" type="VBoxContainer" parent="Body/Panel/Sections"]
@@ -134,27 +110,18 @@ theme_override_constants/separation = 12
 
 [node name="Status" type="Label" parent="Body/Panel/Sections/Certificates"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "shop.example: expires in 30 d"
 
 [node name="RenewCertificate" type="Button" parent="Body/Panel/Sections/Certificates"]
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = ExtResource("3_button")
-theme_override_styles/hover = ExtResource("3_button")
-theme_override_styles/pressed = ExtResource("3_button")
 text = "Renew"
 
 [node name="ReloadWebServer" type="Button" parent="Body/Panel/Sections/Certificates"]
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = ExtResource("3_button")
-theme_override_styles/hover = ExtResource("3_button")
-theme_override_styles/pressed = ExtResource("3_button")
 text = "Reload web server"
 
 [node name="Power" type="VBoxContainer" parent="Body/Panel/Sections"]
@@ -163,37 +130,24 @@ theme_override_constants/separation = 12
 
 [node name="Status" type="Label" parent="Body/Panel/Sections/Power"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "Battery 100 %"
 
 [node name="CutFaultyCircuit" type="Button" parent="Body/Panel/Sections/Power"]
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = ExtResource("3_button")
-theme_override_styles/hover = ExtResource("3_button")
-theme_override_styles/pressed = ExtResource("3_button")
 text = "Cut power to faulty circuit"
 
 [node name="EcoMode" type="Button" parent="Body/Panel/Sections/Power"]
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = ExtResource("3_button")
-theme_override_styles/hover = ExtResource("3_button")
-theme_override_styles/pressed = ExtResource("3_button")
 text = "Eco Mode"
 
 [node name="GracefulShutdown" type="Button" parent="Body/Panel/Sections/Power"]
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = ExtResource("3_button")
-theme_override_styles/hover = ExtResource("3_button")
-theme_override_styles/pressed = ExtResource("3_button")
 text = "Graceful shutdown"
 
 [node name="BlockReveal" type="Control" parent="."]
