@@ -8,6 +8,13 @@ Numbers are starting values; the full tables (fix steps, upgrades, nights) are i
 - Day 08:00 → 20:00, SLA frozen. Implemented in `game-core/GameState.cs`.
 - At 20:00 the next night starts: SLA 100, inbox empty, 0 failures, open incidents dropped. Points and upgrades kept. `game-core/Night/Run.cs`.
 
+Phases (`Run.Phase` decides, `Run.Tick` ticks only what the phase allows):
+
+- Tutorial: clock held at 20:00, no weather, mail or SLA drain. Guided Incident, Busy and server room run; nothing spawns.
+- Night: everything runs (clock, weather, mail, Incidents, faults, lightning damage, server room, SLA drain).
+- Day: clock and weather run (lightning flashes, damages nothing). Busy and a started server reboot finish; battery and heat frozen. No Incident starts, no mail, no SLA.
+- Lost (SLA 0 or too many failures): nothing runs.
+
 ## Simulation: 5 values
 
 | Value | Range | Key rule |
