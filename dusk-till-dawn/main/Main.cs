@@ -481,7 +481,7 @@ public partial class Main : Node3D
         else if (key.Keycode == Key.F10 && key.ShiftPressed)
         {
             _state.Tutorial.Skip();
-            _state.Tick(double.MaxValue);
+            _state.Tick(_state.RealSecondsUntilMorning);
         }
 
         ShowStateAndPauseIfGameEnded();
