@@ -4,6 +4,8 @@ using Godot;
 // The end-of-shift summary. Main decides when it shows; the panel only displays a report.
 public partial class NightReportPanel : CanvasLayer
 {
+    [Signal] public delegate void MainMenuPressedEventHandler();
+
     [Export] public float OpenDuration = 0.45f;
     [Export] public float RevealDuration = 0.6f;
 
@@ -14,6 +16,7 @@ public partial class NightReportPanel : CanvasLayer
     private Label _solvedValue = null!;
     private Label _failedValue = null!;
     private Label _pointsValue = null!;
+    private Button _mainMenu = null!;
     private Tween? _openTween;
 
     public override void _Ready()
@@ -25,6 +28,9 @@ public partial class NightReportPanel : CanvasLayer
         _solvedValue = GetNode<Label>("%SolvedValue");
         _failedValue = GetNode<Label>("%FailedValue");
         _pointsValue = GetNode<Label>("%PointsValue");
+        _mainMenu = GetNode<Button>("%MainMenu");
+        _mainMenu.Pressed += () => EmitSignal(SignalName.MainMenuPressed);
+        UiMotion.AddHover(_mainMenu);
 
         VisibilityChanged += () =>
         {
@@ -43,6 +49,12 @@ public partial class NightReportPanel : CanvasLayer
         _solvedValue.Text = report.Solved.ToString();
         _failedValue.Text = report.Failed.ToString();
         _pointsValue.Text = report.PointsEarned >= 0 ? $"+{report.PointsEarned}" : report.PointsEarned.ToString();
+    }
+
+    // A lost night ends the run, so its report is the way back to the main menu.
+    public void ShowMainMenu(bool show)
+    {
+        _mainMenu.Visible = show;
     }
 
     private void PlayOpen()

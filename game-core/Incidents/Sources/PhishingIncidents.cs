@@ -13,7 +13,7 @@ public sealed class PhishingIncidents
     private readonly GameState _state;
     private readonly Game _game;
     private readonly Dictionary<int, PhishingEmail> _byMail = [];
-    private readonly int _maxPerNight;
+    private int _maxPerNight;
     private int _launched;
 
     public PhishingIncidents(GameState state, Game game, int maxPerNight)
@@ -59,8 +59,10 @@ public sealed class PhishingIncidents
         _launched++;
     }
 
-    internal void StartNight()
+    internal void StartNight(int maxPerNight)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(maxPerNight);
+        _maxPerNight = maxPerNight;
         _launched = 0;
         // Mail ids start again at 1 each night, so an old mail id must not point to last night's incident.
         _byMail.Clear();

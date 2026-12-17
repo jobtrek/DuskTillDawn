@@ -40,7 +40,7 @@ public sealed class IncidentSpawner
         _lastEndedAt = new double[kinds.Length];
     }
 
-    public double IntervalSeconds { get; }
+    public double IntervalSeconds { get; private set; }
 
     public void Tick(double seconds)
     {
@@ -101,8 +101,10 @@ public sealed class IncidentSpawner
     }
 
     // A new night starts without the last night's incidents, so none of them holds its kind back.
-    internal void StartNight()
+    internal void StartNight(double intervalSeconds)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(intervalSeconds);
+        IntervalSeconds = intervalSeconds;
         Array.Clear(_lastOfKind);
         Array.Clear(_lastEndedAt);
         _elapsedSeconds = 0;
