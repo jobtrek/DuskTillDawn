@@ -473,11 +473,11 @@ public partial class Main : Node3D
         {
             RepairAllIncidents();
         }
-        else if (key.Keycode == Key.F9)
+        else if (key.Keycode == Key.F9 && key.ShiftPressed)
         {
             _state.DrainSla(_state.Sla);
         }
-        else if (key.Keycode == Key.F10)
+        else if (key.Keycode == Key.F10 && key.ShiftPressed)
         {
             _state.Tutorial.Skip();
             _state.Tick(double.MaxValue);
