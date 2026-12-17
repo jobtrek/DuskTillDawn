@@ -74,6 +74,9 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     /// <summary>Real seconds since 08:00 (0 while the night is still running).</summary>
     public double RealSecondsSinceNightEnded => Math.Max(_elapsedRealSeconds - RealSecondsPerNight, 0);
 
+    // Time left in the night; 0 once 08:00 has passed and the Day is running.
+    public double RealSecondsUntilMorning => Math.Max(RealSecondsPerNight - _elapsedRealSeconds, 0);
+
     /// <summary>Hour of the day from 0 (inclusive) to 24 (exclusive), with fractions.</summary>
     public double HourOfDay =>
         (NightStartInMinutes / 60.0 + _elapsedRealSeconds / GameClock.RealSecondsPerInGameHour) % DayLengthInGameHours;
