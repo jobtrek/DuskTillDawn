@@ -11,6 +11,7 @@ public partial class MailController : Node
     private PhishingIncidents _phishing = null!;
     private Hud _hud = null!;
     private ComputerMenu _menu = null!;
+    private Run _run = null!;
 
     public override void _Ready()
     {
@@ -18,6 +19,7 @@ public partial class MailController : Node
         var main = (global::Main)GetTree().CurrentScene;
         _state = main.State;
         _phishing = main.Phishing;
+        _run = main.Run;
         _hud = main.GetNode<Hud>("Hud");
 
         var menu = GetParent<ComputerMenu>();
@@ -61,15 +63,23 @@ public partial class MailController : Node
         _app.CloseRequested += () => _app.Hide();
 
         _state.MailReceived += OnMailReceived;
+        _run.NightStarted += OnNightStarted;
     }
 
     public override void _ExitTree()
     {
         _state.MailReceived -= OnMailReceived;
+        _run.NightStarted -= OnNightStarted;
     }
 
     private void OnMailReceived(Mail mail)
     {
+        Refresh();
+    }
+
+    private void OnNightStarted(int night)
+    {
+        _app.ClearNight();
         Refresh();
     }
 
