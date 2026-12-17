@@ -143,6 +143,17 @@ public sealed class ServerRoom
         UpdateStatus(realSeconds);
     }
 
+    // During the Day the battery and the heat stay as the night left them; only a reboot already started finishes.
+    public void TickReboot(double realSeconds)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
+
+        if (Status == ServerStatus.Rebooting)
+        {
+            CountDownReboot(realSeconds);
+        }
+    }
+
     public bool TryTurnOnEcoMode()
     {
         if (!CanTurnOnEcoMode)
@@ -284,13 +295,17 @@ public sealed class ServerRoom
 
                 break;
             case ServerStatus.Rebooting:
-                _secondsLeft -= realSeconds;
-                if (_secondsLeft <= 0)
-                {
-                    Status = ServerStatus.Running;
-                }
-
+                CountDownReboot(realSeconds);
                 break;
+        }
+    }
+
+    private void CountDownReboot(double realSeconds)
+    {
+        _secondsLeft -= realSeconds;
+        if (_secondsLeft <= 0)
+        {
+            Status = ServerStatus.Running;
         }
     }
 

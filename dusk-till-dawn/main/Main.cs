@@ -42,15 +42,15 @@ public partial class Main : Node3D
     {
         _state = new GameState(playTutorial: true);
         _game = new Game(_state.Player, _state.Upgrades);
-        _lightningDamage = new LightningDamage(_state.Weather, _game, _state.SolarPanels, new Random());
+        _lightningDamage = new LightningDamage(_game, _state.SolarPanels, new Random());
         _game.IncidentSucceeded += incident => _state.RestoreSla(incident.SlaRestoredOnSuccess);
         _game.IncidentLaunched += _state.ReceiveWarning;
         NightPlan plan = NightPlan.For(NightPlan.FirstNight, _state.Servers);
         Phishing = new PhishingIncidents(_state, _game, plan.FakeEmails);
         _incidents = new IncidentPool(plan.Kinds);
         _spawner = new IncidentSpawner(_game, plan.SpawnIntervalSeconds, () => _incidents.PickRandom());
-        _run = new Run(_state, _game, Phishing, _spawner, _incidents);
         _faultRisk = new ElectricalFaultRisk(_game);
+        _run = new Run(_state, _game, Phishing, _spawner, _incidents, _faultRisk, _lightningDamage);
         _state.ServerRoom.StartNight();
     }
 
@@ -208,28 +208,13 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         double seconds = delta * _clockSpeed;
-        _state.Tick(seconds);
-        StartNextNightAtEndOfDay();
-        // Incidents only happen at night: from 08:00 they neither start, nor run out, nor cost points.
-        if (_state.Status == NightStatus.Running)
+        int night = _run.Night;
+        _run.Tick(seconds);
+        ResetNightRecordsOnNewNight(night);
+        if (_run.Phase is GamePhase.Night or GamePhase.Tutorial)
         {
-            _game.Tick(seconds);
-            _state.ServerRoom.Tick(seconds, _state.HourOfDay, _game, _state.SolarPanels.Output(_game.BrokenPanels));
-            // After the room tick, so a Recovering Incident sees this frame's heat and server status.
-            _game.FinishRecovered(_state.ServerRoom);
-            // No random fault while the tutorial holds the night: the player is still learning.
-            if (!_state.Tutorial.IsRunning)
-            {
-                _faultRisk.Tick(seconds, _state.ServerRoom.PowerDraw);
-            }
             _nightLog.Sample(_state);
-            // The night waits for the tutorial: no spawned Incident until the points popup closes.
-            if (!_state.Tutorial.IsRunning)
-            {
-                _spawner.Tick(seconds);
-            }
         }
-        _state.DrainSlaOverTime(_game.SlaDrainPerMinute + _state.ServerRoom.SlaDrainPerMinute, seconds);
         UpdateSun();
         UpdateMoon();
         _rain.ShowWeather(_state.Weather);
@@ -481,18 +466,19 @@ public partial class Main : Node3D
         else if (key.Keycode == Key.F10 && key.ShiftPressed)
         {
             _state.Tutorial.Skip();
-            _state.Tick(_state.RealSecondsUntilMorning);
+            if (_run.Phase == GamePhase.Night)
+            {
+                _state.TickNight(_state.RealSecondsUntilMorning);
+            }
         }
 
         ShowStateAndPauseIfGameEnded();
     }
 
     // The night report and night log belong to one night, so a new night starts them over.
-    private void StartNextNightAtEndOfDay()
+    private void ResetNightRecordsOnNewNight(int nightBeforeTick)
     {
-        int night = _run.Night;
-        _run.Tick();
-        if (_run.Night == night)
+        if (_run.Night == nightBeforeTick)
         {
             return;
         }
@@ -504,7 +490,7 @@ public partial class Main : Node3D
 
     private void ShowStateAndPauseIfGameEnded()
     {
-        _hud.ShowState(_state, _game, _run.Night);
+        _hud.ShowState(_state, _game, _run.Phase, _run.Night);
         WriteNightLogOnce();
         GetTree().Paused = NightEnded();
         ShowNightReport();

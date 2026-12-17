@@ -22,7 +22,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(50);
+        state.TickNight(50);
 
         Assert.Equal("21:00", state.ClockText);
     }
@@ -32,7 +32,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(50 * 4.5);
+        state.TickNight(50 * 4.5);
 
         Assert.Equal("00:30", state.ClockText);
     }
@@ -42,7 +42,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(RealSecondsPerNight - 1);
+        state.TickNight(RealSecondsPerNight - 1);
 
         Assert.Equal(NightStatus.Running, state.Status);
     }
@@ -52,7 +52,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(RealSecondsPerNight);
+        state.TickNight(RealSecondsPerNight);
 
         Assert.Equal("08:00", state.ClockText);
         Assert.Equal(NightStatus.Won, state.Status);
@@ -65,9 +65,9 @@ public class GameStateTests
 
         for (var i = 0; i < 60 * 600; i++)
         {
-            state.Tick(1.0 / 60.0);
+            state.TickNight(1.0 / 60.0);
         }
-        state.Tick(0.001);
+        state.TickNight(0.001);
 
         Assert.Equal(NightStatus.Won, state.Status);
     }
@@ -95,24 +95,11 @@ public class GameStateTests
     }
 
     [Fact]
-    public void Time_stops_once_the_night_is_lost()
-    {
-        var state = new GameState();
-        state.Tick(50);
-        state.DrainSla(100);
-
-        state.Tick(RealSecondsPerNight);
-
-        Assert.Equal("21:00", state.ClockText);
-        Assert.Equal(NightStatus.Lost, state.Status);
-    }
-
-    [Fact]
     public void The_day_is_not_survived_just_before_the_next_20_00()
     {
         var state = new GameState();
 
-        state.Tick(RealSecondsPerDay - 1);
+        state.TickNight(RealSecondsPerDay - 1);
 
         Assert.Equal(NightStatus.Won, state.Status);
         Assert.False(state.IsDayOver);
@@ -123,7 +110,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(RealSecondsPerDay);
+        state.TickNight(RealSecondsPerDay);
 
         Assert.True(state.IsDayOver);
         Assert.Equal("20:00", state.ClockText);
@@ -133,23 +120,12 @@ public class GameStateTests
     public void The_clock_stops_once_the_day_is_survived()
     {
         var state = new GameState();
-        state.Tick(RealSecondsPerDay);
+        state.TickNight(RealSecondsPerDay);
 
-        state.Tick(50);
+        state.TickDay(50);
 
         Assert.Equal("20:00", state.ClockText);
         Assert.Equal(20, state.HourOfDay, precision: 6);
-    }
-
-    [Fact]
-    public void A_lost_night_never_survives_the_day()
-    {
-        var state = new GameState();
-        state.DrainSla(100);
-
-        state.Tick(RealSecondsPerDay);
-
-        Assert.False(state.IsDayOver);
     }
 
     [Fact]
@@ -157,10 +133,10 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(RealSecondsPerNight - 1);
+        state.TickNight(RealSecondsPerNight - 1);
         Assert.Equal(0, state.RealSecondsSinceNightEnded);
 
-        state.Tick(6);
+        state.TickNight(6);
         Assert.Equal(5, state.RealSecondsSinceNightEnded, precision: 6);
     }
 
@@ -168,7 +144,7 @@ public class GameStateTests
     public void Sla_cannot_change_after_the_night_is_won()
     {
         var state = new GameState();
-        state.Tick(RealSecondsPerNight);
+        state.TickNight(RealSecondsPerNight);
 
         state.DrainSla(100);
 
@@ -181,7 +157,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => state.Tick(-1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => state.TickNight(-1));
     }
 
     [Fact]
@@ -205,7 +181,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(25);
+        state.TickNight(25);
 
         Assert.Equal(20.5, state.HourOfDay, precision: 6);
     }
@@ -215,7 +191,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(50 * 5);
+        state.TickNight(50 * 5);
 
         Assert.Equal(1, state.HourOfDay, precision: 6);
     }
@@ -224,9 +200,9 @@ public class GameStateTests
     public void The_world_clock_keeps_running_after_the_night_is_won()
     {
         var state = new GameState();
-        state.Tick(RealSecondsPerNight);
+        state.TickNight(RealSecondsPerNight);
 
-        state.Tick(50);
+        state.TickDay(50);
 
         Assert.Equal(NightStatus.Won, state.Status);
         Assert.Equal(9, state.HourOfDay, precision: 6);
@@ -237,7 +213,7 @@ public class GameStateTests
     {
         var state = new GameState();
 
-        state.Tick(20 * 60);
+        state.TickNight(20 * 60);
 
         Assert.Equal(20, state.HourOfDay, precision: 6);
     }

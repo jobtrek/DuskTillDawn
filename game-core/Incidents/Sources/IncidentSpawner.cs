@@ -46,11 +46,6 @@ public sealed class IncidentSpawner
     {
         ArgumentOutOfRangeException.ThrowIfNegative(seconds);
 
-        if (_game.IsFinished)
-        {
-            return;
-        }
-
         NoteEndedIncidents();
         _elapsedSeconds += seconds;
         _secondsSinceLast += seconds;

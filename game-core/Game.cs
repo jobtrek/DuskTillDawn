@@ -423,15 +423,9 @@ public sealed class Game
         return true;
     }
 
-    // Some fixes only count once the room is back to normal (see IncidentState.Recovering); Main calls this after each room tick.
+    // Some fixes only count once the room is back to normal (see IncidentState.Recovering); Run calls this after each room tick.
     public void FinishRecovered(ServerRoom room)
     {
-        // Like Tick: once the game is lost, nothing moves and no more points are paid.
-        if (IsFinished)
-        {
-            return;
-        }
-
         bool finishedAny = false;
         for (var i = 0; i < _incidents.Count; i++)
         {
@@ -450,11 +444,6 @@ public sealed class Game
     public void Tick(double seconds)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(seconds);
-
-        if (IsFinished)
-        {
-            return;
-        }
 
         // A for loop over the list keeps the tick free of allocations.
         for (var i = 0; i < _players.Count; i++)

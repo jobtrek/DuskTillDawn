@@ -28,7 +28,7 @@ public sealed class ElectricalFaultRisk
     {
         ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
 
-        if (_game.IsFinished || _game.IsRunning<ElectricalFault>() || _game.IsRunning<Fire>())
+        if (_game.IsRunning<ElectricalFault>() || _game.IsRunning<Fire>())
         {
             return;
         }

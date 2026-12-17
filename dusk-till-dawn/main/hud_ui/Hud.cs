@@ -129,12 +129,12 @@ public partial class Hud : CanvasLayer
         _slaValue.SelfModulate = Colors.White.Lerp(UiTheme.LossTint, t);
     }
 
-    public void ShowState(GameState state, Game game, int night)
+    public void ShowState(GameState state, Game game, GamePhase phase, int night)
     {
         ShowClock(state);
         ShowSla(state.Sla);
         ShowPoints(state.Points);
-        ShowBanner(EndMessage(state, game, night));
+        ShowBanner(EndMessage(state, game, phase, night));
     }
 
     // Only the count, never sender or subject: the player has to go to the computer to judge a mail.
@@ -290,27 +290,22 @@ public partial class Hud : CanvasLayer
     }
 
     // The night is lost two ways: the SLA hits 0 %, or too many incidents are missed.
-    private static string? EndMessage(GameState state, Game game, int night)
+    private static string? EndMessage(GameState state, Game game, GamePhase phase, int night)
     {
-        if (state.Status == NightStatus.Lost)
+        if (phase == GamePhase.Lost)
         {
-            return SlaLostMessage;
-        }
-
-        if (game.IsLost)
-        {
-            return FailuresLostMessage;
+            return game.IsLost ? FailuresLostMessage : SlaLostMessage;
         }
 
         // From night 2 the next night starts by itself at 20:00, so the player is told which one it is.
-        if (state.Status == NightStatus.Running && night > NightPlan.FirstNight
+        if (phase == GamePhase.Night && night > NightPlan.FirstNight
             && state.MinutesSinceNightStart < NightStartBannerInGameMinutes)
         {
             return $"Night {night}";
         }
 
         // Shown for a few seconds at 08:00, then the day goes on without the banner.
-        return state.Status == NightStatus.Won && state.RealSecondsSinceNightEnded < NightSurvivedBannerSeconds
+        return phase == GamePhase.Day && state.RealSecondsSinceNightEnded < NightSurvivedBannerSeconds
             ? "You survived the night"
             : null;
     }

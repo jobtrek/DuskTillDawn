@@ -7,6 +7,7 @@ public partial class TerminalController : Node
 {
     private Game _game = null!;
     private GameState _state = null!;
+    private Run _run = null!;
     private TerminalSession _session = null!;
     private TerminalApp _app = null!;
 
@@ -16,6 +17,7 @@ public partial class TerminalController : Node
         var main = (global::Main)GetTree().CurrentScene;
         _game = main.Game;
         _state = main.State;
+        _run = main.Run;
         _session = new TerminalSession(_game, _state.Servers, _game.Players[0]);
 
         var menu = GetParent<ComputerMenu>();
@@ -78,7 +80,7 @@ public partial class TerminalController : Node
     private void OnWipeFinished()
     {
         _state.WipeEverything();
-        if (_state.Status == NightStatus.Lost)
+        if (_run.Phase == GamePhase.Lost)
         {
             return;
         }

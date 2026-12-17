@@ -158,7 +158,8 @@ public class LightningDamageTests
         var weather = new WeatherSystem(WeatherKind.Storm, Seed);
         var game = new Game(new PlayerProfile("Bilal"));
         var panels = new SolarArray(new Random(Seed));
-        _ = new LightningDamage(weather, game, panels, new Random(Seed), hitChance);
+        var damage = new LightningDamage(game, panels, new Random(Seed), hitChance);
+        weather.LightningStruck += damage.Strike;
         return (weather, game, panels);
     }
 }
