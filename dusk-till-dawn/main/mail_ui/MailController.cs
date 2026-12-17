@@ -79,6 +79,7 @@ public partial class MailController : Node
 
     private void OnNightStarted(int night)
     {
+        _app.ClearNight();
         Refresh();
     }
 

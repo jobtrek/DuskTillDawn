@@ -92,6 +92,14 @@ public partial class MailApp : Control
         }
     }
 
+    // Mail ids start again at 1 each night, so last night's selection and reports would point at tonight's mails.
+    public void ClearNight()
+    {
+        _selected = null;
+        _reports.Clear();
+        ShowReader(null);
+    }
+
     public void SetCount(int total, int unread)
     {
         _title.Text = $"Mail ({unread} unread / {total})";
