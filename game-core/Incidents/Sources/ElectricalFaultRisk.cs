@@ -7,7 +7,6 @@ namespace DuskTillDawn.Core;
 public sealed class ElectricalFaultRisk
 {
     private const double ChancePerInGameMinute = 0.002;
-    private const double RealSecondsPerInGameMinute = 50.0 / 60;
 
     private readonly Game _game;
     private readonly Random _random;
@@ -34,7 +33,7 @@ public sealed class ElectricalFaultRisk
             return;
         }
 
-        double minutes = realSeconds / RealSecondsPerInGameMinute;
+        double minutes = realSeconds / GameClock.RealSecondsPerInGameMinute;
         double chancePerMinute = Math.Clamp(ChancePerInGameMinute * powerDraw * powerDraw, 0, 1);
         double chance = 1 - Math.Pow(1 - chancePerMinute, minutes);
         if (_random.NextDouble() < chance)

@@ -12,15 +12,14 @@ public enum NightStatus
 /// <summary>All game state lives here. Scene nodes display it, they never own it.</summary>
 public sealed class GameState(int? seed = null, bool playTutorial = false)
 {
-    private const double RealSecondsPerInGameHour = 50;
     private const int NightLengthInGameHours = 12;
     private const int DayLengthInGameHours = 24;
     private const int NightStartInMinutes = 20 * 60;
     private const int MinutesPerDay = 24 * 60;
-    private const double RealSecondsPerNight = RealSecondsPerInGameHour * NightLengthInGameHours;
-    private const double RealSecondsPerDay = RealSecondsPerInGameHour * DayLengthInGameHours;
+    private const double RealSecondsPerNight = GameClock.RealSecondsPerInGameHour * NightLengthInGameHours;
+    private const double RealSecondsPerDay = GameClock.RealSecondsPerInGameHour * DayLengthInGameHours;
     private const int SampleEveryInGameMinutes = 5;
-    private const double RealSecondsPerSample = RealSecondsPerInGameHour * SampleEveryInGameMinutes / 60;
+    private const double RealSecondsPerSample = GameClock.RealSecondsPerInGameHour * SampleEveryInGameMinutes / 60;
     private const int HistoryInGameHours = 2;
     private const int HistorySamples = HistoryInGameHours * 60 / SampleEveryInGameMinutes;
     private const int WrongReportPenalty = 25;
@@ -77,9 +76,9 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
 
     /// <summary>Hour of the day from 0 (inclusive) to 24 (exclusive), with fractions.</summary>
     public double HourOfDay =>
-        (NightStartInMinutes / 60.0 + _elapsedRealSeconds / RealSecondsPerInGameHour) % DayLengthInGameHours;
+        (NightStartInMinutes / 60.0 + _elapsedRealSeconds / GameClock.RealSecondsPerInGameHour) % DayLengthInGameHours;
 
-    public double MinutesSinceNightStart => _elapsedRealSeconds * 60 / RealSecondsPerInGameHour;
+    public double MinutesSinceNightStart => _elapsedRealSeconds * 60 / GameClock.RealSecondsPerInGameHour;
 
     public Inbox Inbox { get; } = new();
 
@@ -95,7 +94,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     {
         get
         {
-            int elapsedMinutes = (int)(_elapsedRealSeconds * 60 / RealSecondsPerInGameHour);
+            int elapsedMinutes = (int)(_elapsedRealSeconds * 60 / GameClock.RealSecondsPerInGameHour);
             int minuteOfDay = (NightStartInMinutes + elapsedMinutes) % MinutesPerDay;
             return $"{minuteOfDay / 60:00}:{minuteOfDay % 60:00}";
         }
@@ -120,7 +119,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         if (Status == NightStatus.Running)
         {
             double dustFactor = Upgrades.Owns(typeof(DamagedSolarPanel)) ? ProtectedDustFactor : 1;
-            SolarPanels.GatherDust(realSeconds / RealSecondsPerInGameHour * dustFactor);
+            SolarPanels.GatherDust(realSeconds / GameClock.RealSecondsPerInGameHour * dustFactor);
         }
 
         _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
@@ -207,7 +206,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
             return;
         }
 
-        DrainSla(percentPerInGameMinute * realSeconds * 60 / RealSecondsPerInGameHour);
+        DrainSla(percentPerInGameMinute * realSeconds * 60 / GameClock.RealSecondsPerInGameHour);
     }
 
     public void DrainSla(double percent)

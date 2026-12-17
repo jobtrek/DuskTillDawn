@@ -257,7 +257,7 @@ public partial class Main : Node3D
     // One file per night in the user data folder, read later to check the balancing targets.
     private void WriteNightLogOnce()
     {
-        bool nightOver = _state.Status != NightStatus.Running || _game.IsLost;
+        bool nightOver = _run.IsNightOver;
         if (_nightLogWritten || !nightOver)
         {
             return;
@@ -267,7 +267,7 @@ public partial class Main : Node3D
         string folder = ProjectSettings.GlobalizePath(NightLogFolder);
         System.IO.Directory.CreateDirectory(folder);
         string file = System.IO.Path.Combine(folder, $"night-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
-        System.IO.File.WriteAllText(file, _nightLog.ToCsv(_state, _game));
+        System.IO.File.WriteAllText(file, _nightLog.ToCsv(_state, _game, _run.IsNightWon));
     }
 
     private void LaunchDebugIncident()
@@ -518,10 +518,10 @@ public partial class Main : Node3D
             return;
         }
 
-        bool nightOver = _state.Status != NightStatus.Running || _game.IsLost;
+        bool nightOver = _run.IsNightOver;
         if (nightOver && _nightReport == null)
         {
-            _nightReport = NightReport.Of(_state, _game);
+            _nightReport = NightReport.Of(_state, _game, _run.IsNightWon);
             _nightReportPanel.ShowReport(_nightReport);
         }
 
@@ -559,6 +559,6 @@ public partial class Main : Node3D
 
     private bool NightEnded()
     {
-        return _state.Status == NightStatus.Lost || _game.IsLost || _run.IsRunWon;
+        return _run.IsNightLost || _run.IsRunWon;
     }
 }
