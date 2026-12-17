@@ -77,8 +77,9 @@ public sealed class Run
                 _spawner.Tick(seconds);
                 _state.DrainSlaOverTime(_game.SlaDrainPerMinute + _state.ServerRoom.SlaDrainPerMinute, seconds);
                 break;
-            // No Incident starts during the Day, but the sysadmin's Busy time and a server reboot still run out.
+            // The night is over: open Incidents are dropped and no new one starts, but the sysadmin's Busy time and a server reboot still run out.
             case GamePhase.Day:
+                _game.DropOpenIncidents();
                 _state.TickDay(seconds);
                 _state.Player.Tick(seconds);
                 _state.ServerRoom.TickReboot(seconds);
