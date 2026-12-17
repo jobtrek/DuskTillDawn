@@ -475,6 +475,7 @@ public partial class Main : Node3D
         }
         else if (key.Keycode == Key.F9 && key.ShiftPressed)
         {
+            _state.Tutorial.Skip();
             _state.DrainSla(_state.Sla);
         }
         else if (key.Keycode == Key.F10 && key.ShiftPressed)
