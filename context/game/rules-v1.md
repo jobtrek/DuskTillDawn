@@ -6,7 +6,7 @@ Numbers are starting values; the full tables (fix steps, upgrades, nights) are i
 
 - Night 20:00 → 08:00. 1 in-game hour = 50 real s (night = 10 min).
 - Day 08:00 → 20:00, SLA frozen. Implemented in `game-core/GameState.cs`.
-- At 20:00 the next night starts: SLA 100, inbox empty, 0 failures, open incidents dropped. Points and upgrades kept. `game-core/Night/Run.cs`.
+- At 08:00 open incidents are dropped (no failure, no points). At 20:00 the next night starts: SLA 100, inbox empty, 0 failures. Points and upgrades kept. `game-core/Night/Run.cs`.
 
 Phases (`Run.Phase` decides, `Run.Tick` ticks only what the phase allows):
 
