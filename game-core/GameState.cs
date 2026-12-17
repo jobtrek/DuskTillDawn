@@ -103,40 +103,48 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         }
     }
 
-    public void Tick(double realSeconds)
+    // The tutorial holds the clock at 20:00: only the dashboard graphs keep moving.
+    public void TickTutorial(double realSeconds)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
+        SampleOnRealTime(realSeconds);
+    }
+
+    public void TickNight(double realSeconds)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
 
-        if (Status == NightStatus.Lost || IsDayOver)
-        {
-            return;
-        }
-
         SampleOnRealTime(realSeconds);
-        if (Tutorial.IsRunning)
-        {
-            return;
-        }
-
         Weather.Tick(realSeconds);
-        if (Status == NightStatus.Running)
-        {
-            double dustFactor = Upgrades.Owns(typeof(DamagedSolarPanel)) ? ProtectedDustFactor : 1;
-            SolarPanels.GatherDust(realSeconds / GameClock.RealSecondsPerInGameHour * dustFactor);
-        }
-
-        _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
+        double dustFactor = Upgrades.Owns(typeof(DamagedSolarPanel)) ? ProtectedDustFactor : 1;
+        SolarPanels.GatherDust(realSeconds / GameClock.RealSecondsPerInGameHour * dustFactor);
+        AdvanceClock(realSeconds);
 
         foreach (Mail mail in Inbox.DeliverDue(MinutesSinceNightStart))
         {
             MailReceived?.Invoke(mail);
         }
 
-        if (Status == NightStatus.Running && _elapsedRealSeconds >= RealSecondsPerNight)
+        if (_elapsedRealSeconds >= RealSecondsPerNight)
         {
             Status = NightStatus.Won;
             Player.EarnPoints(PointsRule.NightBonus(Sla));
         }
+    }
+
+    // Mail only arrives at night, so no Phishing can start during the Day.
+    public void TickDay(double realSeconds)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
+
+        SampleOnRealTime(realSeconds);
+        Weather.Tick(realSeconds);
+        AdvanceClock(realSeconds);
+    }
+
+    private void AdvanceClock(double realSeconds)
+    {
+        _elapsedRealSeconds = Math.Min(_elapsedRealSeconds + realSeconds, RealSecondsPerDay);
     }
 
     internal void StartNight()
@@ -204,11 +212,6 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
 
     public void DrainSlaOverTime(double percentPerInGameMinute, double realSeconds)
     {
-        if (Tutorial.IsRunning)
-        {
-            return;
-        }
-
         DrainSla(percentPerInGameMinute * realSeconds * 60 / GameClock.RealSecondsPerInGameHour);
     }
 

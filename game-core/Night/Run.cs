@@ -7,23 +7,47 @@ public sealed class Run
     private readonly PhishingIncidents _phishing;
     private readonly IncidentSpawner _spawner;
     private readonly IncidentPool _pool;
+    private readonly ElectricalFaultRisk _faultRisk;
+    private readonly LightningDamage _lightning;
 
-    public Run(GameState state, Game game, PhishingIncidents phishing, IncidentSpawner spawner, IncidentPool pool)
+    public Run(GameState state, Game game, PhishingIncidents phishing, IncidentSpawner spawner, IncidentPool pool,
+        ElectricalFaultRisk faultRisk, LightningDamage lightning)
     {
         _state = state;
         _game = game;
         _phishing = phishing;
         _spawner = spawner;
         _pool = pool;
+        _faultRisk = faultRisk;
+        _lightning = lightning;
+        _state.Weather.LightningStruck += OnLightningStruck;
     }
 
     public int Night { get; private set; } = NightPlan.FirstNight;
     public CounterUpgrades Upgrades => _state.Upgrades;
 
-    // A night is lost at 0 % SLA or after too many failed
-    // Incidents; it is won only by reaching 08:00 without either.
-    public bool IsNightWon => _state.Status == NightStatus.Won && !_game.IsLost;
-    public bool IsNightLost => _state.Status == NightStatus.Lost || _game.IsLost;
+    // A night is lost at 0 % SLA or after too many failed Incidents; the tutorial
+    // holds the night at 20:00 until it ends; reaching 08:00 starts the Day.
+    public GamePhase Phase
+    {
+        get
+        {
+            if (_state.Status == NightStatus.Lost || _game.IsLost)
+            {
+                return GamePhase.Lost;
+            }
+
+            if (_state.Tutorial.IsRunning)
+            {
+                return GamePhase.Tutorial;
+            }
+
+            return _state.Status == NightStatus.Won ? GamePhase.Day : GamePhase.Night;
+        }
+    }
+
+    public bool IsNightWon => Phase == GamePhase.Day;
+    public bool IsNightLost => Phase == GamePhase.Lost;
     public bool IsNightOver => IsNightWon || IsNightLost;
 
     // The shop only opens during the Day, after a night the player survived.
@@ -31,7 +55,55 @@ public sealed class Run
 
     public bool IsRunWon => Night == NightPlan.LastNight && IsNightWon;
 
-    public void Tick()
+    public void Tick(double seconds)
+    {
+        switch (Phase)
+        {
+            // The tutorial holds the clock at 20:00 and starts no Incident of its own:
+            // only the guided Incident and the server room move.
+            case GamePhase.Tutorial:
+                _state.TickTutorial(seconds);
+                _game.Tick(seconds);
+                TickServerRoom(seconds);
+                _game.FinishRecovered(_state.ServerRoom);
+                break;
+            case GamePhase.Night:
+                _state.TickNight(seconds);
+                _game.Tick(seconds);
+                TickServerRoom(seconds);
+                // After the room tick, so a Recovering Incident sees this frame's heat and server status.
+                _game.FinishRecovered(_state.ServerRoom);
+                _faultRisk.Tick(seconds, _state.ServerRoom.PowerDraw);
+                _spawner.Tick(seconds);
+                _state.DrainSlaOverTime(_game.SlaDrainPerMinute + _state.ServerRoom.SlaDrainPerMinute, seconds);
+                break;
+            // No Incident starts during the Day, but the sysadmin's Busy time and a server reboot still run out.
+            case GamePhase.Day:
+                _state.TickDay(seconds);
+                _state.Player.Tick(seconds);
+                _state.ServerRoom.TickReboot(seconds);
+                StartNextNightIfDayOver();
+                break;
+            case GamePhase.Lost:
+                break;
+        }
+    }
+
+    private void TickServerRoom(double seconds)
+    {
+        _state.ServerRoom.Tick(seconds, _state.HourOfDay, _game, _state.SolarPanels.Output(_game.BrokenPanels));
+    }
+
+    // A storm flashes during the Day too, but only a night strike can hit the panels.
+    private void OnLightningStruck()
+    {
+        if (Phase == GamePhase.Night)
+        {
+            _lightning.Strike();
+        }
+    }
+
+    private void StartNextNightIfDayOver()
     {
         // Night 5 is the last: surviving it ends the run instead of starting a night 6.
         if (!_state.IsDayOver || IsRunWon)

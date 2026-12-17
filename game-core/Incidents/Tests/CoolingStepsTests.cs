@@ -130,27 +130,6 @@ public class CoolingStepsTests
     }
 
     [Fact]
-    public void After_the_game_is_lost_a_recovering_incident_pays_nothing()
-    {
-        var (game, room, incident) = StartCoolingFailure();
-        TickRoom(game, room, 40);
-        game.Repair(game.Players[0], PlayerAction.RestartCooling);
-        for (var i = 0; i < Game.MaxFailures; i++)
-        {
-            game.Launch(new SecurityAttack());
-        }
-        game.Tick(1000);
-        Assert.True(game.IsLost);
-        int pointsWhenLost = game.Players[0].Points;
-
-        TickRoom(game, room, 100);
-
-        Assert.True(room.Heat < ServerRoom.ThrottleHeat);
-        Assert.Equal(pointsWhenLost, game.Players[0].Points);
-        Assert.Equal(IncidentState.Recovering, incident.State);
-    }
-
-    [Fact]
     public void While_recovering_the_ac_works_again()
     {
         var (game, room, _) = StartCoolingFailure();

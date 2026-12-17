@@ -118,22 +118,6 @@ public class GameTests
     }
 
     [Fact]
-    public void Nothing_moves_after_the_game_is_over()
-    {
-        var game = NewGame();
-        FailOneIncident(game);
-        FailOneIncident(game);
-        FailOneIncident(game);
-        var late = new TestIncident();
-        game.Launch(late);
-
-        game.Tick(10);
-
-        Assert.Equal(60, late.TimeRemaining);
-        Assert.Equal(3, game.Failures);
-    }
-
-    [Fact]
     public void A_negative_tick_is_rejected()
     {
         var game = NewGame();

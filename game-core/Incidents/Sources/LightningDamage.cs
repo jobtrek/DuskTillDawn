@@ -11,16 +11,15 @@ public sealed class LightningDamage
     private readonly double _hitChance;
     private readonly SolarArray _panels;
 
-    public LightningDamage(WeatherSystem weather, Game game, SolarArray panels, Random random, double hitChance = DefaultHitChance)
+    public LightningDamage(Game game, SolarArray panels, Random random, double hitChance = DefaultHitChance)
     {
         _game = game;
         _random = random;
         _hitChance = hitChance;
         _panels = panels;
-        weather.LightningStruck += OnStrike;
     }
 
-    private void OnStrike()
+    public void Strike()
     {
         if (_random.NextDouble() >= _hitChance)
         {

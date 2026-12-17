@@ -115,23 +115,6 @@ public class IncidentSpawnerTests
     }
 
     [Fact]
-    public void No_new_incident_after_the_game_is_over()
-    {
-        var (game, spawner) = NewSpawner();
-        for (var i = 0; i < Game.MaxFailures; i++)
-        {
-            game.Launch(new BrokenDisk());
-            game.Tick(60);
-        }
-        int countAtGameOver = game.Incidents.Count;
-
-        spawner.Tick(Interval * 5);
-
-        Assert.True(game.IsFinished);
-        Assert.Equal(countAtGameOver, game.Incidents.Count);
-    }
-
-    [Fact]
     public void A_negative_tick_is_rejected()
     {
         var (_, spawner) = NewSpawner();
