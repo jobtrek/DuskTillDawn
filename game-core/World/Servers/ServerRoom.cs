@@ -44,8 +44,6 @@ public sealed class ServerRoom
     public const double CleanRebootSeconds = 10;
     public const double CrashRebootSeconds = 30;
 
-    private const double RealSecondsPerInGameMinute = 50.0 / 60;
-
     private const double HeatChangePerMinute = 0.3;
     private const double CooledHeat = 22;
     private const double HeatAtFullLoad = 6;
@@ -133,7 +131,7 @@ public sealed class ServerRoom
     {
         ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
 
-        double minutes = realSeconds / RealSecondsPerInGameMinute;
+        double minutes = realSeconds / GameClock.RealSecondsPerInGameMinute;
         bool coolingBroken = game.IsRunning<OverheatingServer>();
         bool backupCooling = coolingBroken && game.Upgrades.Owns(typeof(OverheatingServer));
         double attackTraffic = game.Upgrades.Owns(typeof(SecurityAttack)) ? DdosTraffic * CdnAttackFactor : DdosTraffic;

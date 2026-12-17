@@ -20,10 +20,16 @@ public sealed class Run
     public int Night { get; private set; } = NightPlan.FirstNight;
     public CounterUpgrades Upgrades => _state.Upgrades;
 
-    // The shop only opens during the Day, after a night the player survived.
-    public bool IsShopOpen => _state.Status == NightStatus.Won && !_game.IsLost;
+    // A night is lost at 0 % SLA or after too many failed
+    // Incidents; it is won only by reaching 08:00 without either.
+    public bool IsNightWon => _state.Status == NightStatus.Won && !_game.IsLost;
+    public bool IsNightLost => _state.Status == NightStatus.Lost || _game.IsLost;
+    public bool IsNightOver => IsNightWon || IsNightLost;
 
-    public bool IsRunWon => Night == NightPlan.LastNight && _state.Status == NightStatus.Won && !_game.IsLost;
+    // The shop only opens during the Day, after a night the player survived.
+    public bool IsShopOpen => IsNightWon;
+
+    public bool IsRunWon => Night == NightPlan.LastNight && IsNightWon;
 
     public void Tick()
     {

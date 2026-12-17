@@ -32,26 +32,11 @@ public sealed class NightLog
             room.EcoMode));
     }
 
-    public string ToCsv(GameState state, Game game)
+    public string ToCsv(GameState state, Game game, bool won)
     {
-        int fixedCount = 0;
-        int failedCount = 0;
-        foreach (Incident incident in game.Incidents)
-        {
-            if (incident.State == IncidentState.Succeeded)
-            {
-                fixedCount++;
-            }
-            else if (incident.State == IncidentState.Failed)
-            {
-                failedCount++;
-            }
-        }
-
-        bool won = state.Status == NightStatus.Won && !game.IsLost;
         var csv = new StringBuilder();
         csv.AppendLine("result,sla_left,fixed,failed,points,ended_at");
-        csv.AppendLine(string.Join(',', won ? "won" : "lost", Number(state.Sla), fixedCount, failedCount, state.Points, state.ClockText));
+        csv.AppendLine(string.Join(',', won ? "won" : "lost", Number(state.Sla), game.Solved, game.Failures, state.Points, state.ClockText));
         csv.AppendLine();
         csv.AppendLine("clock,sla,heat,battery,traffic,servers,eco_mode");
         foreach (string row in _rows)
