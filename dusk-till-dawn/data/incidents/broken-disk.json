@@ -1,0 +1,12 @@
+{
+  "id": "BrokenDisk",
+  "alert": "A disk is not responding",
+  "room": "Servers",
+  "points": 100,
+  "durationSeconds": 60,
+  "warning": {
+    "from": "Monitoring",
+    "subject": "Disk failing on {server}",
+    "body": "Disk errors reported on {server}. Check it in the Servers tab of Monitoring."
+  }
+}

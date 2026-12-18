@@ -1,0 +1,13 @@
+{
+  "id": "ExpiredCertificate",
+  "alert": "Visitors see a security warning",
+  "room": "Control",
+  "points": 100,
+  "durationSeconds": 75,
+  "slaDrainPerMinute": 0.4,
+  "warning": {
+    "from": "IT Support",
+    "subject": "Security warning on our website",
+    "body": "Several visitors report a security warning when they open our website."
+  }
+}

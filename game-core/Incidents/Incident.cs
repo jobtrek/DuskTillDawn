@@ -51,6 +51,12 @@ public abstract class Incident
         HasTimeLimit = hasTimeLimit;
     }
 
+    protected Incident(IncidentData data, double? durationSeconds = null, bool hasTimeLimit = true)
+        : this(data.Alert, data.Room, data.Points, durationSeconds ?? data.DurationSeconds, hasTimeLimit)
+    {
+        _data = data;
+    }
+
     internal void AddTime(double seconds)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(seconds);
@@ -68,18 +74,44 @@ public abstract class Incident
     public double TimeRemaining { get; private set; }
     public IncidentState State { get; private set; } = IncidentState.Pending;
     private PlayerProfile? _fixedBy;
+    private readonly IncidentData? _data;
 
     // How much SLA the company loses per in-game minute while this incident is left running.
-    public virtual double SlaDrainPerMinute => DefaultSlaDrainPerMinute;
+    public virtual double SlaDrainPerMinute => _data?.SlaDrainPerMinute ?? DefaultSlaDrainPerMinute;
 
     // How much SLA the company wins back when this incident is fixed in time.
-    public virtual double SlaRestoredOnSuccess => DefaultSlaRestoredOnSuccess;
+    public virtual double SlaRestoredOnSuccess => _data?.SlaRestoredOnSuccess ?? DefaultSlaRestoredOnSuccess;
 
 
     public IReadOnlyList<Server> Targets { get; private set; } = [];
 
     // The Warning mail the inbox gets when this Incident starts; null when it sends none.
     public virtual WarningText? Warning => null;
+
+    protected WarningText WarningFromData(params (string Key, string Value)[] values)
+    {
+        WarningData warning = _data?.Warning ?? throw new InvalidOperationException($"{GetType().Name} has no warning in its data file.");
+        return Fill(warning.From, warning.Subject, warning.Body, values);
+    }
+
+    // Some Incidents word the mail by cause (e.g. which part died).
+    protected WarningText VariantWarningFromData(string variant, params (string Key, string Value)[] values)
+    {
+        WarningData warning = _data?.Warning ?? throw new InvalidOperationException($"{GetType().Name} has no warning in its data file.");
+        string body = warning.Variants?[variant] ?? throw new InvalidOperationException($"{GetType().Name} has no warning variant {variant}.");
+        return Fill(warning.From, warning.Subject, body, values);
+    }
+
+    private static WarningText Fill(string from, string subject, string body, (string Key, string Value)[] values)
+    {
+        foreach (var (key, value) in values)
+        {
+            subject = subject.Replace("{" + key + "}", value);
+            body = body.Replace("{" + key + "}", value);
+        }
+
+        return new WarningText(from, subject, body);
+    }
 
     protected string TargetNames(string whenNone)
     {

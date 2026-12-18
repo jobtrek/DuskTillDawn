@@ -10,7 +10,7 @@ public enum AcFault
 
 // The AC stopped cooling the server room. Fixed in steps: repair what the AC's error code names, restart the AC,
 // then wait for the room to recover.
-public sealed class OverheatingServer(bool hasTimeLimit = true, bool randomCause = false) : Incident("Temperature too high", Room.Servers, points: 100, durationSeconds: 75, hasTimeLimit: hasTimeLimit)
+public sealed class OverheatingServer(bool hasTimeLimit = true, bool randomCause = false) : Incident(IncidentCatalog.Get(nameof(OverheatingServer)), hasTimeLimit: hasTimeLimit)
 {
     // Otherwise the filter is the cause, which is what the tutorial teaches.
     public bool HasRandomCause => randomCause;
@@ -52,8 +52,7 @@ public sealed class OverheatingServer(bool hasTimeLimit = true, bool randomCause
         Breaker.FlipOn();
     }
 
-    public override WarningText Warning => new("Monitoring", "Server room overheating",
-        "Temperature is climbing fast. Check the Heat on Monitoring.");
+    public override WarningText Warning => WarningFromData();
 
     protected override bool IsRightAction(PlayerAction action)
     {

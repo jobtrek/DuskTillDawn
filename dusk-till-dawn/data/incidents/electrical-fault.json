@@ -1,0 +1,12 @@
+{
+  "id": "ElectricalFault",
+  "alert": "Power fault in the basement",
+  "room": "Servers",
+  "points": 150,
+  "durationSeconds": 60,
+  "warning": {
+    "from": "Facility",
+    "subject": "Electrical fault",
+    "body": "A circuit in the basement is shorting. Left alone, it could start a fire."
+  }
+}

@@ -4,7 +4,7 @@ namespace DuskTillDawn.Core;
 public sealed class BrokenDisk : Incident
 {
     public BrokenDisk()
-        : base("A disk is not responding", Room.Servers, points: 100, durationSeconds: 60)
+        : base(IncidentCatalog.Get(nameof(BrokenDisk)))
     {
     }
 
@@ -15,15 +15,7 @@ public sealed class BrokenDisk : Incident
         Hit(rack.PickRandom());
     }
 
-    public override WarningText Warning
-    {
-        get
-        {
-            string server = TargetNames(whenNone: "a server");
-            return new("Monitoring", $"Disk failing on {server}",
-                $"Disk errors reported on {server}. Check it in the Servers tab of Monitoring.");
-        }
-    }
+    public override WarningText Warning => WarningFromData(("server", TargetNames(whenNone: "a server")));
 
     protected override bool IsRightAction(PlayerAction action)
     {
