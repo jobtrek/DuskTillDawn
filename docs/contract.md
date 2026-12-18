@@ -72,7 +72,7 @@ Taken from [game-v1.md](game-v1.md). Confirm in the meeting.
 | Floors | 3 (roof, control room, basement) |
 | Nights | 5 |
 | Incidents | 8 |
-| Computer apps | Dashboard, mail, AI helper |
+| Computer apps | Dashboard, mail |
 | Shop | App on the computer, buys during the day (08:00–20:00); two-level counter-upgrades only |
 | Modes | Simple mode only (infinite mode later) |
 

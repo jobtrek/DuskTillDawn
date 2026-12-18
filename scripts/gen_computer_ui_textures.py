@@ -83,25 +83,6 @@ MONITORING = """
 ................
 """
 
-CHAT = """
-................
-..kkkkkkkkkkkk..
-.kttttttttttttk.
-.kttttttwtttttk.
-.ktttttwwwttttk.
-.kttttwwwwwtttk.
-.ktttttwwwttttk.
-.kttttttwtttttk.
-.kttttttttttttk.
-..kkkkttkkkkkk..
-.....ktk........
-.....kk.........
-................
-................
-................
-................
-"""
-
 ADMIN = """
 ................
 .kkkkkkkkkkkkkk.
@@ -163,9 +144,6 @@ def icons() -> None:
     }))
     write_png(OUT / "icon_monitoring.png", from_ascii(MONITORING, {
         **base, "d": hex_rgba("0d1f14"), "G": hex_rgba("3cff6e"), "s": hex_rgba("8a8f9c"),
-    }))
-    write_png(OUT / "icon_chat.png", from_ascii(CHAT, {
-        **base, "t": hex_rgba("10a37f"), "w": hex_rgba("ffffff"),
     }))
     write_png(OUT / "icon_admin.png", from_ascii(ADMIN, {
         **base, "b": hex_rgba("5278bf"), "r": hex_rgba("c4553a"),

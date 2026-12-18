@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_mail.png" id="5_mail"]
 [ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_monitoring.png" id="6_mon"]
-[ext_resource type="Texture2D" path="res://main/computer_ui/textures/icon_chat.png" id="7_chat"]
 [ext_resource type="PackedScene" path="res://main/mail_ui/mail_app.tscn" id="8_mailapp"]
 [ext_resource type="Script" path="res://main/mail_ui/MailController.cs" id="9_mailctl"]
 [ext_resource type="Script" path="res://main/monitor_ui/MonitoringController.cs" id="10_monctl"]
@@ -203,40 +202,6 @@ mouse_filter = 2
 theme_type_variation = &"IconLabel"
 layout_mode = 2
 text = "Monitoring"
-size_flags_horizontal = 4
-horizontal_alignment = 1
-
-[node name="HelpApp" type="VBoxContainer" parent="Map/Screen/Icons"]
-custom_minimum_size = Vector2(94, 0)
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Button" type="TextureButton" parent="Map/Screen/Icons/HelpApp"]
-custom_minimum_size = Vector2(44, 44)
-layout_mode = 2
-size_flags_horizontal = 4
-tooltip_text = "ChatGPT (help)"
-texture_normal = ExtResource("7_chat")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Plate" type="Panel" parent="Map/Screen/Icons/HelpApp/Button"]
-theme_type_variation = &"IconPlate"
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -6.0
-offset_top = -6.0
-offset_right = 6.0
-offset_bottom = 6.0
-mouse_filter = 2
-
-[node name="Label" type="Label" parent="Map/Screen/Icons/HelpApp"]
-theme_type_variation = &"IconLabel"
-layout_mode = 2
-text = "ChatGPT"
 size_flags_horizontal = 4
 horizontal_alignment = 1
 

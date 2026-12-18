@@ -7,6 +7,6 @@ Part of the [GUI guide](README.md).
 | File | Role |
 |---|---|
 | `computer_menu.tscn` | Backdrop, framed screen, desktop, seven app icons |
-| `ComputerMenu.cs` | Clock, open animation and hover (via `UiMotion`), `MailPressed` / `MonitoringPressed` / `HelpPressed` / `AdminPressed` / `ShopPressed` / `TerminalPressed` / `BlackjackPressed` signals |
+| `ComputerMenu.cs` | Clock, open animation and hover (via `UiMotion`), `MailPressed` / `MonitoringPressed` / `AdminPressed` / `ShopPressed` / `TerminalPressed` / `BlackjackPressed` signals |
 | `BlockReveal.cs` | Block reveal |
 | `../DetectPlayerNearComputer.cs` | Trigger: shows "press E" when the player is in range, opens on E, hides on exit |

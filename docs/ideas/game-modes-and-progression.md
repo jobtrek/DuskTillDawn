@@ -20,4 +20,3 @@ SLA credits and uptime must stay above a threshold. If they drop too low, or the
 ## Computer apps (original idea)
 - Email: latest tech news
 - Grafana-style dashboard: server and app status, latency
-- Hints icon (the original idea was a ChatGPT icon; v1 uses our own AI helper character)
