@@ -11,6 +11,7 @@ public class RemainingIncidentsTests
         { nameof(Fire), "Fire alarm!", Room.Servers, 200 },
         { nameof(UnpluggedCable), "A server is offline", Room.Servers, 100 },
         { nameof(PhishingEmail), "New urgent message", Room.Control, 100 },
+        { nameof(ElectricalFault), "Power fault in the basement", Room.Servers, 150 },
     };
 
     // OverheatingServer is not here: its fix only counts once the room recovers (CoolingStepsTests).
@@ -89,6 +90,7 @@ public class RemainingIncidentsTests
             nameof(Fire) => new Fire(),
             nameof(UnpluggedCable) => new UnpluggedCable(),
             nameof(PhishingEmail) => new PhishingEmail(),
+            nameof(ElectricalFault) => new ElectricalFault(),
             _ => throw new ArgumentException($"Unknown incident {name}", nameof(name)),
         };
     }
