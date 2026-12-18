@@ -7,6 +7,7 @@ using Godot;
 /// the framed screen rises from the bottom, straightens, and the voxel blocks clear.
 ///
 /// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, ShopPressed, TerminalPressed, BlackjackPressed).
+/// Open app windows through OpenApp, so only one sits on the screen at a time.
 /// </summary>
 public partial class ComputerMenu : Control
 {
@@ -28,6 +29,7 @@ public partial class ComputerMenu : Control
     private PanelContainer _mailBadge = null!;
     private Label _mailBadgeLabel = null!;
     private Tween? _openTween;
+    private Control? _openApp;
 
     public Control MonitoringButton => GetNode<Control>("Map/Screen/Icons/MonitoringApp/Button");
 
@@ -53,6 +55,10 @@ public partial class ComputerMenu : Control
             {
                 PlayOpen();
             }
+            else
+            {
+                _openApp?.Hide();
+            }
         };
     }
 
@@ -69,6 +75,18 @@ public partial class ComputerMenu : Control
     {
         _mailBadge.Visible = count > 0;
         _mailBadgeLabel.Text = count > 99 ? "99+" : count.ToString();
+    }
+
+    // Only one app window sits on the screen at a time.
+    public void OpenApp(Control app)
+    {
+        if (_openApp != null && _openApp != app)
+        {
+            _openApp.Hide();
+        }
+
+        app.Show();
+        _openApp = app;
     }
 
     private void BuildMailBadge(TextureButton icon)

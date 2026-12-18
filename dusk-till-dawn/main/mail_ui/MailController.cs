@@ -28,12 +28,6 @@ public partial class MailController : Node
         _app.Hide();
 
         menu.MailPressed += OpenMail;
-        // Only one app window at a time: the monitoring window sits in the same spot.
-        menu.MonitoringPressed += () => _app.Hide();
-        menu.AdminPressed += () => _app.Hide();
-        menu.BlackjackPressed += () => _app.Hide();
-        menu.ShopPressed += () => _app.Hide();
-        menu.TerminalPressed += () => _app.Hide();
         menu.VisibilityChanged += () =>
         {
             bool atDesk = menu.IsVisibleInTree();
@@ -42,10 +36,6 @@ public partial class MailController : Node
             if (atDesk)
             {
                 _hud.HideMailToast();
-            }
-            else
-            {
-                _app.Hide();
             }
         };
 
@@ -86,7 +76,7 @@ public partial class MailController : Node
     private void OpenMail()
     {
         Refresh();
-        _app.Show();
+        _menu.OpenApp(_app);
     }
 
     private void Refresh()

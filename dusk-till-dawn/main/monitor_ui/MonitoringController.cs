@@ -14,6 +14,7 @@ public partial class MonitoringController : Node
 
     private GameState _state = null!;
     private MonitorApp _app = null!;
+    private ComputerMenu _menu = null!;
     private readonly Dictionary<Metric, int> _historyShown = new();
 
     public override void _Ready()
@@ -22,24 +23,11 @@ public partial class MonitoringController : Node
         _state = ((global::Main)GetTree().CurrentScene).State;
 
         var menu = GetParent<ComputerMenu>();
+        _menu = menu;
         _app = menu.GetNode<MonitorApp>("Map/Screen/MonitorApp");
         _app.Hide();
 
         menu.MonitoringPressed += OpenMonitor;
-        // Only one app window at a time: the mail window sits in the same spot.
-        menu.MailPressed += () => _app.Hide();
-        menu.AdminPressed += () => _app.Hide();
-        menu.BlackjackPressed += () => _app.Hide();
-        menu.ShopPressed += () => _app.Hide();
-        menu.TerminalPressed += () => _app.Hide();
-        // Player walked away from the computer: close the window too.
-        menu.VisibilityChanged += () =>
-        {
-            if (!menu.IsVisibleInTree())
-            {
-                _app.Hide();
-            }
-        };
         _app.CloseRequested += () => _app.Hide();
     }
 
@@ -55,7 +43,7 @@ public partial class MonitoringController : Node
     {
         _historyShown.Clear();
         Refresh();
-        _app.Show();
+        _menu.OpenApp(_app);
         _state.Tutorial.Guided?.OpenMonitoring();
     }
 
