@@ -65,6 +65,8 @@ Priority: **V1** = needed for the first playable. **UP** = needed when that upgr
 | [t2-40](t2-small/t2-40-ACFanBlades/spec.md) | **ACFanBlades** | Basement | 23.44×4.69×23.44 → 15×3×15 | S | one | blade edges, blade roots · hub cap, hub bolt, tip mark | V1 |
 | [t2-41](t2-small/t2-41-FanDebris/spec.md) | **FanDebris** | Basement | 14.06×7.81×14.06 → 18×10×18 | F | one | dust clumps, label fold, cable tie · cable tie head, print lines, red stamp | V1 |
 | [t2-42](t2-small/t2-42-ACBreaker/spec.md) | **ACBreaker** | Basement | 15.62×32.81×32.81 → 10×21×21 | S | _On, _Tripped, _Closed | switch plate, lever, lever slot, cover window · hinges, status LED, tripped flag, warning label | V1 |
+| [t2-43](t2-small/t2-43-PowerBreaker/spec.md) | **PowerBreaker** | Basement | 43.75×56.25×32.03 → 56×72×41 | F | _On, _Off, _Base | side rails, red strip, slots, slot ends, lever feet, lever arms, end caps · cap tips, status LED, warning label, screws | V1 |
+| [t2-44](t2-small/t2-44-BreakerLever/spec.md) | **BreakerLever** | Basement | 39.06×10.94×17.97 → 50×14×23 | F | one | lever feet, lever arms, end caps · cap tips | V1 |
 
 ## T3: Medium (60 cm-1.3 m)
 

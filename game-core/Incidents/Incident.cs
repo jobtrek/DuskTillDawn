@@ -30,7 +30,7 @@ public enum PlayerAction
     PlugCable,
     ReportEmail,
     RepairPanel,
-    CutFaultyCircuit,
+    ResetPowerBreaker,
     ReloadWebServer,
     ReplacePart,
 }

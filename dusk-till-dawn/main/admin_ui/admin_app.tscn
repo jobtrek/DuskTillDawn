@@ -132,12 +132,6 @@ theme_override_constants/separation = 12
 layout_mode = 2
 text = "Battery 100 %"
 
-[node name="CutFaultyCircuit" type="Button" parent="Body/Panel/Sections/Power"]
-layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 0
-text = "Cut power to faulty circuit"
-
 [node name="EcoMode" type="Button" parent="Body/Panel/Sections/Power"]
 layout_mode = 2
 size_flags_horizontal = 0

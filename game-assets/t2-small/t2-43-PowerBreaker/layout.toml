@@ -1,0 +1,128 @@
+# PowerBreaker layout. Base State On (lever at the back); Off throws the same lever to the front.
+# Matte: the close-up has nothing to reflect, so shiny metal would look black there.
+[build]
+metallic = []
+
+[palette]
+rail_grey = [0.27, 0.30, 0.32]
+chassis_side = [0.13, 0.14, 0.16]
+arm_dark = [0.12, 0.13, 0.15]
+steel_shade = [0.34, 0.35, 0.38]
+
+[plinth]
+
+["housing"]
+on = "plinth.top"
+
+["side rails"]
+on = "plinth.top"
+gap = 3.91
+repeat = { x = 2, pitch_x = 37.5 }
+
+["red strip"]
+on = "housing.top"
+gap = -0.78
+
+["slots"]
+on = "housing.top"
+gap = -2.34
+repeat = { x = 2, pitch_x = 20.31 }
+
+["slot ends"]
+on = "housing.top"
+gap = -2.34
+shape = "disc"
+repeat = { x = 2, pitch_x = 20.31, y = 2, pitch_y = 34.38 }
+
+["lever feet"]
+on = "housing.top"
+gap = -2.34
+offset_y = 7.81
+repeat = { x = 2, pitch_x = 20.31 }
+
+["lever arms"]
+on = "housing.top"
+gap = 2.34
+offset_y = 10.94
+repeat = { x = 2, pitch_x = 20.31 }
+
+["bar sides"]
+on = "housing.top"
+gap = 8.59
+offset_y = 12.5
+
+["bar body"]
+on = "housing.top"
+gap = 7.03
+offset_y = 12.5
+
+["bar highlight"]
+on = "housing.top"
+gap = 6.25
+offset_y = 12.5
+
+["end caps"]
+on = "housing.top"
+gap = 7.03
+offset_y = 12.5
+repeat = { x = 2, pitch_x = 32.81 }
+
+["cap tips"]
+on = "housing.top"
+gap = 8.59
+offset_y = 12.5
+repeat = { x = 2, pitch_x = 37.5 }
+
+["status LED"]
+on = "housing.top"
+gap = -0.78
+offset_y = -18.75
+
+["warning label"]
+on = "housing.top"
+gap = -0.78
+offset_y = 18.75
+
+["screws"]
+on = "housing.top"
+gap = -0.78
+repeat = { x = 2, pitch_x = 28.12, y = 2, pitch_y = 15.62 }
+
+# Sloped sides: one step in per 3 layers, filling only empty cells so the side rails stay visible.
+[[raw]]
+code = """
+S = Grid()
+for z in range(3, 21):
+    i = 1 + (z - 3) // 3
+    box(S, -28 + i, 27 - i, -36 + i, 35 - i, z, z, 'chassis_side')
+skirt = S.view(-28, 27, -36, 35, 3, 20)
+body = V.view(-28, 27, -36, 35, 3, 20)
+body[(body == 0) & (skirt != 0)] = V.kid('chassis_side')
+"""
+
+# Sink the slots two voxels below the top plate, around the lever feet.
+[[raw]]
+code = """
+top = V.view(-28, 27, -36, 35, 19, 20)
+top[(top == V.kid('rubber')) | (top == V.kid('seam'))] = 0
+"""
+
+[states.Off]
+"status LED" = { key = "led_red" }
+"lever feet" = { offset_y = -7.81 }
+"lever arms" = { offset_y = -10.94 }
+"bar sides" = { offset_y = -12.5 }
+"bar body" = { offset_y = -12.5 }
+"bar highlight" = { offset_y = -12.5 }
+"end caps" = { offset_y = -12.5 }
+"cap tips" = { offset_y = -12.5 }
+
+[states.Base]
+"status LED" = { key = "led_off" }
+"lever feet" = { omit = true }
+"lever arms" = { omit = true }
+"bar sides" = { omit = true }
+"bar body" = { omit = true }
+"bar highlight" = { omit = true }
+"end caps" = { omit = true }
+"cap tips" = { omit = true }

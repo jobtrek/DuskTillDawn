@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/power_breaker/PowerBreakerSpot.cs" id="1_spot"]
+[ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="2_prompt"]
+[ext_resource type="PackedScene" path="res://main/breaker_view_ui/breaker_view.tscn" id="3_view"]
+[ext_resource type="PackedScene" path="res://assets/models/PowerBreaker_On.glb" id="4_on"]
+[ext_resource type="PackedScene" path="res://assets/models/PowerBreaker_Off.glb" id="5_off"]
+[ext_resource type="PackedScene" path="res://main/power_breaker/breaker_sparks.tscn" id="6_sparks"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
+size = Vector3(1.5, 2.5, 1.4)
+
+[node name="PowerBreakerSpot" type="Node3D"]
+script = ExtResource("1_spot")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+
+[node name="On" parent="Model" instance=ExtResource("4_on")]
+
+[node name="Off" parent="Model" instance=ExtResource("5_off")]
+visible = false
+
+[node name="Sparks" parent="." instance=ExtResource("6_sparks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.18)
+
+[node name="Zone" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.7)
+shape = SubResource("BoxShape3D_zone")
+
+[node name="InteractionPrompt" parent="." instance=ExtResource("2_prompt")]
+Text = "Press E to open the breaker"
+
+[node name="BreakerView" parent="." instance=ExtResource("3_view")]

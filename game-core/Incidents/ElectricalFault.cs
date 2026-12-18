@@ -8,6 +8,6 @@ public sealed class ElectricalFault() : Incident("Power fault in the basement", 
 
     protected override bool IsRightAction(PlayerAction action)
     {
-        return action == PlayerAction.CutFaultyCircuit;
+        return action == PlayerAction.ResetPowerBreaker;
     }
 }
