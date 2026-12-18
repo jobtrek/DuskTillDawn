@@ -6,9 +6,8 @@ using Godot;
 // The solar panels on the Company roof. Each lightning hit breaks one more panel: it burns until the player
 // brings the server room extinguisher up and puts it out, then E opens the Panel view to put the missing
 // pieces back. Dust also settles on every panel during the night; E on a dirty panel opens the Panel view to rub it clean.
-public partial class PanelRepairSpot : Node3D
+public partial class PanelRepairSpot : InteractionSpot
 {
-    private const string RepairAction = "repair";
     private const string CleanText = "Press E to clean the panel";
     private const string FixText = "Press E to fix the panel";
     private const string PutOutText = "Press E to put out the fire";
@@ -30,8 +29,6 @@ public partial class PanelRepairSpot : Node3D
     private readonly Dictionary<SolarPanel, PanelSlot> _slots = [];
     private readonly Dictionary<Area3D, Node3D> _playerInZone = [];
     private readonly HashSet<SolarPanel> _broken = [];
-    private Game _game = null!;
-    private InteractionPrompt _prompt = null!;
     private LightningBolt _bolt = null!;
     private PanelView _view = null!;
     private SolarPanel? _openPanel;
@@ -45,19 +42,20 @@ public partial class PanelRepairSpot : Node3D
         AlbedoColor = new Color(0.04f, 0.02f, 0.01f, 0.85f),
     };
 
+    // Each panel gets its own zone (built in BuildSlot), so the scene's Zone is only a template.
+    protected override string? ZonePath => null;
+
     public override void _Ready()
     {
-        var main = (Main)GetTree().CurrentScene;
-        _game = main.Game;
-        _prompt = GetNode<InteractionPrompt>("InteractionPrompt");
+        base._Ready();
         _bolt = GetNode<LightningBolt>("Bolt");
         _view = GetNode<PanelView>("PanelView");
         _view.PatchRubbed += OnPatchRubbed;
         _view.CloseRequested += CloseView;
         _view.PieceDropped += OnPieceDropped;
-        _game.IncidentLaunched += OnIncidentLaunched;
+        Game.IncidentLaunched += OnIncidentLaunched;
 
-        IReadOnlyList<SolarPanel> panels = main.State.SolarPanels.All;
+        IReadOnlyList<SolarPanel> panels = Main.State.SolarPanels.All;
         if (Slots.Length != panels.Count)
         {
             GD.PushError($"PanelRepairSpot has {Slots.Length} slots for {panels.Count} solar panels.");
@@ -85,18 +83,12 @@ public partial class PanelRepairSpot : Node3D
             CopyOnto(CleanModel, decor).Visible = true;
             decor.Visible = false;
         }
-
-        if (!InputMap.HasAction(RepairAction))
-        {
-            InputMap.AddAction(RepairAction);
-            InputMap.ActionAddEvent(RepairAction, new InputEventKey { PhysicalKeycode = Key.E });
-        }
     }
 
     public override void _Process(double delta)
     {
         _broken.Clear();
-        _broken.UnionWith(_game.BrokenPanels);
+        _broken.UnionWith(Game.BrokenPanels);
         HashSet<SolarPanel> broken = _broken;
 
         SolarPanel? reachable = null;
@@ -110,7 +102,7 @@ public partial class PanelRepairSpot : Node3D
             slot.Dirt.AlbedoColor = DirtColor with { A = MaxDirtAlpha * (float)(1 - panel.Cleanliness) };
             if (isBroken)
             {
-                slot.Damage.ShowAt(slot.Clean.GlobalPosition, _game.DamageOn(panel)?.IsBurning == true);
+                slot.Damage.ShowAt(slot.Clean.GlobalPosition, Game.DamageOn(panel)?.IsBurning == true);
             }
             else
             {
@@ -134,37 +126,34 @@ public partial class PanelRepairSpot : Node3D
         if (_openPanel != null)
         {
             UpdateView(broken);
-            _prompt.Visible = false;
+            Prompt.Visible = false;
             return;
         }
 
-        _prompt.Visible = reachable != null;
+        Prompt.Visible = reachable != null;
         if (reachable == null)
         {
             return;
         }
 
-        PlayerProfile profile = _game.Players[0];
-        DamagedSolarPanel? damage = _game.DamageOn(reachable);
+        DamagedSolarPanel? damage = Game.DamageOn(reachable);
         bool burning = damage?.IsBurning == true;
-        bool hasExtinguisher = profile.Holding == HeldItem.Extinguisher;
+        bool hasExtinguisher = Player.Holding == HeldItem.Extinguisher;
         if (burning && !hasExtinguisher)
         {
-            _prompt.SetText(NeedExtinguisherText);
+            Prompt.SetText(NeedExtinguisherText);
             return;
         }
 
-        _prompt.SetText(profile.IsBusy
-            ? BusyText.For(profile.BusySecondsLeft)
-            : burning ? PutOutText : damage != null ? FixText : CleanText);
-        if (profile.IsBusy || !Input.IsActionJustPressed(RepairAction))
+        ShowUseOrBusy(burning ? PutOutText : damage != null ? FixText : CleanText);
+        if (!UsePressed())
         {
             return;
         }
 
         if (burning)
         {
-            _game.PutOutPanel(profile, reachable);
+            Game.PutOutPanel(Player, reachable);
         }
         else
         {
@@ -209,13 +198,13 @@ public partial class PanelRepairSpot : Node3D
     // The damage ends either fixed (the glass flashes) or failed when its time ran out (the view just closes).
     private void UpdateRepairView(SolarPanel panel)
     {
-        if (_game.DamageOn(panel) is { } damage)
+        if (Game.DamageOn(panel) is { } damage)
         {
             _view.ShowRepair(panel.Name, damage.Pieces);
             return;
         }
 
-        bool fixedIt = _game.Incidents.OfType<DamagedSolarPanel>()
+        bool fixedIt = Game.Incidents.OfType<DamagedSolarPanel>()
             .LastOrDefault(c => c.Target == panel)?.State == IncidentState.Succeeded;
         _openPanel = null;
         if (fixedIt)
@@ -230,18 +219,17 @@ public partial class PanelRepairSpot : Node3D
 
     private void OnPieceDropped(int piece, int hole)
     {
-        if (_openPanel == null || _game.DamageOn(_openPanel) is not { } damage
+        if (_openPanel == null || Game.DamageOn(_openPanel) is not { } damage
             || piece >= damage.Pieces.Count || hole >= damage.Pieces.Count)
         {
             return;
         }
 
-        PlayerProfile profile = _game.Players[0];
-        if (profile.IsBusy)
+        if (Player.IsBusy)
         {
             _view.ReturnPiece(piece);
         }
-        else if (_game.PlacePiece(profile, _openPanel, damage.Pieces[piece], damage.Pieces[hole]))
+        else if (Game.PlacePiece(Player, _openPanel, damage.Pieces[piece], damage.Pieces[hole]))
         {
             _view.PlayPieceInserted(piece);
         }
@@ -259,7 +247,7 @@ public partial class PanelRepairSpot : Node3D
         }
 
         DirtPatch dirt = _openPanel.Patches[patch];
-        if (_game.RubPanel(_game.Players[0], _openPanel, dirt, seconds) && dirt.Dirt <= 0)
+        if (Game.RubPanel(Player, _openPanel, dirt, seconds) && dirt.Dirt <= 0)
         {
             _view.PlayPatchCleaned(patch);
         }
@@ -279,7 +267,7 @@ public partial class PanelRepairSpot : Node3D
     // A C# event keeps a reference to this node, so stop listening before Godot frees it.
     public override void _ExitTree()
     {
-        _game.IncidentLaunched -= OnIncidentLaunched;
+        Game.IncidentLaunched -= OnIncidentLaunched;
     }
 
     private void OnIncidentLaunched(Incident incident)
