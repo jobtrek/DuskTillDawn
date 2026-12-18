@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/ground/GrassField.cs" id="1_field"]
+[ext_resource type="Shader" path="res://main/ground/grass_blades.gdshader" id="2_blades"]
+
+[sub_resource type="Gradient" id="Gradient_grass"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.16, 0.28, 0.09, 1, 0.21, 0.34, 0.11, 1, 0.27, 0.39, 0.14, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_grass"]
+seed = 7
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grass"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_grass")
+noise = SubResource("FastNoiseLite_grass")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
+albedo_texture = SubResource("NoiseTexture2D_grass")
+roughness = 1.0
+uv1_scale = Vector3(20, 20, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_grass"]
+material = SubResource("StandardMaterial3D_grass")
+size = Vector2(300, 300)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_grass"]
+data = PackedVector3Array(150, 0, 150, -150, 0, 150, 150, 0, -150, -150, 0, 150, -150, 0, -150, 150, 0, -150)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blades"]
+shader = ExtResource("2_blades")
+
+[node name="Ground" type="Node3D"]
+
+[node name="Grass" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_grass")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Grass"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Grass/StaticBody3D"]
+shape = SubResource("ConcavePolygonShape3D_grass")
+
+[node name="Blades" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("Lawn")]
+material_override = SubResource("ShaderMaterial_blades")
+script = ExtResource("1_field")
+Lawn = NodePath("../Grass/StaticBody3D")
