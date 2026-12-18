@@ -14,7 +14,7 @@ public abstract partial class InteractionSpot : Node3D
     protected InteractionPrompt Prompt { get; private set; } = null!;
     protected bool PlayerInRange { get; private set; }
 
-    // Kept after the player leaves the zone: the extinguisher still needs the hand that carries it.
+    // Kept after the player leaves the zone: carrying the extinguisher, they must still be found near the fire.
     protected Player? PlayerBody { get; private set; }
 
     protected PlayerProfile Player => Game.Players[0];
