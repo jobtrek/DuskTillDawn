@@ -49,7 +49,7 @@ Challenge: "Challenge (abstract)" {
   "+Hit(servers)"
   "+Repair(player, action): bool"
 }
-Incidents: "9 Incidents" {
+Incidents: "10 Incidents" {
   shape: class
   "BrokenDisk"
   "SecurityAttack"
@@ -60,6 +60,7 @@ Incidents: "9 Incidents" {
   "PhishingEmail"
   "DamagedSolarPanel"
   "ExpiredCertificate"
+  "VulnerableDependency"
 }
 Incidents -> Challenge: {target-arrowhead.shape: triangle}
 

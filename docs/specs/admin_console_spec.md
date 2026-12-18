@@ -12,7 +12,7 @@ Mail and Monitoring only show things. The Admin console is where the player **do
 | -------------------------- | ------------------------------------------------------------- |
 | #1 Expired TLS certificate | Certificates → Renew → Reload web server                      |
 | #2 DDoS                    | Firewall → Enable traffic filtering                           |
-| #3 Vulnerable dependency   | Packages → Update package → Restart app                       |
+| #3 Vulnerable dependency   | Not here: Terminal → ssh <server> → sudo apt update           |
 | #4 Bad update              | Updates → Roll back → Reboot servers                          |
 | (no Incident)              | Power → Eco Mode (battery ≤ 15 %), Graceful shutdown (on UPS) |
 
