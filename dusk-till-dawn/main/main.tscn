@@ -10,7 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://60wbj0yob4r5" path="res://assets/Company.blend" id="7_4dugh"]
 [ext_resource type="Script" uid="uid://wyxd7bo0g5wd" path="res://main/DetectPlayerNearComputer.cs" id="8_bsumw"]
 [ext_resource type="PackedScene" path="res://main/computer_ui/computer_menu.tscn" id="11_cmenu"]
-[ext_resource type="PackedScene" uid="uid://b3u8k7nh0kgqx" path="res://assets/Exterior.blend" id="98_ext"]
+[ext_resource type="PackedScene" path="res://levels/scenery/scenery.tscn" id="98_scenery"]
+[ext_resource type="Script" uid="uid://kf5wedh00ica" path="res://levels/scenery/LooseModels.cs" id="99_loosemodels"]
 [ext_resource type="PackedScene" path="res://main/hud_ui/hud.tscn" id="99_hud"]
 [ext_resource type="PackedScene" path="res://main/dashboard_ui/dashboard.tscn" id="100_dashboard"]
 [ext_resource type="PackedScene" path="res://main/disk_repair/disk_repair_spot.tscn" id="101_diskspot"]
@@ -254,12 +255,16 @@ size = Vector3(0.904, 0.483, 2.012)
 [sub_resource type="BoxShape3D" id="BoxShape3D_rooframpTip"]
 size = Vector3(0.87, 0.2, 0.4)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_facadewall"]
+size = Vector3(0.1, 5.2, 1.8)
+
 [node name="Main" type="Node3D" unique_id=942546274]
 script = ExtResource("1_main")
 
 [node name="Room" type="Node3D" parent="." unique_id=1976607163]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room" unique_id=58415386]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.718489, -0.30497766, -0.34412003)
 mesh = SubResource("PlaneMesh_v0o3d")
 
@@ -351,6 +356,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("CapsuleShape3D_player")
 
 [node name="Basement_Levels" parent="." unique_id=221633021 instance=ExtResource("3_lquwl")]
+process_mode = 4
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.697668, 9.9827, 2.1734142)
 
 [node name="ACUnit_Broken" parent="Basement_Levels" index="0" unique_id=1630064698]
@@ -1696,6 +1703,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.362501, -10.317036, 5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.204687, -10.317036, 5)
 
 [node name="roof" parent="." unique_id=1427439808 instance=ExtResource("5_272bh")]
+process_mode = 4
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.836636, -0.6937, 16.092726)
 
 [node name="PanelMount" parent="roof" index="7" unique_id=1803112336]
@@ -1880,22 +1889,22 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5223694, -0.54339695, -7.7
 transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 3.4932861, -3.2443724, -5.018099)
 
 [node name="Exterior_Cladding" parent="Company" index="41" unique_id=70297543]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46427155, -3.3243723, 3.7876797)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46427155, -3.3243723, -5.70732)
 
 [node name="Extinguisher" parent="Company" index="42" unique_id=1900219040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, -3.1666012, -5)
 
 [node name="FlameLarge_A" parent="Company" index="45" unique_id=231107888]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0599976, -3.32, -0.15578651)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.89, -2.14, -3.126)
 
 [node name="FlameLarge_B" parent="Company" index="46" unique_id=1923167104]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0599976, -3.32, -0.15578651)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.89, -2.14, -3.126)
 
 [node name="FlameSmall_A" parent="Company" index="47" unique_id=382899750]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -3.32, -0.18997765)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -2.01, -3.08)
 
 [node name="FlameSmall_B" parent="Company" index="48" unique_id=695529365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -3.32, 0.003452301)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -2.01, -3.077)
 
 [node name="HardDrive_Failed" parent="Company" index="49" unique_id=1589881995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2268, -2.0077, -3.0778)
@@ -2266,7 +2275,19 @@ shape = SubResource("BoxShape3D_roofholeFront")
 transform = Transform3D(1, 0, 0, 0, 0.6799, -0.7333, 0, 0.7333, 0.6799, -3.7796, 2.2575, -7.4214)
 shape = SubResource("BoxShape3D_rooframpTip")
 
-[node name="Exterior" parent="." unique_id=835197837 instance=ExtResource("98_ext")]
+[node name="Scenery" parent="." unique_id=769786064 instance=ExtResource("98_scenery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.5, -0.4, 20.4)
+
+[node name="FacadeWall" type="StaticBody3D" parent="." unique_id=1151664969]
+
+[node name="StairCorner" type="CollisionShape3D" parent="FacadeWall" unique_id=787720853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.65, 2.3, 18.4)
+shape = SubResource("BoxShape3D_facadewall")
+
+[node name="LooseModels" type="Node" parent="." unique_id=1685323659 node_paths=PackedStringArray("Building")]
+script = ExtResource("99_loosemodels")
+Building = NodePath("../Company")
+KeepArea = AABB(69.5, -5, 16.5, 12.5, 20, 7.5)
 
 [node name="Hud" parent="." unique_id=1702548748 instance=ExtResource("99_hud")]
 

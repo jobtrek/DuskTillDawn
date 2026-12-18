@@ -1,0 +1,96 @@
+[palette]
+box_blue = [0.07, 0.22, 0.34]
+box_blue_dark = [0.04, 0.14, 0.23]
+glass_dark = [0.05, 0.09, 0.13]
+
+[build]
+metallic = ["metal", "metal_dark", "trim"]
+
+["floor frame"]
+
+["body"]
+on = "floor frame.top"
+
+["corner posts"]
+on = "floor frame.top"
+repeat = { x = 2, pitch_x = 590.62, y = 2, pitch_y = 228.12 }
+
+["roof frame"]
+on = "body.top"
+
+["roof ribs"]
+on = "roof frame.top"
+repeat = { x = 20, pitch_x = 28.12 }
+
+["back ribs"]
+on = "body.back"
+repeat = { x = 22, pitch_x = 25 }
+
+["left ribs"]
+on = "body.left"
+repeat = { y = 8, pitch_y = 25 }
+
+["right ribs"]
+on = "body.right"
+repeat = { y = 8, pitch_y = 25 }
+
+["front ribs"]
+on = "body.front"
+offset_x = 206.25
+repeat = { x = 6, pitch_x = 25 }
+
+["door"]
+on = "body.front"
+align = "bottom"
+offset_x = -221.88
+
+["door handle"]
+on = "door.front"
+gap = -1.56
+offset_x = 31.25
+
+["door hinges"]
+on = "door.front"
+gap = -1.56
+offset_x = -43.75
+repeat = { z = 3, pitch_z = 68.75 }
+
+["door lamp"]
+on = "body.front"
+offset_x = -221.88
+offset_z = 96.88
+
+["window frame"]
+on = "body.front"
+offset_x = 34.38
+offset_z = 12.5
+
+["window glass"]
+on = "window frame.front"
+gap = -3.12
+
+["window bars"]
+on = "window frame.front"
+gap = -1.56
+repeat = { x = 5, pitch_x = 23.44 }
+
+["company sign"]
+on = "body.front"
+offset_x = -103.12
+offset_z = 18.75
+
+["sign lines"]
+on = "company sign.front"
+gap = -1.56
+repeat = { z = 3, pitch_z = 10.94 }
+
+["air vents"]
+on = "body.front"
+offset_x = -103.12
+offset_z = 84.38
+repeat = { x = 2, pitch_x = 43.75 }
+
+["fork pockets"]
+on = "floor frame.front"
+gap = -3.12
+repeat = { x = 2, pitch_x = 187.5 }

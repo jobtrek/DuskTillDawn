@@ -1,0 +1,93 @@
+[palette]
+primer = [0.42, 0.12, 0.07]
+primer_dark = [0.27, 0.07, 0.04]
+primer_light = [0.52, 0.19, 0.11]
+
+[build]
+metallic = ["metal", "metal_dark", "trim"]
+
+["base plates"]
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["column webs"]
+on = "base plates.top"
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["outer flanges"]
+on = "base plates.top"
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 521.88 }
+
+["inner flanges"]
+on = "base plates.top"
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 478.12 }
+
+["lower beam flanges"]
+on = "column webs.top"
+repeat = { y = 2, pitch_y = 500 }
+
+["beam webs"]
+on = "lower beam flanges.top"
+repeat = { y = 2, pitch_y = 500 }
+
+["beam stiffeners"]
+on = "lower beam flanges.top"
+repeat = { x = 4, pitch_x = 150, y = 2, pitch_y = 500 }
+
+["upper beam flanges"]
+on = "beam webs.top"
+repeat = { y = 2, pitch_y = 500 }
+
+["joists"]
+on = "upper beam flanges.top"
+repeat = { x = 5, pitch_x = 143.75 }
+
+["deck sheets"]
+on = "joists.top"
+offset_x = -143.75
+repeat = { x = 2, pitch_x = 151.56 }
+
+["ladder rails"]
+on = "base plates.top"
+offset_x = -250
+offset_y = 265.62
+repeat = { x = 2, pitch_x = 37.5 }
+
+["ladder rungs"]
+on = "base plates.top"
+gap = 12.5
+offset_x = -250
+offset_y = 264.06
+repeat = { z = 16, pitch_z = 21.88 }
+
+["work lamp"]
+on = "lower beam flanges.bottom"
+offset_x = 93.75
+offset_y = -250
+
+["lamp glass"]
+on = "work lamp.front"
+
+["lamp cable"]
+on = "work lamp.bottom"
+
+["left joint bolts"]
+on = "outer flanges.front"
+offset_x = -250
+offset_z = 150
+repeat = { x = 2, pitch_x = 12.5, z = 4, pitch_z = 15.62 }
+
+["right joint bolts"]
+on = "outer flanges.front"
+offset_x = 250
+offset_z = 150
+repeat = { x = 2, pitch_x = 12.5, z = 4, pitch_z = 15.62 }
+
+["column tags"]
+on = "outer flanges.front"
+offset_z = -25
+repeat = { x = 2, pitch_x = 500 }
+
+["tag marks"]
+on = "column tags.front"
+gap = -1.56
+repeat = { x = 2, pitch_x = 500 }

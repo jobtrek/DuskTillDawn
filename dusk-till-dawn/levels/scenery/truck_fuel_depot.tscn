@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://b3u8k7nh0kgqx" path="res://assets/Exterior.blend" id="1_exterior"]
+
+[node name="TruckFuelDepot" instance=ExtResource("1_exterior")]
+
+[node name="FuelTank_Half" parent="."]
+visible = false
+
+[node name="FuelTank_Low" parent="."]
+visible = false
+
+[node name="Generator_On" parent="."]
+visible = false
+
+[node name="RollUpDoor_Closed" parent="."]
+visible = false

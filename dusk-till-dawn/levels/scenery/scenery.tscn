@@ -1,0 +1,252 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/scenery/Scenery.cs" id="1_scenery"]
+[ext_resource type="PackedScene" path="res://levels/scenery/Valley.glb" id="2_valley"]
+[ext_resource type="PackedScene" path="res://assets/models/FoundationSlab.glb" id="3_foundationslab"]
+[ext_resource type="PackedScene" path="res://assets/models/SteelFrameBay.glb" id="4_steelframebay"]
+[ext_resource type="PackedScene" path="res://assets/models/RebarColumn.glb" id="5_rebarcolumn"]
+[ext_resource type="PackedScene" path="res://assets/models/SiteContainer.glb" id="6_sitecontainer"]
+[ext_resource type="PackedScene" path="res://assets/models/Excavator.glb" id="7_excavator"]
+[ext_resource type="PackedScene" path="res://assets/models/DirtPile.glb" id="8_dirtpile"]
+[ext_resource type="PackedScene" path="res://assets/models/RoadLamp_On.glb" id="9_roadlamp_on"]
+[ext_resource type="PackedScene" path="res://assets/models/RoadLamp_Off.glb" id="10_roadlamp_off"]
+[ext_resource type="PackedScene" path="res://levels/scenery/truck_fuel_depot.tscn" id="11_depot"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.05, 0.06, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_front"]
+albedo_color = Color(1, 0.9, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.9, 0.7, 1)
+emission_energy_multiplier = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_back"]
+albedo_color = Color(1, 0.08, 0.04, 1)
+emission_enabled = true
+emission = Color(1, 0.08, 0.04, 1)
+emission_energy_multiplier = 4
+
+[sub_resource type="BoxMesh" id="Box_body"]
+material = SubResource("Mat_body")
+size = Vector3(1.9, 1.3, 4.4)
+
+[sub_resource type="BoxMesh" id="Box_front"]
+material = SubResource("Mat_front")
+size = Vector3(1.7, 0.5, 0.4)
+
+[sub_resource type="BoxMesh" id="Box_back"]
+material = SubResource("Mat_back")
+size = Vector3(1.7, 0.35, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_long"]
+size = Vector3(52, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_side"]
+size = Vector3(0.4, 4, 49)
+
+[node name="Scenery" type="Node3D"]
+script = ExtResource("1_scenery")
+
+[node name="Valley" parent="." instance=ExtResource("2_valley")]
+
+[node name="Sites" type="Node3D" parent="."]
+
+[node name="FoundationSlab1" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0.1, -37)
+
+[node name="FoundationSlab2" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0.1, -37)
+
+[node name="FoundationSlab3" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0.1, -31)
+
+[node name="FoundationSlab4" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0.1, -31)
+
+[node name="SteelFrameBay1" parent="Sites" instance=ExtResource("4_steelframebay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0.6625, -37)
+
+[node name="SteelFrameBay2" parent="Sites" instance=ExtResource("4_steelframebay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0.6625, -37)
+
+[node name="SteelFrameBay3" parent="Sites" instance=ExtResource("4_steelframebay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0.6625, -31)
+
+[node name="Excavator1" parent="Sites" instance=ExtResource("7_excavator")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, 60, 0.1, -35)
+
+[node name="DirtPile1" parent="Sites" instance=ExtResource("8_dirtpile")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 65, 0.1, -28)
+
+[node name="DirtPile2" parent="Sites" instance=ExtResource("8_dirtpile")]
+transform = Transform3D(-0.6428, 0, 0.766, 0, 1, 0, -0.766, 0, -0.6428, 67, 0.1, -32)
+
+[node name="SiteContainer1" parent="Sites" instance=ExtResource("6_sitecontainer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0.1, -21)
+
+[node name="RebarColumn1" parent="Sites" instance=ExtResource("5_rebarcolumn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0.1, -42)
+
+[node name="FoundationSlab5" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0.1, -27)
+
+[node name="FoundationSlab6" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0.1, -27)
+
+[node name="FoundationSlab7" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.1, -27)
+
+[node name="SteelFrameBay4" parent="Sites" instance=ExtResource("4_steelframebay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.6625, -27)
+
+[node name="RebarColumn2" parent="Sites" instance=ExtResource("5_rebarcolumn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 0.1, -19)
+
+[node name="RebarColumn3" parent="Sites" instance=ExtResource("5_rebarcolumn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0.1, -19)
+
+[node name="RebarColumn4" parent="Sites" instance=ExtResource("5_rebarcolumn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0.1, -19)
+
+[node name="RebarColumn5" parent="Sites" instance=ExtResource("5_rebarcolumn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.1, -19)
+
+[node name="DirtPile3" parent="Sites" instance=ExtResource("8_dirtpile")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, -33, 0.1, -18)
+
+[node name="SiteContainer2" parent="Sites" instance=ExtResource("6_sitecontainer")]
+transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, -58, 0.1, -14)
+
+[node name="FoundationSlab8" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.1, 52)
+
+[node name="FoundationSlab9" parent="Sites" instance=ExtResource("3_foundationslab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.1, 52)
+
+[node name="SiteContainer3" parent="Sites" instance=ExtResource("6_sitecontainer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13, 0.1, 44)
+
+[node name="SiteContainer4" parent="Sites" instance=ExtResource("6_sitecontainer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13, 2.6938, 44)
+
+[node name="Excavator2" parent="Sites" instance=ExtResource("7_excavator")]
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 12, 0.1, 54)
+
+[node name="DirtPile4" parent="Sites" instance=ExtResource("8_dirtpile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.1, 44)
+
+[node name="DirtPile5" parent="Sites" instance=ExtResource("8_dirtpile")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -4, 0.1, 42)
+
+[node name="DirtPile6" parent="Sites" instance=ExtResource("8_dirtpile")]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 5, 0.1, 43)
+
+[node name="LampsOff" type="Node3D" parent="."]
+visible = false
+
+[node name="Lamp1" parent="LampsOff" instance=ExtResource("10_roadlamp_off")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 1.4843)
+
+[node name="Lamp2" parent="LampsOff" instance=ExtResource("10_roadlamp_off")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 60, 0, 7.7481)
+
+[node name="Lamp3" parent="LampsOff" instance=ExtResource("10_roadlamp_off")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 0, -6.2819)
+
+[node name="Lamp4" parent="LampsOff" instance=ExtResource("10_roadlamp_off")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 112, 0, 1.3312)
+
+[node name="Lamp5" parent="LampsOff" instance=ExtResource("10_roadlamp_off")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138, 0, -10.7538)
+
+[node name="LampsOn" type="Node3D" parent="."]
+
+[node name="Lamp1" parent="LampsOn" instance=ExtResource("9_roadlamp_on")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 1.4843)
+
+[node name="Light" type="OmniLight3D" parent="LampsOn/Lamp1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, 1.03)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.0
+omni_range = 13.0
+
+[node name="Lamp2" parent="LampsOn" instance=ExtResource("9_roadlamp_on")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 60, 0, 7.7481)
+
+[node name="Light" type="OmniLight3D" parent="LampsOn/Lamp2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, 1.03)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.0
+omni_range = 13.0
+
+[node name="Lamp3" parent="LampsOn" instance=ExtResource("9_roadlamp_on")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 0, -6.2819)
+
+[node name="Light" type="OmniLight3D" parent="LampsOn/Lamp3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, 1.03)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.0
+omni_range = 13.0
+
+[node name="Lamp4" parent="LampsOn" instance=ExtResource("9_roadlamp_on")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 112, 0, 1.3312)
+
+[node name="Light" type="OmniLight3D" parent="LampsOn/Lamp4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, 1.03)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.0
+omni_range = 13.0
+
+[node name="Lamp5" parent="LampsOn" instance=ExtResource("9_roadlamp_on")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138, 0, -10.7538)
+
+[node name="Light" type="OmniLight3D" parent="LampsOn/Lamp5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, 1.03)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.0
+omni_range = 13.0
+
+[node name="Car" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310, 0.26, 0)
+visible = false
+
+[node name="Body" type="MeshInstance3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("Box_body")
+
+[node name="Headlights" type="MeshInstance3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -2.3)
+mesh = SubResource("Box_front")
+
+[node name="TailLights" type="MeshInstance3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 2.3)
+mesh = SubResource("Box_back")
+
+[node name="Beam" type="SpotLight3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 1, -2.6)
+light_color = Color(1, 0.9, 0.7, 1)
+light_energy = 12.0
+spot_range = 45.0
+spot_angle = 28.0
+
+[node name="TruckFuelDepot" parent="." instance=ExtResource("11_depot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.1, -19)
+
+[node name="FenceWalls" type="StaticBody3D" parent="."]
+
+[node name="North" type="CollisionShape3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -31)
+shape = SubResource("Shape_long")
+
+[node name="South" type="CollisionShape3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 18)
+shape = SubResource("Shape_long")
+
+[node name="West" type="CollisionShape3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 2, -6.5)
+shape = SubResource("Shape_side")
+
+[node name="East" type="CollisionShape3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2, -6.5)
+shape = SubResource("Shape_side")
