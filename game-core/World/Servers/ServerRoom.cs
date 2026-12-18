@@ -89,6 +89,8 @@ public sealed class ServerRoom
     public ServerHealth Health => Status switch
     {
         ServerStatus.ShutDownByHeat => ServerHealth.Down,
+        ServerStatus.ShutDownCleanly => ServerHealth.Down,
+        ServerStatus.Crashed => ServerHealth.Down,
         ServerStatus.Rebooting => ServerHealth.Down,
 
         _ when Zone is HeatZone.Warning or HeatZone.Throttling => ServerHealth.Warn,
