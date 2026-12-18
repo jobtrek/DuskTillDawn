@@ -6,14 +6,13 @@ using Godot;
 /// Every time it becomes visible it plays a "raise the map" animation:
 /// the framed screen rises from the bottom, straightens, and the voxel blocks clear.
 ///
-/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, HelpPressed, AdminPressed, ShopPressed, TerminalPressed, BlackjackPressed).
+/// Hook your app menus to the signals below (MailPressed, MonitoringPressed, AdminPressed, ShopPressed, TerminalPressed, BlackjackPressed).
 /// Open app windows through OpenApp, so only one sits on the screen at a time.
 /// </summary>
 public partial class ComputerMenu : Control
 {
     [Signal] public delegate void MailPressedEventHandler();
     [Signal] public delegate void MonitoringPressedEventHandler();
-    [Signal] public delegate void HelpPressedEventHandler();
     [Signal] public delegate void AdminPressedEventHandler();
     [Signal] public delegate void BlackjackPressedEventHandler();
     [Signal] public delegate void ShopPressedEventHandler();
@@ -42,7 +41,6 @@ public partial class ComputerMenu : Control
 
         WireIcon("Map/Screen/Icons/MailApp", () => EmitSignal(SignalName.MailPressed));
         WireIcon("Map/Screen/Icons/MonitoringApp", () => EmitSignal(SignalName.MonitoringPressed));
-        WireIcon("Map/Screen/Icons/HelpApp", () => EmitSignal(SignalName.HelpPressed));
         WireIcon("Map/Screen/Icons/AdminApp", () => EmitSignal(SignalName.AdminPressed));
         WireIcon("Map/Screen/Icons/BlackjackApp", () => EmitSignal(SignalName.BlackjackPressed));
         WireIcon("Map/Screen/Icons/ShopApp", () => EmitSignal(SignalName.ShopPressed));
