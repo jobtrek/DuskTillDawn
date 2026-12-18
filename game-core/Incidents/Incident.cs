@@ -24,6 +24,7 @@ public enum Room
 public enum PlayerAction
 {
     EnableTrafficFilter,
+    UpdatePackages,
     ReplaceDisk,
     RestartCooling,
     UseExtinguisher,
@@ -71,6 +72,9 @@ public abstract class Incident
 
     // How much SLA the company loses per in-game minute while this incident is left running.
     public virtual double SlaDrainPerMinute => DefaultSlaDrainPerMinute;
+
+    // A flaw nobody exploits yet: its Servers keep serving, but the company still pays a flat drain for the risk.
+    public virtual bool KeepsTargetsServing => false;
 
     // How much SLA the company wins back when this incident is fixed in time.
     public virtual double SlaRestoredOnSuccess => DefaultSlaRestoredOnSuccess;
