@@ -73,18 +73,18 @@ public sealed class Game
         }
     }
 
-    public bool IsRunning<T>() where T : Incident
+    private IEnumerable<T> Running<T>(Func<T, bool>? match = null) where T : Incident
     {
         for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_incidents[i] is T && _incidents[i].State == IncidentState.Running)
+            if (_incidents[i] is T incident && incident.State is IncidentState.Running && (match == null || match(incident)))
             {
-                return true;
+                yield return incident;
             }
         }
-
-        return false;
     }
+
+    public bool IsRunning<T>() where T : Incident => Running<T>().Any();
 
     public bool IsLost => Failures >= MaxFailures;
     public bool IsFinished => IsLost;
@@ -195,12 +195,8 @@ public sealed class Game
         return false;
     }
 
-    public HardwareFailure? FailureIn(Server server)
-    {
-        return _incidents
-            .OfType<HardwareFailure>()
-            .FirstOrDefault(failure => failure.State == IncidentState.Running && failure.Server == server);
-    }
+    public HardwareFailure? FailureIn(Server server) =>
+        Running<HardwareFailure>(failure => failure.Server == server).FirstOrDefault();
 
     // Swapping a healthy part fixes nothing but costs nothing either: the player just sees the part was fine.
     public bool SwapPart(PlayerProfile player, Server server, ServerPart part)
@@ -215,12 +211,8 @@ public sealed class Game
         return fixedIt;
     }
 
-    public BrokenDisk? DiskFailedIn(Server server)
-    {
-        return _incidents
-            .OfType<BrokenDisk>()
-            .FirstOrDefault(disk => disk.State == IncidentState.Running && disk.Targets.Contains(server));
-    }
+    public BrokenDisk? DiskFailedIn(Server server) =>
+        Running<BrokenDisk>(disk => disk.Targets.Contains(server)).FirstOrDefault();
 
     // The dead drive sits in one Server: a spare slid into any other Server fixes nothing.
     public bool SwapDisk(PlayerProfile player, Server server)
@@ -235,12 +227,8 @@ public sealed class Game
         return fixedIt;
     }
 
-    public SecurityAttack? AttackOn(Server server)
-    {
-        return _incidents
-            .OfType<SecurityAttack>()
-            .FirstOrDefault(attack => attack.State == IncidentState.Running && attack.Targets.Contains(server));
-    }
+    public SecurityAttack? AttackOn(Server server) =>
+        Running<SecurityAttack>(attack => attack.Targets.Contains(server)).FirstOrDefault();
 
     // The firewall only helps on the flooded Server; turning it on elsewhere during an Incident wastes the player's time.
     public bool EnableFirewall(PlayerProfile player, Server server)
@@ -279,13 +267,16 @@ public sealed class Game
         _lastAcFault = failure.Cause;
     }
 
-    public OverheatingServer? CoolingFailure => _incidents
-        .OfType<OverheatingServer>()
-        .FirstOrDefault(failure => failure.State == IncidentState.Running);
+    public OverheatingServer? CoolingFailure =>
+        Running<OverheatingServer>().FirstOrDefault();
+
+    // A busy player can't reach the AC, so no failure is in their hands.
+    private OverheatingServer? CoolingFailureFor(PlayerProfile player) =>
+        player.IsBusy ? null : CoolingFailure;
 
     public bool SlideFilter(PlayerProfile player, bool slideOut)
     {
-        if (player.IsBusy || CoolingFailure is not { } failure)
+        if (CoolingFailureFor(player) is not { } failure)
         {
             return false;
         }
@@ -304,12 +295,12 @@ public sealed class Game
 
     public bool RubFilter(PlayerProfile player, DirtPatch patch, double seconds)
     {
-        return !player.IsBusy && CoolingFailure is { } failure && failure.Filter.Rub(patch, seconds);
+        return CoolingFailureFor(player) is { } failure && failure.Filter.Rub(patch, seconds);
     }
 
     public bool PullFanDebris(PlayerProfile player)
     {
-        if (player.IsBusy || CoolingFailure is not { } failure)
+        if (CoolingFailureFor(player) is not { } failure)
         {
             return false;
         }
@@ -320,7 +311,7 @@ public sealed class Game
 
     public bool SpinFan(PlayerProfile player, double turns)
     {
-        if (player.IsBusy || CoolingFailure is not { } failure)
+        if (CoolingFailureFor(player) is not { } failure)
         {
             return false;
         }
@@ -331,7 +322,7 @@ public sealed class Game
 
     public bool OpenBreakerCover(PlayerProfile player)
     {
-        if (player.IsBusy || CoolingFailure is not { } failure)
+        if (CoolingFailureFor(player) is not { } failure)
         {
             return false;
         }
@@ -342,7 +333,7 @@ public sealed class Game
 
     public bool FlipBreaker(PlayerProfile player)
     {
-        if (player.IsBusy || CoolingFailure is not { } failure)
+        if (CoolingFailureFor(player) is not { } failure)
         {
             return false;
         }
@@ -354,7 +345,7 @@ public sealed class Game
     // Restarting an AC whose cause is still there only brings the error back: the lost time is the whole penalty.
     public bool RestartAc(PlayerProfile player)
     {
-        if (player.IsBusy || CoolingFailure is not { } failure || !failure.Repair(player, PlayerAction.RestartCooling))
+        if (CoolingFailureFor(player) is not { } failure || !failure.Repair(player, PlayerAction.RestartCooling))
         {
             return false;
         }
@@ -363,10 +354,8 @@ public sealed class Game
         return true;
     }
 
-    public IEnumerable<SolarPanel> BrokenPanels => _incidents
-        .OfType<DamagedSolarPanel>()
-        .Where(c => c.State == IncidentState.Running && c.Target != null)
-        .Select(c => c.Target!);
+    public IEnumerable<SolarPanel> BrokenPanels =>
+        Running<DamagedSolarPanel>(c => c.Target != null).Select(c => c.Target!);
 
     public bool RubPanel(PlayerProfile player, SolarPanel panel, DirtPatch patch, double seconds)
     {
@@ -378,12 +367,8 @@ public sealed class Game
         return panel.Rub(patch, seconds);
     }
 
-    public DamagedSolarPanel? DamageOn(SolarPanel panel)
-    {
-        return _incidents
-            .OfType<DamagedSolarPanel>()
-            .FirstOrDefault(c => c.State == IncidentState.Running && c.Target == panel);
-    }
+    public DamagedSolarPanel? DamageOn(SolarPanel panel) =>
+        Running<DamagedSolarPanel>(c => c.Target == panel).FirstOrDefault();
 
     // The roof has no extinguisher of its own: the player carries the server room one up the stairs.
     public bool PutOutPanel(PlayerProfile player, SolarPanel panel)
@@ -479,21 +464,11 @@ public sealed class Game
     // An Incident still open at 08:00 is dropped, with no failure and no points.
     internal void DropOpenIncidents()
     {
-        for (var i = 0; i < _incidents.Count; i++)
-        {
-            foreach (Server server in _incidents[i].Targets)
-            {
-                server.HitByIncident = false;
-                server.Flooded = false;
-            }
-        }
-
+        ClearServerMarks();
         _incidents.Clear();
     }
 
-    // A Server is Down while a running incident hits it, and back to Ok once that one is fixed or failed.
-    // A flooded Server is not Down but Warn: it keeps serving, overloaded, until its traffic filter is on.
-    private void RefreshServerStatus()
+    private void ClearServerMarks()
     {
         for (var i = 0; i < _incidents.Count; i++)
         {
@@ -503,6 +478,13 @@ public sealed class Game
                 server.Flooded = false;
             }
         }
+    }
+
+    // A Server is Down while a running incident hits it, and back to Ok once that one is fixed or failed.
+    // A flooded Server is not Down but Warn: it keeps serving, overloaded, until its traffic filter is on.
+    private void RefreshServerStatus()
+    {
+        ClearServerMarks();
 
         for (var i = 0; i < _incidents.Count; i++)
         {
