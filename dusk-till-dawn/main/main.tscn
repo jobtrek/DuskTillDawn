@@ -1,6 +1,5 @@
 [gd_scene format=4 uid="uid://dfav5v0m55k08"]
 
-[ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="desk_prompt"]
 [ext_resource type="Script" uid="uid://b0l1qmxexlxd4" path="res://main/Main.cs" id="1_main"]
 [ext_resource type="Script" uid="uid://cvacxd3l2bouw" path="res://player/Player.cs" id="2_player"]
 [ext_resource type="Script" uid="uid://b5w6vfe5pj33j" path="res://main/Movement.cs" id="3_67ri8"]
@@ -11,8 +10,8 @@
 [ext_resource type="Script" uid="uid://wyxd7bo0g5wd" path="res://main/DetectPlayerNearComputer.cs" id="8_bsumw"]
 [ext_resource type="PackedScene" path="res://main/computer_ui/computer_menu.tscn" id="11_cmenu"]
 [ext_resource type="PackedScene" path="res://levels/scenery/scenery.tscn" id="98_scenery"]
-[ext_resource type="Script" uid="uid://kf5wedh00ica" path="res://levels/scenery/LooseModels.cs" id="99_loosemodels"]
 [ext_resource type="PackedScene" path="res://main/hud_ui/hud.tscn" id="99_hud"]
+[ext_resource type="Script" uid="uid://kf5wedh00ica" path="res://levels/scenery/LooseModels.cs" id="99_loosemodels"]
 [ext_resource type="PackedScene" path="res://main/dashboard_ui/dashboard.tscn" id="100_dashboard"]
 [ext_resource type="PackedScene" path="res://main/disk_repair/disk_repair_spot.tscn" id="101_diskspot"]
 [ext_resource type="Script" uid="uid://pc3v55ivpojs" path="res://main/weather/Rain.cs" id="102_rain"]
@@ -26,11 +25,13 @@
 [ext_resource type="Script" uid="uid://bvf3qpyq73a8d" path="res://main/weather/Lightning.cs" id="107_lightning"]
 [ext_resource type="AudioStream" path="res://main/weather/sounds/thunder_sounds.tres" id="108_thunder"]
 [ext_resource type="PackedScene" path="res://main/solar_repair/panel_repair_spot.tscn" id="109_panelspot"]
-[ext_resource type="Shader" uid="uid://dak754rs84iae" path="res://main/sky/sky.gdshader" id="sky_shader"]
-[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Ok.glb" id="110_rackok"]
-[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Warn.glb" id="111_rackwarn"]
-[ext_resource type="PackedScene" path="res://assets/models/ServerRack_Failed.glb" id="112_rackfailed"]
+[ext_resource type="PackedScene" uid="uid://df787cv7ibtx6" path="res://assets/models/ServerRack_Ok.glb" id="110_rackok"]
+[ext_resource type="PackedScene" uid="uid://bjaicv48d88r6" path="res://assets/models/ServerRack_Warn.glb" id="111_rackwarn"]
+[ext_resource type="PackedScene" uid="uid://dwchl675gi3up" path="res://assets/models/ServerRack_Failed.glb" id="112_rackfailed"]
 [ext_resource type="PackedScene" path="res://main/ac_repair/ac_repair_spot.tscn" id="113_acspot"]
+[ext_resource type="PackedScene" path="res://main/power_breaker/power_breaker_spot.tscn" id="114_breakerspot"]
+[ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="desk_prompt"]
+[ext_resource type="Shader" uid="uid://dak754rs84iae" path="res://main/sky/sky.gdshader" id="sky_shader"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_v0o3d"]
 size = Vector2(300, 300)
@@ -102,19 +103,19 @@ height = 1.6
 radius = 0.25
 height = 1.6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n53tw"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o0l78"]
 albedo_color = Color(1, 0.95, 0.85, 1)
 emission_enabled = true
 emission = Color(1, 0.95, 0.85, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d00gp"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_576ah"]
 albedo_color = Color(1, 0.95, 0.85, 1)
 emission_enabled = true
 emission = Color(1, 0.95, 0.85, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="Image" id="Image_d8vpj"]
+[sub_resource type="Image" id="Image_wpvt5"]
 data = {
 "data": PackedByteArray("//naxMXIRUVLgYSJs7W4ODg4"),
 "format": "RGB8",
@@ -125,7 +126,7 @@ data = {
 
 [sub_resource type="ImageTexture" id="ImageTexture_fc8wp"]
 resource_name = "StripLight_On_palette"
-image = SubResource("Image_d8vpj")
+image = SubResource("Image_wpvt5")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nagd8"]
 resource_name = "StripLight_On_palette"
@@ -202,7 +203,7 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_b76nu")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qs5eo"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_amlcg"]
 albedo_color = Color(1, 0.95, 0.85, 1)
 emission_enabled = true
 emission = Color(1, 0.95, 0.85, 1)
@@ -264,8 +265,8 @@ script = ExtResource("1_main")
 [node name="Room" type="Node3D" parent="." unique_id=1976607163]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room" unique_id=58415386]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.718489, -0.30497766, -0.34412003)
+visible = false
 mesh = SubResource("PlaneMesh_v0o3d")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="Room/MeshInstance3D" unique_id=366811514]
@@ -357,8 +358,8 @@ shape = SubResource("CapsuleShape3D_player")
 
 [node name="Basement_Levels" parent="." unique_id=221633021 instance=ExtResource("3_lquwl")]
 process_mode = 4
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.697668, 9.9827, 2.1734142)
+visible = false
 
 [node name="ACUnit_Broken" parent="Basement_Levels" index="0" unique_id=1630064698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1640644, -9.920237, -3.921875)
@@ -539,18 +540,18 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.70
 
 [node name="L1_StripLight_On" parent="Basement_Levels" index="59" unique_id=1730389403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.984688, -5.150882, 18.34343)
-material_override = SubResource("StandardMaterial3D_n53tw")
+material_override = SubResource("StandardMaterial3D_o0l78")
 script = ExtResource("4_7mycd")
 
 [node name="L1_StripLight_On" type="MeshInstance3D" parent="Basement_Levels/L1_StripLight_On" index="0" unique_id=2004690977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.520298, -7.821251, -8.31476)
-material_override = SubResource("StandardMaterial3D_d00gp")
+material_override = SubResource("StandardMaterial3D_576ah")
 mesh = SubResource("ArrayMesh_ur2w8")
 script = ExtResource("4_7mycd")
 
 [node name="L1_StripLight_On_001" parent="Basement_Levels" index="60" unique_id=1159469072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5000019, -7.8950357, -8.315625)
-material_override = SubResource("StandardMaterial3D_qs5eo")
+material_override = SubResource("StandardMaterial3D_amlcg")
 script = ExtResource("4_7mycd")
 
 [node name="L1_WallClock" parent="Basement_Levels" index="61" unique_id=1439562720]
@@ -1704,8 +1705,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.204687, -10.317036, 5)
 
 [node name="roof" parent="." unique_id=1427439808 instance=ExtResource("5_272bh")]
 process_mode = 4
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.836636, -0.6937, 16.092726)
+visible = false
 
 [node name="PanelMount" parent="roof" index="7" unique_id=1803112336]
 transform = Transform3D(1, 0, 0, 0, 2, 0, 0, 0, 2, 1.4014, 0.2184, 1.6478)
@@ -1788,20 +1789,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7328796, 2.159728, -7.49043
 [node name="BatteryRackFrame_001" parent="Company" index="9" unique_id=1811371524]
 transform = Transform3D(-0.99914134, 0, 0.04143116, 0, 1, 0, -0.04143116, 0, -0.99914134, 0.22677612, -3.187932, -3.0777512)
 visible = false
-
-[node name="ServerRack" type="Node3D" parent="Company" unique_id=1702548801]
-transform = Transform3D(-0.99914134, 0, 0.04143116, 0, 1, 0, -0.04143116, 0, -0.99914134, 0.22677612, -3.187932, -3.0777512)
-
-[node name="ServerRack_Ok" parent="Company/ServerRack" unique_id=1702548802 instance=ExtResource("110_rackok")]
-
-[node name="ServerRack_Warn" parent="Company/ServerRack" unique_id=1702548803 instance=ExtResource("111_rackwarn")]
-visible = false
-
-[node name="ServerRack_Failed" parent="Company/ServerRack" unique_id=1702548804 instance=ExtResource("112_rackfailed")]
-visible = false
-
-[node name="FireParticles2" parent="Company/ServerRack" unique_id=543384121 instance=ExtResource("104_fireparticles")]
-transform = Transform3D(0.99998957, 0, -0.0046221428, 0, 1, 0, 0.0046221428, 0, 0.99998957, 0.014762878, 0.86288846, 0.011035919)
 
 [node name="BatteryRackFrame_002" parent="Company" index="10" unique_id=1082971824]
 transform = Transform3D(-0.99893916, 0, 0.04604889, 0, 1, 0, -0.04604889, 0, -0.99893916, 1.8891678, -3.1716347, -3.0893917)
@@ -1895,16 +1882,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46427155, -3.3243723, -5.7
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, -3.1666012, -5)
 
 [node name="FlameLarge_A" parent="Company" index="45" unique_id=231107888]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.89, -2.14, -3.126)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8899994, -2.14, -1.4375801)
 
 [node name="FlameLarge_B" parent="Company" index="46" unique_id=1923167104]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.89, -2.14, -3.126)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8899994, -1.1400001, -1.0016747)
 
 [node name="FlameSmall_A" parent="Company" index="47" unique_id=382899750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -2.01, -3.08)
 
 [node name="FlameSmall_B" parent="Company" index="48" unique_id=695529365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -2.01, -3.077)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23000336, -2.01, 0.9550915)
 
 [node name="HardDrive_Failed" parent="Company" index="49" unique_id=1589881995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2268, -2.0077, -3.0778)
@@ -2253,6 +2240,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5970764, 0.42535305, -8.71
 [node name="Window_002" parent="Company" index="528" unique_id=1653751382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.527916, 0.42535305, -8.711227)
 
+[node name="ServerRack" type="Node3D" parent="Company" unique_id=1702548801]
+transform = Transform3D(-0.99914134, 0, 0.04143116, 0, 1, 0, -0.04143116, 0, -0.99914134, 0.22677612, -3.187932, -3.0777512)
+
+[node name="ServerRack_Ok" parent="Company/ServerRack" unique_id=1702548802 instance=ExtResource("110_rackok")]
+
+[node name="ServerRack_Warn" parent="Company/ServerRack" unique_id=1702548803 instance=ExtResource("111_rackwarn")]
+visible = false
+
+[node name="ServerRack_Failed" parent="Company/ServerRack" unique_id=1702548804 instance=ExtResource("112_rackfailed")]
+visible = false
+
+[node name="FireParticles2" parent="Company/ServerRack" unique_id=543384121 instance=ExtResource("104_fireparticles")]
+transform = Transform3D(0.99998957, 0, -0.0046221428, 0, 1, 0, 0.0046221428, 0, 0.99998957, 0.014762878, 0.86288846, 0.011035919)
+
 [node name="Room_Roof_Floor_StairHole" type="StaticBody3D" parent="Company" unique_id=192319502]
 
 [node name="Shape_L" type="CollisionShape3D" parent="Company/Room_Roof_Floor_StairHole" unique_id=680149100]
@@ -2303,6 +2304,9 @@ FailedDisk = NodePath("../Company/HardDrive_Failed")
 
 [node name="AcRepairSpot" parent="." unique_id=1702548805 instance=ExtResource("113_acspot")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 77.85, -0.2, 22.84)
+
+[node name="PowerBreakerSpot" parent="." unique_id=1702548806 instance=ExtResource("114_breakerspot")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 78.39, 1.2, 19.65)
 
 [node name="PanelRepairSpot" parent="." unique_id=1702548790 node_paths=PackedStringArray("Slots", "CleanModel", "DamagedModel", "DirtyModel", "CleanDecor") instance=ExtResource("109_panelspot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.1, 6.4, 21.3)

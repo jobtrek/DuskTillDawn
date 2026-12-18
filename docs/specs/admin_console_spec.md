@@ -14,10 +14,9 @@ Mail and Monitoring only show things. The Admin console is where the player **do
 | #2 DDoS                    | Firewall → Enable traffic filtering                           |
 | #3 Vulnerable dependency   | Packages → Update package → Restart app                       |
 | #4 Bad update              | Updates → Roll back → Reboot servers                          |
-| Electrical fault           | Power → Cut power to faulty circuit                           |
 | (no Incident)              | Power → Eco Mode (battery ≤ 15 %), Graceful shutdown (on UPS) |
 
-#8 Phishing is fixed in the Mail app (Report), not here.
+#8 Phishing is fixed in the Mail app (Report), not here. The Electrical fault is fixed at the main breaker in the server room.
 
 ## Layout
 

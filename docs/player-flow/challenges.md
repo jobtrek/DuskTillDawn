@@ -27,7 +27,7 @@ flowchart LR
 | 4   | Fire               | "Fire alarm!"                 | Server room                  | Grab the extinguisher and put out the fire                 | 200    |
 | 5   | Unplugged cable    | "A server is offline"         | Server room                  | Find the right cable and plug it back in                   | 100    |
 | 6   | Fake e-mail        | "New urgent message"          | Control room                 | Spot that the e-mail is fake and report it                 | 100    |
-| 7   | Electrical fault   | "Power fault in the basement" | Control room (Admin → Power) | Cut power to the faulty circuit. Ignored: it starts a Fire | 150    |
+| 7   | Electrical fault   | "Power fault in the basement" | Server room                  | Cut the power at the main breaker, then bring it back. Ignored: it starts a Fire | 150    |
 | 8   | Expired certificate | "Visitors see a security warning" | Control room (Admin → Certificates) | Renew the certificate, then reload the web server | 100 |
 
 In two-player mode, both players get the same incident at the same time. The first one to finish it gets the points.
@@ -84,8 +84,8 @@ In two-player mode, both players get the same incident at the same time. The fir
   | Code | Cause | Repair | Status |
   |---|---|---|---|
   | E1 | Clogged filter | Slide it out, rub its 3–5 dust patches off, put it back | Built (#219) |
-  | E2 | Stuck fan | Pull the debris out, spin the blades free | Planned (#220) |
-  | E3 | Tripped breaker | Open the cover, flip the AC's own switch | Planned (#220) |
+  | E2 | Stuck fan | Pull the debris out, spin the blades free | Built (#220) |
+  | E3 | Tripped breaker | Open the cover, flip the AC's own switch | Built (#220) |
 
 - Then the player switches the AC off and on with the red switch, waits until the room is below 32 °C, and reboots the servers at the rack if they shut down.
 - Restarting before the cause is fixed: the AC tries for 3 s, then shows the same code. The lost time is the only cost, never Busy.
@@ -93,6 +93,15 @@ In two-player mode, both players get the same incident at the same time. The fir
 - The tutorial's cooling failure is always E1.
 - Why: a restart does not fix a cause. The player reads the code first, then repairs.
 - Code: `game-core/Incidents/OverheatingServer.cs`, `game-core/World/Servers/AirFilter.cs`, `game-core/Game.cs` (`RestartAc`); AC unit: `dusk-till-dawn/main/ac_repair/AcRepairSpot.cs`, `dusk-till-dawn/main/ac_view_ui/AcView.cs`.
+
+### Electrical fault steps
+
+- The main breaker on the server room wall throws sparks. **E** next to it opens the Breaker view.
+- The player drags the big lever down to cut the power, then back up to restore it. A click on the lever works too.
+- The incident is fixed only once the power is back on. Cutting the power does not shut the servers down.
+- Without a fault the lever is locked on: it gives a little, then springs back. It never makes the player Busy.
+- Esc keeps the lever where it is and the clock keeps running.
+- Code: `game-core/World/Servers/PowerBreaker.cs`, `game-core/Game.cs` (`ThrowPowerBreaker`); breaker: `dusk-till-dawn/main/power_breaker/PowerBreakerSpot.cs`, `dusk-till-dawn/main/breaker_view_ui/BreakerView.cs`.
 
 ### Expired certificate (proposal, to validate with the team)
 

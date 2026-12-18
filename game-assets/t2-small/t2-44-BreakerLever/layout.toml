@@ -1,0 +1,37 @@
+# BreakerLever layout. Same Part sizes as the lever of t2-43-PowerBreaker.
+# Matte: the close-up has nothing to reflect, so shiny metal would look black there.
+[build]
+metallic = []
+
+[palette]
+arm_dark = [0.12, 0.13, 0.15]
+steel_shade = [0.34, 0.35, 0.38]
+
+["lever feet"]
+repeat = { x = 2, pitch_x = 20.31 }
+
+["lever arms"]
+on = "lever feet.top"
+repeat = { x = 2, pitch_x = 20.31 }
+
+["bar sides"]
+on = "lever feet.top"
+gap = 6.25
+
+["bar body"]
+on = "lever feet.top"
+gap = 4.69
+
+["bar highlight"]
+on = "lever feet.top"
+gap = 3.91
+
+["end caps"]
+on = "lever feet.top"
+gap = 4.69
+repeat = { x = 2, pitch_x = 32.81 }
+
+["cap tips"]
+on = "lever feet.top"
+gap = 6.25
+repeat = { x = 2, pitch_x = 37.5 }

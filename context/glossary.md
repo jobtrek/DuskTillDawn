@@ -21,7 +21,7 @@ One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the 
 _Avoid_: solar cell, module, PV
 
 **Close-up**:
-A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub). The clock keeps running and leaving with Esc keeps the progress. The Close-ups are the Panel view, the Rack view and the AC view; the Breaker view is planned.
+A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub). The clock keeps running and leaving with Esc keeps the progress. The Close-ups are the Panel view, the Rack view, the AC view and the Breaker view.
 _Avoid_: minigame, repair screen, repair view
 
 **Panel view**:
@@ -33,11 +33,11 @@ The Close-up of the server rack, opened with "Open the rack" at the rack. A Serv
 _Avoid_: server screen, drive minigame
 
 **Breaker view**:
-Planned: the Close-up of the Basement breaker panel. The player finds the sparking circuit, switches it off, swaps its burnt fuse for a carried spare fuse and switches it back on. A circuit switched off cuts its Servers; they stay off until rebooted in the Rack view.
+The Close-up of the main breaker, one big lever on the Basement wall that sparks during an Electrical fault. The player drags the lever down to cut the power, then back up to restore it. Cutting the power does not shut the Servers down. Without a fault the lever is locked on.
 _Avoid_: fuse box, PDU screen
 
 **AC view**:
-The Close-up of the Basement AC unit. Its display shows an error code, and the sticker says what each code means: E1 clogged filter, E2 stuck fan, E3 tripped breaker. The player fixes that cause by hand, then switches the AC off and on. Restarting with the cause still there only brings the same code back. The AC's breaker is a switch inside the AC, not one of the Breaker view's circuits.
+The Close-up of the Basement AC unit. Its display shows an error code, and the sticker says what each code means: E1 clogged filter, E2 stuck fan, E3 tripped breaker. The player fixes that cause by hand, then switches the AC off and on. Restarting with the cause still there only brings the same code back. The AC's breaker is a switch inside the AC, not the main breaker of the Breaker view.
 _Avoid_: cooling screen
 
 **Hardware failure**:
@@ -48,12 +48,8 @@ _Avoid_: hardware fault, component failure, broken server
 One of the parts inside a Server that can die and be swapped by hand: the CPU, a RAM stick, a fan or a drive. A failing drive is its own Incident; the other three are a Hardware failure.
 _Avoid_: component, hardware, module
 
-**Spare-parts shelf**:
-Planned: the Basement shelf where the player takes a spare fuse, one in hand at a time. Spare Server parts and drives come from the Rack view's tray instead. Taking a part while holding something swaps them. Never runs out.
-_Avoid_: inventory, stock, storage
-
 **Electrical fault**:
-An Incident in the Basement power equipment. Fixed by cutting the faulty circuit at the rack (planned: in the Breaker view). If ignored it escalates into a Fire, and the fault stays: putting the Fire out does not fix it. It is the only cause of a Fire Incident; heat alone never starts one. A broken Solar panel also burns, but that fire is a step of the broken-panel Incident, not a Fire Incident.
+An Incident in the Basement power equipment. Fixed in the Breaker view: cut the power, then bring it back. Cutting it alone fixes nothing. If ignored it counts as a failure and escalates into a Fire: the fault itself is over, the sparks stop and only the Fire is left to put out. It is the only cause of a Fire Incident; heat alone never starts one. A broken Solar panel also burns, but that fire is a step of the broken-panel Incident, not a Fire Incident.
 _Avoid_: short circuit, electrical fire (for the Warning stage)
 
 **Auto-shutdown**:

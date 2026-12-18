@@ -354,6 +354,31 @@ public sealed class Game
         return true;
     }
 
+    public PowerBreaker PowerBreaker { get; } = new();
+
+    // Cutting the power stops nothing by itself: the Electrical fault is only fixed once the power is back on.
+    // Without a fault the lever stays locked on, so the player cannot black out a healthy basement.
+    public bool ThrowPowerBreaker(PlayerProfile player)
+    {
+        if (player.IsBusy || (PowerBreaker.IsOn && !IsRunning<ElectricalFault>()))
+        {
+            return false;
+        }
+
+        PowerBreaker.Throw();
+        if (PowerBreaker.IsOn)
+        {
+            foreach (ElectricalFault fault in _incidents.OfType<ElectricalFault>())
+            {
+                fault.Repair(player, PlayerAction.ResetPowerBreaker);
+            }
+
+            RefreshServerStatus();
+        }
+
+        return true;
+    }
+
     public IEnumerable<SolarPanel> BrokenPanels =>
         Running<DamagedSolarPanel>(c => c.Target != null).Select(c => c.Target!);
 
