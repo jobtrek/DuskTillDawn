@@ -26,20 +26,7 @@ public partial class ShopController : Node
         menu.ShopPressed += () =>
         {
             Refresh();
-            _app.Show();
-        };
-        // Only one app window at a time: the other apps sit in the same spot.
-        menu.MailPressed += () => _app.Hide();
-        menu.MonitoringPressed += () => _app.Hide();
-        menu.AdminPressed += () => _app.Hide();
-        menu.BlackjackPressed += () => _app.Hide();
-        menu.TerminalPressed += () => _app.Hide();
-        menu.VisibilityChanged += () =>
-        {
-            if (!menu.IsVisibleInTree())
-            {
-                _app.Hide();
-            }
+            menu.OpenApp(_app);
         };
         _app.CloseRequested += () => _app.Hide();
         _app.BuyPressed += OnBuyPressed;
