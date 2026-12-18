@@ -33,7 +33,7 @@ Every v1 feature must support at least one. If it doesn't, it waits.
 | Floor | What is there | What the player does here |
 |---|---|---|
 | **Roof** | Solar panels, radio antenna | Clean or repair panels, realign antenna |
-| **Control room** | Main computer (dashboard, mail, AI helper) | Diagnose, change settings, read warnings |
+| **Control room** | Main computer (dashboard, mail) | Diagnose, change settings, read warnings |
 | **Basement** | Servers, cooling, cables | Fight fires, swap drives, replug cables |
 
 - The player is one character walking in isometric voxel view. The whole building is always on screen, in a cut-away view.
@@ -138,7 +138,7 @@ Notes:
 
 | Night | Incidents available | Spawn rate | Note |
 |---|---|---|---|
-| 1 | 1, 5 | 1 every ~3 min | Tutorial. AI helper explains each. |
+| 1 | 1, 5 | 1 every ~3 min | Tutorial. |
 | 2 | 1, 2, 5, 7 | 1 every ~2.5 min | First DDoS |
 | 3 | 1–5, 7 | 1 every ~2 min | First bad update |
 | 4 | 1–8 | 1 every ~90 s | Cascades unlocked |
@@ -178,14 +178,13 @@ Same rules, but the spawn rate keeps rising every hour of play and nights never 
 
 ## 10. The computer
 
-Five apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
+Four apps. All must be readable in under 2 seconds. Specs: [specs/](specs/).
 
 | App | v1 content |
 |---|---|
 | **Dashboard** | 5 graphs (Power, Heat, Traffic, Disk, SLA) with warning colors |
 | **Mail** | Warnings for each incident, tech news (flavor + hints), phishing mails. "Report phishing" on every mail. |
 | **Admin console** | Fix actions for incidents #1–#4 (certificates, firewall, packages, updates) |
-| **AI helper** | Our own character (not a real brand). Gives a hint when the player has been stuck for 60 s. Never solves it for them. |
 | **Blackjack** | Extra game while waiting for Incidents: blackjack against the dealer (Deal, Hit, Stand; face cards 10, Ace 11 or 1; over 21 loses; the dealer draws below 17; no split, no double). No limit on hands per night. Incidents keep running while the player plays. A fresh 52-card deck each hand, shuffled with Fisher–Yates from a CSPRNG. A won hand gives **100 points**, a lost hand costs **100 points** (the total never goes below 0), a push gives nothing. |
 
 ## 11. Parked ideas (not in v1)
@@ -222,9 +221,8 @@ Someone who has never seen the game can:
 Cut from the bottom first:
 
 1. Nights 4–5 cascade overlap
-2. AI helper (keep mail hints)
-3. Incidents #4 and #8
-4. Voxel art (use grey-box)
+2. Incidents #4 and #8
+3. Voxel art (use grey-box)
 
 Never cut: SLA, the three-floor walk, the dashboard, and the shop.
 
@@ -237,4 +235,4 @@ Rules:
 
 1. Time is frozen during the tutorial: the clock stays at 20:00 and the SLA does not drain until the points popup closes
 2. The tutorial plays on every game start for now
-3. The arrows come before the AI helper
+
