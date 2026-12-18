@@ -3,14 +3,17 @@ using System.Collections.Generic;
 
 namespace DuskTillDawn.Core;
 
-// The shell on the desk computer. The player SSHes into one Server by name and turns on its traffic filter.
+// The shell on the desk computer. The player SSHes into one Server by name, then turns on its traffic filter
+// or updates its packages.
 public sealed class TerminalSession
 {
     private const string FilterCommand = "systemctl traffic_filter";
+    private const string UpdateCommand = "apt update";
+    private const string DeskHasNoPackages = "E: this is the desk computer, ssh into a Server first";
 
     // Every command the shell understands; anything else is "command not found".
     public static readonly IReadOnlySet<string> Commands =
-        new HashSet<string> { "ssh", "sudo", "systemctl", "exit", "help", "clear", "rm" };
+        new HashSet<string> { "ssh", "sudo", "systemctl", "apt", "exit", "help", "clear", "rm" };
 
     // The classic way to delete a whole machine. The shell plays along, and the night is over.
     private static readonly HashSet<string> RootFolders = ["./", ".", "/", "/*", "*"];
@@ -82,6 +85,16 @@ public sealed class TerminalSession
 
     private IReadOnlyList<TerminalLine> RunLocal(string input)
     {
+        if (input == UpdateCommand)
+        {
+            return AptLockDenied();
+        }
+
+        if (input == $"sudo {UpdateCommand}")
+        {
+            return UpdatePackages(null);
+        }
+
         string[] words = input.Split(' ');
         if (words[0] != "ssh")
         {
@@ -113,6 +126,16 @@ public sealed class TerminalSession
             return [new("Failed to start traffic_filter: Access denied (try sudo)", TerminalTone.Error)];
         }
 
+        if (input == UpdateCommand)
+        {
+            return AptLockDenied();
+        }
+
+        if (input == $"sudo {UpdateCommand}")
+        {
+            return UpdatePackages(_server);
+        }
+
         if (input != $"sudo {FilterCommand}")
         {
             return NotFound(input.Split(' ')[0]);
@@ -130,6 +153,34 @@ public sealed class TerminalSession
         }
 
         return [new("● traffic_filter.service: active (running)", TerminalTone.Success)];
+    }
+
+    // Like the traffic filter: with no Incident running a useless update is harmless; during one it costs Busy time.
+    private IReadOnlyList<TerminalLine> UpdatePackages(Server? server)
+    {
+        if (_player.IsBusy)
+        {
+            return [new($"System busy, try again in {Math.Ceiling(_player.BusySecondsLeft)} s", TerminalTone.Error)];
+        }
+
+        if (!_game.UpdatePackages(_player, server) && _player.IsBusy)
+        {
+            return server == null
+                ? [new(DeskHasNoPackages, TerminalTone.Error)]
+                : [new($"E: no vulnerable package on {ConnectedTo}", TerminalTone.Error)];
+        }
+
+        return
+        [
+            new("Hit:1 http://deb.debian.org/debian bookworm InRelease", TerminalTone.Muted),
+            new("Reading package lists... Done", TerminalTone.Muted),
+            new("All packages are up to date.", TerminalTone.Success),
+        ];
+    }
+
+    private static IReadOnlyList<TerminalLine> AptLockDenied()
+    {
+        return [new("E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)", TerminalTone.Error)];
     }
 
     private static IReadOnlyList<TerminalLine> Remove(string input)
@@ -230,9 +281,10 @@ public sealed class TerminalSession
     {
         return
         [
-            new("Turn on a Server's traffic filter:"),
+            new("Fix a Server over SSH:"),
             new($"  1. {"ssh <server>",-32}connect (e.g. ssh web-01)"),
             new($"  2. {"sudo " + FilterCommand,-32}block the flood"),
+            new($"     {"sudo " + UpdateCommand,-32}patch its packages"),
             new($"     {"exit",-32}leave the Server", TerminalTone.Muted),
             new($"     {"clear",-32}clear the screen (Ctrl+L)", TerminalTone.Muted),
         ];

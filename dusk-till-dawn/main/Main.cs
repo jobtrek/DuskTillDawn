@@ -260,7 +260,7 @@ public partial class Main : Node3D
 
     private void LaunchDebugIncident()
     {
-        Incident incident = (_debugIncidentCount % 7) switch
+        Incident incident = (_debugIncidentCount % 8) switch
         {
             0 => new BrokenDisk(_state.Servers),
             1 => new SecurityAttack(_state.Servers),
@@ -268,6 +268,7 @@ public partial class Main : Node3D
             3 => new ElectricalFault(),
             4 => new ExpiredCertificate(_state.Certificate),
             5 => new HardwareFailure(_state.Servers),
+            6 => new VulnerableDependency(_state.Servers),
             _ => new Fire(),
         };
         _debugIncidentCount++;
