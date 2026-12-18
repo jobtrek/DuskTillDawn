@@ -284,16 +284,14 @@ public partial class PanelView : CanvasLayer
 
     private bool RubPatchUnder(Vector2 mouse, double delta)
     {
-        for (int i = 0; i < _patches.Count; i++)
+        int patch = SpongeRub.PatchUnder(_patches.Count, i => _patches[i].Visible && _patches[i].GetGlobalRect().HasPoint(mouse));
+        if (patch < 0)
         {
-            if (_patches[i].Visible && _patches[i].GetGlobalRect().HasPoint(mouse))
-            {
-                EmitSignal(SignalName.PatchRubbed, i, delta);
-                return true;
-            }
+            return false;
         }
 
-        return false;
+        EmitSignal(SignalName.PatchRubbed, patch, delta);
+        return true;
     }
 
     private void DragPieces(InputEvent @event)
