@@ -11,10 +11,6 @@ public sealed class DamagedSolarPanel : Incident
     public const int MinPieces = 2;
     public const int MaxPieces = 4;
 
-    // Holes sit on a 3×2 grid of the glass so two pieces never overlap.
-    private const int HoleColumns = 3;
-    private const int HoleRows = 2;
-
     private readonly List<PanelPiece> _pieces = [];
 
     public DamagedSolarPanel(SolarPanel? target = null, Random? random = null)
@@ -25,12 +21,10 @@ public sealed class DamagedSolarPanel : Incident
 
         int count = random.Next(MinPieces, MaxPieces + 1);
         int[] shapes = [.. Enumerable.Range(0, PanelPiece.ShapeCount).OrderBy(_ => random.Next())];
-        int[] cells = [.. Enumerable.Range(0, HoleColumns * HoleRows).OrderBy(_ => random.Next())];
+        IReadOnlyList<(double X, double Y)> spots = PatchGrid.Spots(random, count);
         for (int i = 0; i < count; i++)
         {
-            double x = (cells[i] % HoleColumns + 0.5) / HoleColumns;
-            double y = (cells[i] / HoleColumns + 0.5) / HoleRows;
-            _pieces.Add(new PanelPiece(shapes[i], x, y));
+            _pieces.Add(new PanelPiece(shapes[i], spots[i].X, spots[i].Y));
         }
     }
 

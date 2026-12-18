@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DuskTillDawn.Core;
 using Godot;
+using Pose = CloseUpStage.Pose;
 
 // The AC as the AC view shows it: the code on its display and its repairable parts (all null when nothing is wrong),
 // the room's heat and whether there is power.
@@ -35,8 +36,6 @@ public partial class AcView : CanvasLayer
     [Export] public float PullDistance = 0.22f;
     [Export] public Texture2D DirtTexture { get; set; } = null!;
 
-    private readonly record struct Pose(Vector3 Eye, Vector3 Target);
-
     private static readonly Pose UnitPose = new(new Vector3(0, 1.15f, 3.3f), new Vector3(0, 1.02f, 0.35f));
     private static readonly Pose FanPose = new(new Vector3(-0.09f, 0.56f, 1.25f), new Vector3(-0.09f, 0.37f, 0.15f));
     private static readonly Pose BreakerPose = new(new Vector3(0.18f, 0.55f, 1f), new Vector3(0.23f, 0.38f, 0.03f));
@@ -64,8 +63,8 @@ public partial class AcView : CanvasLayer
     private Label _title = null!;
     private Label _hint = null!;
     private Control _stage = null!;
-    private SubViewport _viewport = null!;
     private Camera3D _camera = null!;
+    private CloseUpStage _closeUp = null!;
     private Node3D _filter = null!;
     private Label3D _code = null!;
     private Label3D _heat = null!;
@@ -92,12 +91,9 @@ public partial class AcView : CanvasLayer
     private Vector2 _mouse;
     private Spot _hovered;
     private float _restartLeft;
-    private Pose _pose = UnitPose;
     private Tween? _openTween;
     private Tween? _slideTween;
     private Tween? _hoverTween;
-    private Tween? _shakeTween;
-    private Vector2 _shakeRest;
 
     private enum Spot
     {
@@ -130,8 +126,8 @@ public partial class AcView : CanvasLayer
         _title = GetNode<Label>("%Title");
         _hint = GetNode<Label>("%Hint");
         _stage = GetNode<Control>("%Stage");
-        _viewport = GetNode<SubViewport>("%Stage/Viewport");
         _camera = GetNode<Camera3D>("%Camera");
+        _closeUp = new CloseUpStage(_camera, GetNode<SubViewport>("%Stage/Viewport"), _stage, ShakeDistance);
         _filter = GetNode<Node3D>("%Filter");
         _code = GetNode<Label3D>("%Code");
         _heat = GetNode<Label3D>("%Heat");
@@ -151,7 +147,7 @@ public partial class AcView : CanvasLayer
         _stage.GuiInput += OnStageInput;
         _stage.MouseExited += OnMouseLeft;
         VisibilityChanged += OnVisibilityChanged;
-        _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+        _closeUp.SetOpen(false);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -221,17 +217,18 @@ public partial class AcView : CanvasLayer
             return false;
         }
 
-        for (int i = 0; i < filter.Patches.Count; i++)
+        int patch = SpongeRub.PatchUnder(filter.Patches.Count, i =>
         {
             Vector2 offset = (point - PlaceOf(filter.Patches[i])).Abs();
-            if (Mathf.Max(offset.X, offset.Y) <= PatchSize / 2f)
-            {
-                EmitSignal(SignalName.PatchRubbed, i, delta);
-                return true;
-            }
+            return Mathf.Max(offset.X, offset.Y) <= PatchSize / 2f;
+        });
+        if (patch < 0)
+        {
+            return false;
         }
 
-        return false;
+        EmitSignal(SignalName.PatchRubbed, patch, delta);
+        return true;
     }
 
     // Where the mouse touches the filter's dusty side, measured from the bottom middle of the filter.
@@ -426,12 +423,11 @@ public partial class AcView : CanvasLayer
         TweenCamera(_slideTween, to);
     }
 
+    // A new glide starts from wherever the camera stopped when the old one was cut short.
     private void TweenCamera(Tween tween, Pose to)
     {
-        Pose from = _pose;
-        tween.TweenMethod(
-            Callable.From<float>(t => Look(new Pose(from.Eye.Lerp(to.Eye, t), from.Target.Lerp(to.Target, t)))),
-            0f, 1f, SlideDuration).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        _closeUp.Hold();
+        _closeUp.FlyTo(tween, to, SlideDuration);
     }
 
     private void ShowDisplay()
@@ -576,7 +572,7 @@ public partial class AcView : CanvasLayer
                 break;
             // A running AC keeps its filter: pulling it out would stop the air.
             case Spot.Filter:
-                Shake();
+                _closeUp.Shake();
                 break;
         }
     }
@@ -616,35 +612,9 @@ public partial class AcView : CanvasLayer
         TweenCamera(_slideTween, slideOut ? FilterPose : UnitPose);
     }
 
-    private void Look(Pose pose)
-    {
-        _pose = pose;
-        _camera.Position = pose.Eye;
-        _camera.LookAt(pose.Target);
-    }
-
-    private void Shake()
-    {
-        if (_shakeTween == null)
-        {
-            _shakeRest = _stage.Position;
-        }
-
-        _shakeTween?.Kill();
-        _stage.Position = _shakeRest;
-        _shakeTween = _stage.CreateTween();
-        foreach (float offset in new[] { ShakeDistance, -ShakeDistance, ShakeDistance * 0.5f, 0f })
-        {
-            _shakeTween.TweenProperty(_stage, "position:x", _shakeRest.X + offset, 0.05f);
-        }
-
-        _shakeTween.Finished += () => _shakeTween = null;
-    }
-
     private void OnVisibilityChanged()
     {
-        // The view stays in the scene all night but is open only a few times: render the close-up only while open.
-        _viewport.RenderTargetUpdateMode = Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+        _closeUp.SetOpen(Visible);
         if (!Visible)
         {
             return;
@@ -660,7 +630,7 @@ public partial class AcView : CanvasLayer
         _spinAngle = null;
         _power.Scale = Vector3.One;
         _filter.Position = _filterOut ? FilterOut : FilterIn;
-        Look(_filterOut ? FilterPose : UnitPose);
+        _closeUp.Look(_filterOut ? FilterPose : UnitPose);
         _openTween = UiMotion.PlayLiftOpen(_panel, _reveal, _openTween, OpenDuration, RevealDuration, _backdrop);
     }
 }

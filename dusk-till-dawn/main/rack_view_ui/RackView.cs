@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DuskTillDawn.Core;
 using Godot;
+using Pose = CloseUpStage.Pose;
 
 // One Server as the Rack view shows it: its name, what died in it, and whether it is down.
 public readonly record struct RackNode(string Name, ServerPart? FailedPart, bool DriveFailed, bool Down)
@@ -55,15 +56,13 @@ public partial class RackView : CanvasLayer
     private Label _hint = null!;
     private Control _stage = null!;
     private Camera3D _camera = null!;
-    private SubViewport _viewport = null!;
+    private CloseUpStage _closeUp = null!;
     private Node3D _rackStage = null!;
     private Button _back = null!;
     private Button _closeLid = null!;
     private readonly Dictionary<string, Button> _spares = [];
     private Tween? _openTween;
-    private Tween? _shakeTween;
     private Tween? _move;
-    private Vector2 _shakeRest;
     private Node3D? _driveHealthy;
     private Node3D? _driveFailed;
 
@@ -73,7 +72,6 @@ public partial class RackView : CanvasLayer
     private Node3D _switchOn = null!;
     private Node3D _switchOff = null!;
     private Hoverable? _hovered;
-    private Pose _pose = RackPose;
 
     private ServerSlot? _open;
     private RackNode _openNode;
@@ -90,8 +88,6 @@ public partial class RackView : CanvasLayer
         Fan,
         Drive,
     }
-
-    private readonly record struct Pose(Vector3 Eye, Vector3 Target);
 
     private abstract class Hoverable(Node3D body)
     {
@@ -136,7 +132,7 @@ public partial class RackView : CanvasLayer
         _hint = GetNode<Label>("%Hint");
         _stage = GetNode<Control>("%Stage");
         _camera = GetNode<Camera3D>("%Camera");
-        _viewport = GetNode<SubViewport>("%Stage/Viewport");
+        _closeUp = new CloseUpStage(_camera, GetNode<SubViewport>("%Stage/Viewport"), _stage, ShakeDistance);
         _rackStage = GetNode<Node3D>("%RackStage");
         _back = GetNode<Button>("%Back");
         _closeLid = GetNode<Button>("%CloseLid");
@@ -155,7 +151,7 @@ public partial class RackView : CanvasLayer
         UiMotion.AddHover(_closeLid);
         _stage.GuiInput += OnStageInput;
         VisibilityChanged += OnVisibilityChanged;
-        _viewport.RenderTargetUpdateMode = Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+        _closeUp.SetOpen(Visible);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -301,21 +297,6 @@ public partial class RackView : CanvasLayer
         return new Pose(server + new Vector3(0, 1.15f, 1.3f), server + new Vector3(0, 0, 0.18f));
     }
 
-    private void Look(Pose pose)
-    {
-        _camera.Position = pose.Eye;
-        _camera.LookAt(pose.Target);
-    }
-
-    // Each flight starts where the previous one in the same tween ends.
-    private void FlyTo(Tween tween, Pose to, float duration)
-    {
-        Pose from = _pose;
-        _pose = to;
-        tween.TweenMethod(Callable.From<float>(t => Look(new Pose(from.Eye.Lerp(to.Eye, t), from.Target.Lerp(to.Target, t)))),
-            0f, 1f, duration).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-    }
-
     private void ShowRackAtRest()
     {
         _move?.Kill();
@@ -334,8 +315,7 @@ public partial class RackView : CanvasLayer
 
         ShowRackLabels(true);
         ShowRackControls();
-        _pose = RackPose;
-        Look(RackPose);
+        _closeUp.Look(RackPose);
     }
 
     private void ShowRackLabels(bool visible)
@@ -375,17 +355,17 @@ public partial class RackView : CanvasLayer
         _hint.Text = "";
 
         _move = CreateTween();
-        FlyTo(_move, FrontOf(server.Body.Position, server.Height), SlideOutDuration * 0.6f);
+        _closeUp.FlyTo(_move, FrontOf(server.Body.Position, server.Height), SlideOutDuration * 0.6f);
         _move.TweenProperty(server.Body, "position", pulled, SlideOutDuration)
             .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         _move.Parallel();
-        FlyTo(_move, FrontOf(pulled, server.Height), SlideOutDuration);
+        _closeUp.FlyTo(_move, FrontOf(pulled, server.Height), SlideOutDuration);
         _move.TweenCallback(Callable.From(() =>
         {
             server.Closed.Visible = false;
             server.Open.Visible = true;
         }));
-        FlyTo(_move, Above(pulled), TiltDuration);
+        _closeUp.FlyTo(_move, Above(pulled), TiltDuration);
         _move.TweenCallback(Callable.From(() =>
         {
             BuildSlots(server, _openNode);
@@ -412,7 +392,7 @@ public partial class RackView : CanvasLayer
         _held = null;
 
         _move = CreateTween();
-        FlyTo(_move, FrontOf(server.Body.Position, server.Height), TiltDuration);
+        _closeUp.FlyTo(_move, FrontOf(server.Body.Position, server.Height), TiltDuration);
         _move.TweenCallback(Callable.From(() =>
         {
             ClearSlots();
@@ -422,8 +402,8 @@ public partial class RackView : CanvasLayer
         _move.TweenProperty(server.Body, "position", server.Rest, SlideOutDuration)
             .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
         _move.Parallel();
-        FlyTo(_move, FrontOf(server.Rest, server.Height), SlideOutDuration);
-        FlyTo(_move, RackPose, SlideOutDuration * 0.6f);
+        _closeUp.FlyTo(_move, FrontOf(server.Rest, server.Height), SlideOutDuration);
+        _closeUp.FlyTo(_move, RackPose, SlideOutDuration * 0.6f);
         _move.TweenCallback(Callable.From(() =>
         {
             _move = null;
@@ -627,7 +607,7 @@ public partial class RackView : CanvasLayer
         }
         else
         {
-            Shake();
+            _closeUp.Shake();
         }
 
         RefreshHint();
@@ -637,7 +617,7 @@ public partial class RackView : CanvasLayer
     {
         if (_open == null || _move != null || _pulled?.ToString() != spare || _spareIn)
         {
-            Shake();
+            _closeUp.Shake();
             return;
         }
 
@@ -654,7 +634,7 @@ public partial class RackView : CanvasLayer
 
         if (_pulled != null && !_spareIn)
         {
-            Shake();
+            _closeUp.Shake();
             return;
         }
 
@@ -704,28 +684,9 @@ public partial class RackView : CanvasLayer
         }
     }
 
-    private void Shake()
-    {
-        if (_shakeTween == null)
-        {
-            _shakeRest = _stage.Position;
-        }
-
-        _shakeTween?.Kill();
-        _stage.Position = _shakeRest;
-        _shakeTween = _stage.CreateTween();
-        foreach (float offset in new[] { ShakeDistance, -ShakeDistance, ShakeDistance * 0.5f, 0f })
-        {
-            _shakeTween.TweenProperty(_stage, "position:x", _shakeRest.X + offset, 0.05f);
-        }
-
-        _shakeTween.Finished += () => _shakeTween = null;
-    }
-
     private void OnVisibilityChanged()
     {
-        // The view stays in the scene all night but is open only a few times: render the close-up only while open.
-        _viewport.RenderTargetUpdateMode = Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+        _closeUp.SetOpen(Visible);
         if (!Visible)
         {
             return;
