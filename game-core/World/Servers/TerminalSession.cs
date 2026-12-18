@@ -123,7 +123,12 @@ public sealed class TerminalSession
             return [new($"System busy, try again in {Math.Ceiling(_player.BusySecondsLeft)} s", TerminalTone.Error)];
         }
 
-        _game.EnableFirewall(_player, _server!);
+        // With no Incident running a useless filter is harmless; during one it costs the player Busy time.
+        if (!_game.EnableFirewall(_player, _server!) && _player.IsBusy)
+        {
+            return [new($"Failed to start traffic_filter: no flood on {ConnectedTo}", TerminalTone.Error)];
+        }
+
         return [new("● traffic_filter.service: active (running)", TerminalTone.Success)];
     }
 
