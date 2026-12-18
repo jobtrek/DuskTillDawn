@@ -1,0 +1,12 @@
+{
+  "id": "DamagedSolarPanel",
+  "alert": "A solar panel is damaged",
+  "room": "Roof",
+  "points": 100,
+  "durationSeconds": 30,
+  "warning": {
+    "from": "Facility",
+    "subject": "The {panel} is damaged",
+    "body": "The {panel} stopped producing power. Smoke was seen on the roof."
+  }
+}

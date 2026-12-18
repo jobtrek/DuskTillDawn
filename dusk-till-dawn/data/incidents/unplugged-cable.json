@@ -1,0 +1,12 @@
+{
+  "id": "UnpluggedCable",
+  "alert": "A server is offline",
+  "room": "Servers",
+  "points": 100,
+  "durationSeconds": 60,
+  "warning": {
+    "from": "Monitoring",
+    "subject": "Network link down",
+    "body": "A server stopped answering on the network. Go and look in the server room."
+  }
+}

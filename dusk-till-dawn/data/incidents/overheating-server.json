@@ -1,0 +1,12 @@
+{
+  "id": "OverheatingServer",
+  "alert": "Temperature too high",
+  "room": "Servers",
+  "points": 100,
+  "durationSeconds": 75,
+  "warning": {
+    "from": "Monitoring",
+    "subject": "Server room overheating",
+    "body": "Temperature is climbing fast. Check the Heat on Monitoring."
+  }
+}

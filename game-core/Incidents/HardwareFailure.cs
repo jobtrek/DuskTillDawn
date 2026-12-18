@@ -7,7 +7,7 @@ namespace DuskTillDawn.Core;
 public sealed class HardwareFailure : Incident
 {
     public HardwareFailure(ServerRack rack, Random? random = null)
-        : base("Hardware fault on a server", Room.Servers, points: 120, durationSeconds: 70)
+        : base(IncidentCatalog.Get(nameof(HardwareFailure)))
     {
         random ??= new Random();
         Server = rack.PickRandom();
@@ -18,15 +18,7 @@ public sealed class HardwareFailure : Incident
     public Server Server { get; }
     public ServerPart Part { get; }
 
-    public override WarningText Warning => new("Monitoring", $"Hardware fault on {Server.Name}", Symptom);
-
-    // What the server's management controller would report for each dead part.
-    private string Symptom => Part switch
-    {
-        ServerPart.Cpu => $"{Server.Name} reports machine-check errors on CPU 1. Open it in the rack and swap the CPU.",
-        ServerPart.Ram => $"{Server.Name} reports uncorrectable memory errors. Open it in the rack and swap the bad RAM stick.",
-        _ => $"A fan in {Server.Name} reads 0 RPM. Open it in the rack and swap the fan before it overheats.",
-    };
+    public override WarningText Warning => VariantWarningFromData(Part.ToString(), ("server", Server.Name));
 
     protected override bool IsRightAction(PlayerAction action)
     {

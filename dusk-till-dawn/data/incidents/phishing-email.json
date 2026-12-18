@@ -1,0 +1,9 @@
+{
+  "id": "PhishingEmail",
+  "alert": "New urgent message",
+  "room": "Control",
+  "points": 100,
+  "durationSeconds": 120,
+  "slaDrainPerMinute": 0.04,
+  "slaRestoredOnSuccess": 0
+}

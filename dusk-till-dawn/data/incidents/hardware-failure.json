@@ -1,0 +1,17 @@
+{
+  "id": "HardwareFailure",
+  "alert": "Hardware fault on a server",
+  "room": "Servers",
+  "points": 120,
+  "durationSeconds": 70,
+  "warning": {
+    "from": "Monitoring",
+    "subject": "Hardware fault on {server}",
+    "body": "",
+    "variants": {
+      "Cpu": "{server} reports machine-check errors on CPU 1. Open it in the rack and swap the CPU.",
+      "Ram": "{server} reports uncorrectable memory errors. Open it in the rack and swap the bad RAM stick.",
+      "Fan": "A fan in {server} reads 0 RPM. Open it in the rack and swap the fan before it overheats."
+    }
+  }
+}
