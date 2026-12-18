@@ -59,6 +59,16 @@ public partial class DetectPlayerNearComputer : MeshInstance3D
         _control2.Hide();
     }
 
+    // An open app sits deeper in the tree, so it takes Esc first and the desktop only closes on the next one.
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (UiMotion.TryConsumeClose(_control2, @event))
+        {
+            _control2.Hide();
+            _control.Visible = _playerInRange;
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (_playerInRange && Input.IsActionJustPressed("open_menu"))
