@@ -36,4 +36,18 @@ servers alive from 20:00 until 08:00. Things break, some by accident, some by at
 
 3D, fixed isometric camera, orthogonal projection, voxel art (`.glb` models).
 Floor changes take 8 s by stairs: that walk is the main pressure.
-Not in v1: everything in `docs/ideas/` (outdoors, weather, dock, co-op, infinite mode).
+Not in v1: everything in `docs/ideas/` (outdoor gameplay, weather, dock, co-op, infinite mode).
+
+## The world around the building
+
+A remote data center in a dry valley. v1 has it as Scenery only: no Incidents or tasks past the fence.
+
+- **Mood:** cozy and lonely. The building is the warmest, brightest place at night.
+- **Near:** one fence around the building, dock and generator yard. The player never passes it.
+- **Middle:** 2-3 Unfinished sites, dirt lots, one road with a few warm lamps.
+- **Far:** tan land, then dark treetops and tiny houses only at the foot of the hills.
+- **Edge:** golden hills on three sides, red blinking antennas on the ridge. The valley opens
+  towards sunrise (+X), where the road leaves and headlights pass now and then.
+
+The land and everything far away is built by `game-assets/scenery/build_valley.py` from big blocks
+(hills: 4 m wide, 2 m high). It is not an Element, so the voxel Grids do not apply to it.
