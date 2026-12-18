@@ -1,0 +1,95 @@
+[palette]
+gravel = [0.42, 0.35, 0.26]
+concrete_dark = [0.28, 0.28, 0.27]
+tarp_blue = [0.06, 0.20, 0.42]
+
+[build]
+metallic = ["metal", "metal_dark"]
+
+["gravel bed"]
+
+[slab]
+on = "gravel bed.top"
+
+[footings]
+on = "slab.top"
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["long formwork"]
+on = "gravel bed.top"
+repeat = { y = 2, pitch_y = 581.25 }
+
+["side formwork"]
+on = "gravel bed.top"
+repeat = { x = 2, pitch_x = 581.25 }
+
+["front stakes"]
+on = "gravel bed.top"
+repeat = { x = 6, pitch_x = 100, y = 2, pitch_y = 593.75 }
+
+["side stakes"]
+on = "gravel bed.top"
+repeat = { x = 2, pitch_x = 593.75, y = 6, pitch_y = 100 }
+
+["anchor plates"]
+on = "footings.top"
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["folded tarp"]
+on = "slab.top"
+offset_x = 125
+offset_y = -62.5
+
+["plank stack"]
+on = "slab.top"
+offset_x = -125
+offset_y = 62.5
+
+["front left bolts"]
+on = "anchor plates.top"
+offset_x = -14.06
+offset_y = -14.06
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["front right bolts"]
+on = "anchor plates.top"
+offset_x = 14.06
+offset_y = -14.06
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["back left bolts"]
+on = "anchor plates.top"
+offset_x = -14.06
+offset_y = 14.06
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["back right bolts"]
+on = "anchor plates.top"
+offset_x = 14.06
+offset_y = 14.06
+repeat = { x = 2, pitch_x = 500, y = 2, pitch_y = 500 }
+
+["rebar starters"]
+on = "slab.top"
+repeat = { x = 12, pitch_x = 37.5, y = 2, pitch_y = 375 }
+
+["starter caps"]
+on = "rebar starters.top"
+repeat = { x = 12, pitch_x = 37.5, y = 2, pitch_y = 375 }
+
+["long joint"]
+on = "slab.top"
+gap = -1.56
+
+["cross joint"]
+on = "slab.top"
+gap = -1.56
+
+["drain stub"]
+on = "slab.top"
+offset_x = 62.5
+offset_y = 93.75
+
+["tarp straps"]
+on = "folded tarp.top"
+repeat = { x = 2, pitch_x = 50 }

@@ -125,6 +125,7 @@ public partial class Main : Node3D
     private RainLook _rainLook = null!;
     private RainSound _rainSound = null!;
     private Lightning _lightning = null!;
+    private Scenery _scenery = null!;
 
     public override void _Ready()
     {
@@ -151,6 +152,7 @@ public partial class Main : Node3D
         _rainLook = GetNode<RainLook>("RainLook");
         _rainSound = GetNode<RainSound>("RainSound");
         _lightning = GetNode<Lightning>("Lightning");
+        _scenery = GetNode<Scenery>("Scenery");
         _lightning.Watch(_state.Weather);
         _environment = GetNode<WorldEnvironment>("WorldEnvironment").Environment;
         _dayAmbientEnergy = _environment.AmbientLightEnergy;
@@ -219,6 +221,7 @@ public partial class Main : Node3D
         UpdateMoon();
         _rain.ShowWeather(_state.Weather);
         _rainSound.ShowWeather(_state.Weather);
+        _scenery.ShowHour(_state.HourOfDay);
         ShowStateAndPauseIfGameEnded();
         ShowDashboard();
     }

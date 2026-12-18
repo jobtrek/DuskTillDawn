@@ -104,6 +104,14 @@ _Avoid_: store, market
 Bought in the Shop for one Incident kind, in two levels. Level 1 makes the Incident easier; level 2 (needs level 1) stops it from ever starting again in the Run. The Shop says what each one teaches.
 _Avoid_: upgrade (alone), perk, item
 
+**Scenery**:
+Everything past the yard fence: Unfinished sites, road, dry land, distant trees and houses, hills. The player sees it but never reaches it, and no Incident happens there.
+_Avoid_: outdoors, map, background
+
+**Unfinished site**:
+A building lot next to the data center where the company's expansion is paused for the night. Clean machines and tidy materials, nobody there. It is not abandoned.
+_Avoid_: construction zone, ruin
+
 **Asset table**:
 `game-assets/INDEX.md`. A generated index of every Element, rebuilt from the Specs by `voxel-sdk index`. Never edited by hand.
 _Avoid_: asset list, master list

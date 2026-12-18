@@ -1,0 +1,122 @@
+[palette]
+digger_yellow = [0.82, 0.48, 0.04]
+digger_shadow = [0.58, 0.32, 0.03]
+
+[build]
+metallic = ["metal", "metal_dark", "trim"]
+
+["tracks"]
+repeat = { x = 2, pitch_x = 200 }
+
+["undercarriage"]
+on = "tracks.top"
+gap = -53.12
+
+["turntable"]
+on = "undercarriage.top"
+
+["house deck"]
+on = "turntable.top"
+offset_y = 21.88
+
+["engine cover"]
+on = "house deck.top"
+offset_y = 87.5
+
+["cab"]
+on = "house deck.top"
+offset_x = -71.88
+offset_y = -93.75
+
+["cab side glass"]
+on = "cab.top"
+gap = -100
+
+["windshield"]
+on = "cab.front"
+gap = -1.56
+
+["counterweight"]
+on = "engine cover.back"
+align = "bottom"
+
+["boom foot"]
+on = "house deck.top"
+offset_x = 18.75
+offset_y = -115.62
+
+["boom knee"]
+on = "boom foot.top"
+gap = 90.62
+offset_y = -171.88
+
+["bucket"]
+on = "tracks.bottom"
+gap = -62.5
+offset_x = 18.75
+offset_y = -434.38
+shape = "hollow"
+thickness = 4.69
+open = ["back"]
+
+["stick"]
+on = "bucket.top"
+
+["boom cylinders"]
+on = "house deck.top"
+offset_x = 18.75
+offset_y = -153.12
+repeat = { x = 2, pitch_x = 50 }
+
+["track wheels"]
+on = "tracks.top"
+gap = -53.12
+repeat = { x = 2, pitch_x = 246.88, y = 5, pitch_y = 68.75 }
+
+["track pads"]
+on = "tracks.top"
+repeat = { x = 2, pitch_x = 200, y = 12, pitch_y = 28.12 }
+
+["bucket teeth"]
+on = "bucket.front"
+align = "bottom"
+repeat = { x = 5, pitch_x = 21.88 }
+
+["exhaust"]
+on = "engine cover.top"
+offset_x = 93.75
+offset_y = 46.88
+
+["cover slats"]
+on = "engine cover.top"
+gap = -3.12
+offset_x = -25
+repeat = { x = 10, pitch_x = 12.5 }
+
+["work lamps"]
+on = "cab.front"
+offset_z = 62.5
+repeat = { x = 3, pitch_x = 28.12 }
+
+["beacon"]
+on = "cab.top"
+
+[[raw]]
+code = '''
+# boom: stepped slope from the foot up to the knee, then down to the stick
+for i in range(25):
+    y, z = -62 - i * 4, 68 + i * 4
+    box(V, 0, 23, y - 14, y + 13, z, z + 27, 'digger_yellow')
+for i in range(24):
+    y, z = -180 - i * 4, 162 - i
+    box(V, 0, 23, y - 13, y + 10, z, z + 25, 'digger_yellow')
+# round off the track ends
+R = Grid()
+for x0 in (-80, 48):
+    for i in range(12):
+        n = 12 - i
+        for z in (i, 47 - i):
+            box(R, x0, x0 + 31, -120, -121 + n, z, z, 'rubber')
+            box(R, x0, x0 + 31, 120 - n, 119, z, z, 'rubber')
+carve(V, R)
+'''

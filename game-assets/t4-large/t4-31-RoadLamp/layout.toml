@@ -1,0 +1,65 @@
+[palette]
+lamp_warm = [1.00, 0.62, 0.25]
+lamp_dark = [0.20, 0.18, 0.15]
+
+[build]
+metallic = ["metal", "metal_dark", "trim"]
+
+["concrete base"]
+
+["base plate"]
+on = "concrete base.top"
+
+["base bolts"]
+on = "base plate.top"
+repeat = { x = 2, pitch_x = 21.88, y = 2, pitch_y = 21.88 }
+
+["lower pole"]
+on = "base plate.top"
+
+["pole collar"]
+on = "lower pole.top"
+gap = -3.12
+
+["upper pole"]
+on = "lower pole.top"
+
+["arm"]
+on = "upper pole.top"
+gap = -3.12
+offset_y = -64.06
+
+["pole cap"]
+on = "upper pole.top"
+
+["lamp head"]
+on = "arm.bottom"
+offset_y = -39.06
+
+["lens"]
+on = "lamp head.bottom"
+
+["light sensor"]
+on = "arm.top"
+offset_y = -31.25
+
+["service door"]
+on = "lower pole.front"
+gap = -1.56
+align = "bottom"
+offset_z = 31.25
+
+["door lock"]
+on = "service door.front"
+gap = -1.56
+
+["number plate"]
+on = "lower pole.front"
+offset_z = 15.62
+
+["number mark"]
+on = "number plate.front"
+gap = -1.56
+
+[states.Off]
+lens = { key = "lamp_dark" }

@@ -1,0 +1,71 @@
+[palette]
+concrete_dark = [0.28, 0.28, 0.27]
+rust_light = [0.50, 0.24, 0.10]
+
+[build]
+metallic = ["metal", "metal_dark"]
+
+["footing"]
+
+["column core"]
+on = "footing.top"
+
+["rebar bars"]
+on = "column core.top"
+repeat = { x = 3, pitch_x = 17.19, y = 2, pitch_y = 34.38 }
+
+["middle bars"]
+on = "column core.top"
+repeat = { x = 2, pitch_x = 34.38 }
+
+["rebar ties"]
+on = "column core.top"
+gap = 9.38
+shape = "hollow"
+thickness = 3.12
+open = ["top", "bottom"]
+repeat = { z = 6, pitch_z = 21.88 }
+
+["long formwork"]
+on = "footing.top"
+repeat = { y = 2, pitch_y = 56.25 }
+
+["side formwork"]
+on = "footing.top"
+repeat = { x = 2, pitch_x = 56.25 }
+
+["formwork battens"]
+on = "footing.top"
+gap = 9.38
+repeat = { x = 2, pitch_x = 31.25, y = 2, pitch_y = 65.62 }
+
+["long clamps"]
+on = "footing.top"
+gap = 15.62
+repeat = { y = 2, pitch_y = 68.75, z = 3, pitch_z = 37.5 }
+
+["side clamps"]
+on = "footing.top"
+gap = 15.62
+repeat = { x = 2, pitch_x = 68.75, z = 3, pitch_z = 37.5 }
+
+["clamp wedges"]
+on = "footing.top"
+gap = 14.06
+repeat = { x = 2, pitch_x = 62.5, y = 2, pitch_y = 78.12, z = 3, pitch_z = 37.5 }
+
+["safety caps"]
+on = "rebar bars.top"
+repeat = { x = 3, pitch_x = 17.19, y = 2, pitch_y = 34.38 }
+
+["middle caps"]
+on = "middle bars.top"
+repeat = { x = 2, pitch_x = 34.38 }
+
+["pour label"]
+on = "footing.front"
+gap = -3.12
+
+["label mark"]
+on = "pour label.front"
+gap = -3.12
