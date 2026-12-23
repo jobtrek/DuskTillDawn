@@ -41,6 +41,7 @@ DDoS → load → Heat and Power draw → Electrical fault → Fire.
 - Warning → Active after 60 s; Active → Escalated after 3 min (drain doubles).
 - Fixing at Warning gives +50 % points.
 - A fix only happens with the player standing in the Incident's room.
+- Spares: one CPU, RAM stick, fan and drive per Run, kept between nights. With none left, the Incident's timer pauses (it cannot fail), the Server stays down and drains SLA, and new Incidents keep coming.
 
 ## The 8 Incidents
 

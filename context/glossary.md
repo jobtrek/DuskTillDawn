@@ -29,7 +29,7 @@ The Close-up of one Solar panel, opened with E next to it. On a dirty panel the 
 _Avoid_: cleaning minigame, sweep screen
 
 **Rack view**:
-The Close-up of the server rack, opened with "Open the rack" at the rack. A Server that is down or has something dead in it shows its name in red. The player slides that Server out on its rails, takes its lid off, pulls the dead Server part and puts a spare from the tray in its place (the tray never runs out), then closes the lid and the Server slides back in. A healthy part pulled by mistake costs nothing: it goes back in. Later: a loose cable goes into the port with its Server's label, and each Server that is off gets its power button pressed.
+The Close-up of the server rack, opened with "Open the rack" at the rack. A Server that is down or has something dead in it shows its name in red. The player slides that Server out on its rails, takes its lid off, pulls the dead Server part and puts a spare from the tray in its place then closes the lid and the Server slides back in. The tray shows how many of each Server part are in stock; an empty one is greyed out. The Run starts with one of each and fitting one uses it. A healthy part pulled by mistake costs nothing: it goes back in. Later: a loose cable goes into the port with its Server's label, and each Server that is off gets its power button pressed.
 _Avoid_: server screen, drive minigame
 
 **Breaker view**:

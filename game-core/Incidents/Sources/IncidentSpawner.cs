@@ -59,12 +59,14 @@ public sealed class IncidentSpawner
     }
 
     // A Recovering incident counts as done here: the player's part is over, so the next Incident keeps coming.
+    // Same for one waiting for a spare: the player cannot act on it until a delivery.
     private void NoteEndedIncidents()
     {
         for (var i = 0; i < _kinds.Length; i++)
         {
-            if (_lastOfKind[i] is { State: IncidentState.Succeeded or IncidentState.Failed or IncidentState.Recovering }
-                && double.IsNaN(_lastEndedAt[i]))
+            if (_lastOfKind[i] is { } last && double.IsNaN(_lastEndedAt[i])
+                && (last.State is IncidentState.Succeeded or IncidentState.Failed or IncidentState.Recovering
+                    || _game.IsWaitingForSpare(last)))
             {
                 _lastEndedAt[i] = _elapsedSeconds;
             }

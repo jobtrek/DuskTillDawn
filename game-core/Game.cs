@@ -13,6 +13,7 @@ public sealed class Game
     private readonly List<PlayerProfile> _players;
     private readonly List<Incident> _incidents = [];
     private readonly CounterUpgrades _upgrades;
+    private readonly SpareParts _spares;
 
     // Placeholder until the team agrees on the number (issue #105).
     private const double SlaDrainPerClient = 0.05;
@@ -22,10 +23,11 @@ public sealed class Game
     // Placeholder until the team validates the number (issue #136).
     public const double WrongActionBusySeconds = 5;
 
-    public Game(PlayerProfile player, CounterUpgrades? upgrades = null)
+    public Game(PlayerProfile player, CounterUpgrades? upgrades = null, SpareParts? spares = null)
     {
         _players = [player];
         _upgrades = upgrades ?? new CounterUpgrades();
+        _spares = spares ?? new SpareParts();
     }
 
     public IReadOnlyList<PlayerProfile> Players => _players;
@@ -195,18 +197,28 @@ public sealed class Game
         return false;
     }
 
+    // Without the right spare the player can do nothing, so the Incident waits for a delivery instead of failing.
+    public bool IsWaitingForSpare(Incident incident) =>
+        incident.State == IncidentState.Running && incident.NeededPart is { } part && !_spares.Has(part);
+
+    // Two parts can be dead in one Server while the first waits for a spare: the one the player can fix comes first.
     public HardwareFailure? FailureIn(Server server) =>
-        Running<HardwareFailure>(failure => failure.Server == server).FirstOrDefault();
+        Running<HardwareFailure>(failure => failure.Server == server).OrderBy(IsWaitingForSpare).FirstOrDefault();
 
     // Swapping a healthy part fixes nothing but costs nothing either: the player just sees the part was fine.
     public bool SwapPart(PlayerProfile player, Server server, ServerPart part)
     {
-        if (player.IsBusy || FailureIn(server) is not { } failure || failure.Part != part)
+        if (player.IsBusy || FailureIn(server) is not { } failure || failure.Part != part || !_spares.Has(part))
         {
             return false;
         }
 
         bool fixedIt = failure.Repair(player, PlayerAction.ReplacePart);
+        if (fixedIt)
+        {
+            _spares.Use(part);
+        }
+
         RefreshServerStatus();
         return fixedIt;
     }
@@ -217,12 +229,17 @@ public sealed class Game
     // The dead drive sits in one Server: a spare slid into any other Server fixes nothing.
     public bool SwapDisk(PlayerProfile player, Server server)
     {
-        if (player.IsBusy || DiskFailedIn(server) is not { } disk)
+        if (player.IsBusy || DiskFailedIn(server) is not { } disk || !_spares.Has(ServerPart.Drive))
         {
             return false;
         }
 
         bool fixedIt = disk.Repair(player, PlayerAction.ReplaceDisk);
+        if (fixedIt)
+        {
+            _spares.Use(ServerPart.Drive);
+        }
+
         RefreshServerStatus();
         return fixedIt;
     }
@@ -464,6 +481,11 @@ public sealed class Game
         for (var i = 0; i < _incidents.Count; i++)
         {
             Incident incident = _incidents[i];
+            if (IsWaitingForSpare(incident))
+            {
+                continue;
+            }
+
             bool wasRunning = incident.State == IncidentState.Running;
 
             incident.Tick(seconds);
