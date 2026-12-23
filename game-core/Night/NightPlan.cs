@@ -19,7 +19,7 @@ public sealed record NightPlan(double SpawnIntervalSeconds, int FakeEmails, Func
             3 => new NightPlan(120, 2,
             [
                 () => new BrokenDisk(servers), () => new SecurityAttack(servers), () => new OverheatingServer(randomCause: true), () => new UnpluggedCable(),
-                () => new HardwareFailure(servers),
+                () => new HardwareFailure(servers), () => new VulnerableDependency(servers),
             ]),
             4 => new NightPlan(90, 3, AllKinds(servers)),
             5 => new NightPlan(75, 3, AllKinds(servers)),
@@ -33,7 +33,7 @@ public sealed record NightPlan(double SpawnIntervalSeconds, int FakeEmails, Func
         [
             () => new BrokenDisk(servers), () => new SecurityAttack(servers),
             () => new UnpluggedCable(), () => new OverheatingServer(randomCause: true), () => new ElectricalFault(),
-            () => new HardwareFailure(servers),
+            () => new HardwareFailure(servers), () => new VulnerableDependency(servers),
         ];
     }
 }

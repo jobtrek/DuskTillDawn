@@ -108,7 +108,7 @@ One per row. Each gets a spec file in `docs/design/incidents/` and a data file i
 |---|---|---|---|---|---|
 | 1 | **Expired TLS certificate** | Control room | Forgotten renewals | Open cert manager → renew → reload web server | Auto-renewal |
 | 2 | **DDoS** | Control room | Cloudflare attacks | Enable traffic filtering | CDN shield |
-| 3 | **Vulnerable dependency** | Control room | Log4Shell | Read mail → update package → restart app | Vulnerability scanner |
+| 3 | **Vulnerable dependency** | Control room | Log4Shell | Read mail → ssh into the named Server → sudo apt update | Vulnerability scanner |
 | 4 | **Bad update** | Control room | CrowdStrike | Roll back the update → reboot servers | Staged rollouts |
 | 5 | **Dirty or damaged solar panels** | Roof | Snow / dust / lightning | Walk up → sweep  or repair panels | Panel protection |
 | 6 | **Cooling failure** | Basement | OVHcloud outage | Read the AC's error code → fix its cause → restart the AC → wait below 32 °C → reboot servers | Second AC |

@@ -155,7 +155,8 @@ Our six implemented incidents mapped to the v1 incidents (`docs/game-v1.md` §8)
 Security attack = DDoS (#2), Broken hard drive = Failing hard drive (#7),
 Overheating server and Fire = Cooling failure → fire (#6), Fake e-mail = Phishing (#8).
 Expired certificate = TLS (#1), built; its nights wait for #166.
-Unplugged cable is not in the v1 list. Dependency (#3) and bad update (#4) are not built yet.
+Vulnerable dependency = #3, nights 3–5.
+Unplugged cable is not in the v1 list. Bad update (#4) is not built yet.
 Solar panels (#5): lightning breaks them and dust makes them dirty (section 3), outside the spawner.
 
 | Night | Incidents | One new incident every | Fake e-mails | v1 table (§9) |

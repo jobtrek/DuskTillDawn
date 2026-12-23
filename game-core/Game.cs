@@ -59,7 +59,7 @@ public sealed class Game
                     continue;
                 }
 
-                if (_incidents[i].Targets.Count == 0)
+                if (_incidents[i].Targets.Count == 0 || _incidents[i].KeepsTargetsServing)
                 {
                     drain += _incidents[i].SlaDrainPerMinute;
                 }
@@ -260,6 +260,30 @@ public sealed class Game
             bool fixedIt = attack.Repair(player, PlayerAction.EnableTrafficFilter);
             RefreshServerStatus();
             return fixedIt;
+        }
+
+        if (IsRunning<Incident>())
+        {
+            player.MakeBusy(WrongActionBusySeconds);
+        }
+
+        return false;
+    }
+
+    public VulnerableDependency? VulnerabilityOn(Server server) =>
+        Running<VulnerableDependency>(flaw => flaw.Targets.Contains(server)).FirstOrDefault();
+
+    // Only the named Server's update closes the flaw; updating another one, or the desk computer, during an Incident wastes the player's time.
+    public bool UpdatePackages(PlayerProfile player, Server? server)
+    {
+        if (player.IsBusy)
+        {
+            return false;
+        }
+
+        if (server != null && VulnerabilityOn(server) is { } flaw)
+        {
+            return flaw.Repair(player, PlayerAction.UpdatePackages);
         }
 
         if (IsRunning<Incident>())
@@ -535,7 +559,7 @@ public sealed class Game
 
         for (var i = 0; i < _incidents.Count; i++)
         {
-            if (_incidents[i].State != IncidentState.Running || KeepsServerUp(_incidents[i]))
+            if (_incidents[i].State != IncidentState.Running || KeepsServerUp(_incidents[i]) || _incidents[i].KeepsTargetsServing)
             {
                 continue;
             }
