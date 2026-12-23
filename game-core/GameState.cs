@@ -57,6 +57,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
     // Bought in the Shop and kept for the whole Run: a new night never takes them away.
     public CounterUpgrades Upgrades { get; } = new();
     public SpareParts Spares { get; } = new();
+    public Orders Orders { get; } = new();
 
     public int Points => Player.Points;
 
@@ -120,6 +121,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         double dustFactor = Upgrades.Owns(typeof(DamagedSolarPanel)) ? ProtectedDustFactor : 1;
         SolarPanels.GatherDust(realSeconds / GameClock.RealSecondsPerInGameHour * dustFactor);
         AdvanceClock(realSeconds);
+        Orders.Tick(realSeconds);
 
         foreach (Mail mail in Inbox.DeliverDue(MinutesSinceNightStart))
         {
@@ -133,7 +135,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         }
     }
 
-    // Mail only arrives at night, so no Phishing can start during the Day.
+    // Only Order mails arrive during the Day, so no Phishing can start.
     public void TickDay(double realSeconds)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(realSeconds);
@@ -141,6 +143,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         SampleOnRealTime(realSeconds);
         Weather.Tick(realSeconds);
         AdvanceClock(realSeconds);
+        Orders.Tick(realSeconds);
     }
 
     private void AdvanceClock(double realSeconds)
@@ -153,7 +156,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         _elapsedRealSeconds = 0;
         Status = NightStatus.Running;
         Sla = 100;
-        Inbox.StartNight();
+        Inbox.StartNight(mail => mail.OrderId is { } id && Orders.Contains(id));
         _pointsAtNightStart = Points;
     }
 
@@ -184,6 +187,20 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         {
             MailReceived?.Invoke(mail);
         }
+    }
+
+    internal bool TryOrder(ServerPart part)
+    {
+        if (!Player.TrySpendPoints(Orders.Price))
+        {
+            return false;
+        }
+
+        // A purchase is not a loss: the night report's points earned leave it out.
+        _pointsAtNightStart -= Orders.Price;
+        Order order = Orders.Place(part, Now);
+        MailReceived?.Invoke(Inbox.DeliverOrder(order, Now));
+        return true;
     }
 
     // Returns whether the mail really was Phishing. A wrong report costs points only the first time.

@@ -64,7 +64,7 @@ public sealed class PhishingIncidents
         ArgumentOutOfRangeException.ThrowIfNegative(maxPerNight);
         _maxPerNight = maxPerNight;
         _launched = 0;
-        // Mail ids start again at 1 each night, so an old mail id must not point to last night's incident.
+        // Last night's Phishing mails are gone from the inbox, so nobody can report them any more.
         _byMail.Clear();
     }
 }
