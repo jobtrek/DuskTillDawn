@@ -6,17 +6,20 @@ namespace DuskTillDawn.Core;
 // the symptom, the player opens that Server in the Rack view and swaps the dead part for a spare.
 public sealed class HardwareFailure : Incident
 {
+    private static readonly ServerPart[] FailingParts = [ServerPart.Cpu, ServerPart.Ram, ServerPart.Fan];
+
     public HardwareFailure(ServerRack rack, Random? random = null)
         : base("Hardware fault on a server", Room.Servers, points: 120, durationSeconds: 70)
     {
         random ??= new Random();
         Server = rack.PickRandom();
-        Part = (ServerPart)random.Next(Enum.GetValues<ServerPart>().Length);
+        Part = FailingParts[random.Next(FailingParts.Length)];
         Hit(Server);
     }
 
     public Server Server { get; }
     public ServerPart Part { get; }
+    public override ServerPart? NeededPart => Part;
 
     public override WarningText Warning => new("Monitoring", $"Hardware fault on {Server.Name}", Symptom);
 

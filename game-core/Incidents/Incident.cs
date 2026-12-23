@@ -81,6 +81,9 @@ public abstract class Incident
     // The Warning mail the inbox gets when this Incident starts; null when it sends none.
     public virtual WarningText? Warning => null;
 
+    // The spare this Incident is fixed with; null when the fix needs none.
+    public virtual ServerPart? NeededPart => null;
+
     protected string TargetNames(string whenNone)
     {
         return Targets.Count == 0 ? whenNone : string.Join(", ", Targets.Select(server => server.Name));

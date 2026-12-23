@@ -45,7 +45,7 @@ public partial class DiskRepairSpot : InteractionSpot
         ShowRack();
         if (_view.Visible)
         {
-            _view.ShowRack(Nodes(), _serverRoom.ServersServing);
+            _view.ShowRack(Nodes(), _serverRoom.ServersServing, Main.State.Spares.Counts);
         }
 
         // The choice and the Rack view cover the prompt's spot, so only one of them shows at a time.
@@ -70,7 +70,7 @@ public partial class DiskRepairSpot : InteractionSpot
         if (action == OpenRack)
         {
             _view.Show();
-            _view.ShowRack(Nodes(), _serverRoom.ServersServing);
+            _view.ShowRack(Nodes(), _serverRoom.ServersServing, Main.State.Spares.Counts);
             return;
         }
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DuskTillDawn.Core;
 using Godot;
@@ -11,6 +12,7 @@ public readonly record struct RackNode(string Name, ServerPart? FailedPart, bool
 
 // The Rack view: a 3D close-up of the server rack. The player slides a Server out on its rails, takes the lid off,
 // pulls the dead part (CPU, RAM, fan or drive) and puts a spare from the tray in its place, then closes the lid.
+// The tray holds only the parts in stock.
 // A healthy part pulled by mistake costs nothing: it goes back in with a click on its empty slot.
 // The trigger (DiskRepairSpot) decides what a swap does to the night.
 public partial class RackView : CanvasLayer
@@ -43,7 +45,6 @@ public partial class RackView : CanvasLayer
     private const float Gap = 0.018f;
     private const float LabelX = -0.27f;
     private const float LabelZ = 0.36f;
-    private const string DriveSpare = "Drive";
     private static readonly Color FailedTint = new(1f, 0.35f, 0.3f);
     private static readonly Color OkTint = new(1f, 1f, 1f, 0.75f);
     private static readonly Pose RackPose = new(new Vector3(-0.1f, 0.6f, 1.85f), new Vector3(-0.1f, 0.48f, 0));
@@ -60,7 +61,8 @@ public partial class RackView : CanvasLayer
     private Node3D _rackStage = null!;
     private Button _back = null!;
     private Button _closeLid = null!;
-    private readonly Dictionary<string, Button> _spares = [];
+    private readonly Dictionary<ServerPart, Button> _spares = [];
+    private readonly Dictionary<ServerPart, int> _spareCounts = [];
     private Tween? _openTween;
     private Tween? _move;
     private Node3D? _driveHealthy;
@@ -76,18 +78,10 @@ public partial class RackView : CanvasLayer
     private ServerSlot? _open;
     private RackNode _openNode;
     private readonly List<PartSlot> _slots = [];
-    private Slot? _pulled;
+    private ServerPart? _pulled;
     private bool _pulledWasDead;
     private bool _spareIn;
-    private string? _held;
-
-    private enum Slot
-    {
-        Cpu,
-        Ram,
-        Fan,
-        Drive,
-    }
+    private ServerPart? _held;
 
     private abstract class Hoverable(Node3D body)
     {
@@ -111,10 +105,10 @@ public partial class RackView : CanvasLayer
         public override Aabb Box => new(local.Position + Body.Position, local.Size);
     }
 
-    private sealed class PartSlot(Slot kind, Node3D holder, Node3D healthy, Node3D failed, Label3D label, Aabb local)
+    private sealed class PartSlot(ServerPart kind, Node3D holder, Node3D healthy, Node3D failed, Label3D label, Aabb local)
         : Hoverable(holder)
     {
-        public Slot Kind { get; } = kind;
+        public ServerPart Kind { get; } = kind;
         public Node3D Healthy { get; } = healthy;
         public Node3D Failed { get; } = failed;
         public Label3D Label { get; } = label;
@@ -137,7 +131,7 @@ public partial class RackView : CanvasLayer
         _back = GetNode<Button>("%Back");
         _closeLid = GetNode<Button>("%CloseLid");
 
-        foreach (string spare in new[] { "Cpu", "Ram", "Fan", DriveSpare })
+        foreach (ServerPart spare in Enum.GetValues<ServerPart>())
         {
             var button = GetNode<Button>($"%Spare{spare}");
             button.Pressed += () => TakeSpare(spare);
@@ -170,7 +164,8 @@ public partial class RackView : CanvasLayer
     }
 
     // Called every frame while the view is open: the night keeps going behind it.
-    public void ShowRack(IReadOnlyList<RackNode> nodes, bool serversOn)
+    public void ShowRack(IReadOnlyList<RackNode> nodes, bool serversOn,
+        IReadOnlyDictionary<ServerPart, int> spares)
     {
         if (_servers.Count == 0)
         {
@@ -193,6 +188,35 @@ public partial class RackView : CanvasLayer
 
         _switchOn.Visible = serversOn;
         _switchOff.Visible = !serversOn;
+        ShowSpares(spares);
+    }
+
+    private void ShowSpares(IReadOnlyDictionary<ServerPart, int> spares)
+    {
+        bool changed = false;
+        foreach ((ServerPart part, Button button) in _spares)
+        {
+            int count = spares[part];
+            if (_spareCounts.TryGetValue(part, out int shown) && shown == count)
+            {
+                continue;
+            }
+
+            _spareCounts[part] = count;
+            button.Text = $"Spare {SlotName(part)}: {count}";
+            button.Disabled = count == 0;
+            changed = true;
+        }
+
+        if (changed && _move == null)
+        {
+            RefreshHint();
+        }
+    }
+
+    private bool InStock(ServerPart part)
+    {
+        return _spareCounts.GetValueOrDefault(part) > 0;
     }
 
     // The swap counted: the lid goes back on and the Server slides home.
@@ -416,10 +440,10 @@ public partial class RackView : CanvasLayer
     private void BuildSlots(ServerSlot server, RackNode node)
     {
         ClearSlots();
-        Slot[] kinds = [Slot.Cpu, Slot.Ram, Slot.Fan, Slot.Drive];
+        ServerPart[] kinds = Enum.GetValues<ServerPart>();
         for (int i = 0; i < kinds.Length; i++)
         {
-            Slot kind = kinds[i];
+            ServerPart kind = kinds[i];
             var holder = new Node3D { Name = kind.ToString(), Position = new Vector3((i - 1.5f) * 0.2f, 0.02f, 0.52f) };
             server.Body.AddChild(holder);
             Node3D healthy = PartModel(kind, dead: false, holder);
@@ -449,27 +473,15 @@ public partial class RackView : CanvasLayer
         _slots.Clear();
     }
 
-    private static bool IsDead(RackNode node, Slot kind)
+    private static bool IsDead(RackNode node, ServerPart kind)
     {
-        return kind == Slot.Drive ? node.DriveFailed : node.FailedPart is { } part && PartOf(kind) == part;
+        return kind == ServerPart.Drive ? node.DriveFailed : node.FailedPart == kind;
     }
 
-    // A drive is not a Server part: a dead drive is its own Incident.
-    private static ServerPart? PartOf(Slot kind)
-    {
-        return kind switch
-        {
-            Slot.Cpu => ServerPart.Cpu,
-            Slot.Ram => ServerPart.Ram,
-            Slot.Fan => ServerPart.Fan,
-            _ => null,
-        };
-    }
-
-    private Node3D PartModel(Slot kind, bool dead, Node3D parent)
+    private Node3D PartModel(ServerPart kind, bool dead, Node3D parent)
     {
         Node3D model;
-        if (kind == Slot.Drive)
+        if (kind == ServerPart.Drive)
         {
             Node3D? template = dead ? _driveFailed : _driveHealthy;
             model = template != null ? (Node3D)template.Duplicate() : new Node3D();
@@ -479,8 +491,8 @@ public partial class RackView : CanvasLayer
         {
             PackedScene scene = kind switch
             {
-                Slot.Cpu => dead ? CpuFailed : CpuHealthy,
-                Slot.Ram => dead ? RamFailed : RamHealthy,
+                ServerPart.Cpu => dead ? CpuFailed : CpuHealthy,
+                ServerPart.Ram => dead ? RamFailed : RamHealthy,
                 _ => dead ? FanFailed : FanHealthy,
             };
             model = scene.Instantiate<Node3D>();
@@ -491,13 +503,13 @@ public partial class RackView : CanvasLayer
         return model;
     }
 
-    private static string SlotName(Slot kind)
+    private static string SlotName(ServerPart kind)
     {
         return kind switch
         {
-            Slot.Cpu => "CPU",
-            Slot.Ram => "RAM",
-            Slot.Fan => "Fan",
+            ServerPart.Cpu => "CPU",
+            ServerPart.Ram => "RAM",
+            ServerPart.Fan => "Fan",
             _ => "Drive",
         };
     }
@@ -597,7 +609,7 @@ public partial class RackView : CanvasLayer
             slot.Healthy.Visible = true;
             slot.Label.Text = SlotName(slot.Kind);
         }
-        else if (_pulled == slot.Kind && !_spareIn && _held == slot.Kind.ToString())
+        else if (_pulled == slot.Kind && !_spareIn && _held == slot.Kind)
         {
             _held = null;
             _spareIn = true;
@@ -613,9 +625,9 @@ public partial class RackView : CanvasLayer
         RefreshHint();
     }
 
-    private void TakeSpare(string spare)
+    private void TakeSpare(ServerPart spare)
     {
-        if (_open == null || _move != null || _pulled?.ToString() != spare || _spareIn)
+        if (_open == null || _move != null || _pulled != spare || !_pulledWasDead || _spareIn || !InStock(spare))
         {
             _closeUp.Shake();
             return;
@@ -640,13 +652,13 @@ public partial class RackView : CanvasLayer
 
         if (_spareIn && _pulled is { } slot)
         {
-            if (PartOf(slot) is { } part)
+            if (slot == ServerPart.Drive)
             {
-                EmitSignal(SignalName.PartSwapped, _openNode.Name, (int)part);
+                EmitSignal(SignalName.DiskSwapped, _openNode.Name);
             }
             else
             {
-                EmitSignal(SignalName.DiskSwapped, _openNode.Name);
+                EmitSignal(SignalName.PartSwapped, _openNode.Name, (int)slot);
             }
         }
 
@@ -666,9 +678,10 @@ public partial class RackView : CanvasLayer
             {
                 (null, _, _) => "Click the dead part to pull it out",
                 (_, true, _) => "Close the lid to slide the server back in",
-                (_, _, null) => _pulledWasDead
+                (_, _, null) when !_pulledWasDead => "That part was fine: click its slot to put it back",
+                (_, _, null) => InStock(_pulled.Value)
                     ? $"Take a spare {SlotName(_pulled.Value)} from the tray"
-                    : "That part was fine: click its slot to put it back",
+                    : $"No spare {SlotName(_pulled.Value)} left: go back to the rack",
                 _ => $"Click the empty {SlotName(_pulled.Value)} slot",
             };
         }
@@ -678,7 +691,7 @@ public partial class RackView : CanvasLayer
         }
 
         _hint.Text = $"{step} · Esc to close";
-        foreach ((string spare, Button button) in _spares)
+        foreach ((ServerPart spare, Button button) in _spares)
         {
             button.ThemeTypeVariation = _held == spare ? "HeldButton" : "";
         }

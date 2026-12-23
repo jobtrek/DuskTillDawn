@@ -49,7 +49,7 @@ public partial class Dashboard : CanvasLayer
     public void ShowGame(Game game, ServerRoom room)
     {
         ShowFailures(game.Failures, game.IsLost);
-        ShowAlerts(game.Incidents, room);
+        ShowAlerts(game, room);
     }
 
     private void ShowFailures(int failures, bool lost)
@@ -72,8 +72,9 @@ public partial class Dashboard : CanvasLayer
         }
     }
 
-    private void ShowAlerts(IReadOnlyList<Incident> incidents, ServerRoom room)
+    private void ShowAlerts(Game game, ServerRoom room)
     {
+        IReadOnlyList<Incident> incidents = game.Incidents;
         int shown = 0;
         for (int i = 0; i < incidents.Count; i++)
         {
@@ -89,7 +90,7 @@ public partial class Dashboard : CanvasLayer
                 _rows.Add(new AlertRow(_alertList));
             }
 
-            _rows[shown].Show(incident, room);
+            _rows[shown].Show(incident, game, room);
             shown++;
         }
 
@@ -123,6 +124,7 @@ public partial class Dashboard : CanvasLayer
     {
         private const string RecoveringLabel = "Recovering";
         private const string ServersOffLabel = "Servers off";
+        private const string NoSpareLabel = "No spare";
         private const string NoLimitLabel = "No limit";
 
         private static readonly StringName CalmRow = "AlertRow";
@@ -162,10 +164,10 @@ public partial class Dashboard : CanvasLayer
             parent.AddChild(_row);
         }
 
-        public void Show(Incident incident, ServerRoom room)
+        public void Show(Incident incident, Game game, ServerRoom room)
         {
             _row.Visible = true;
-            string? waitLabel = WaitLabel(incident, room);
+            string? waitLabel = WaitLabel(incident, game, room);
             if (incident != _incident || waitLabel != _waitLabel)
             {
                 _incident = incident;
@@ -183,7 +185,7 @@ public partial class Dashboard : CanvasLayer
                 }
             }
 
-            // The timer is stopped while it recovers: a label instead of a countdown.
+            // The timer is stopped while it recovers or waits for a spare: a label instead of a countdown.
             if (waitLabel != null)
             {
                 return;
@@ -223,8 +225,13 @@ public partial class Dashboard : CanvasLayer
 
         // Recovering is calm (the player did their part); "Servers off" is a symptom that still needs the player.
         // A symptom, never the fix (docs/player-flow/challenges.md, Warning mails).
-        private static string? WaitLabel(Incident incident, ServerRoom room)
+        private static string? WaitLabel(Incident incident, Game game, ServerRoom room)
         {
+            if (game.IsWaitingForSpare(incident))
+            {
+                return NoSpareLabel;
+            }
+
             if (incident.State != IncidentState.Recovering)
             {
                 return null;

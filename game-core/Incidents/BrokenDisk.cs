@@ -25,6 +25,8 @@ public sealed class BrokenDisk : Incident
         }
     }
 
+    public override ServerPart? NeededPart => ServerPart.Drive;
+
     protected override bool IsRightAction(PlayerAction action)
     {
         return action == PlayerAction.ReplaceDisk;

@@ -56,6 +56,7 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
 
     // Bought in the Shop and kept for the whole Run: a new night never takes them away.
     public CounterUpgrades Upgrades { get; } = new();
+    public SpareParts Spares { get; } = new();
 
     public int Points => Player.Points;
 
