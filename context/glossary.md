@@ -84,6 +84,22 @@ _Avoid_: monitoring (for the HUD panel)
 The player's only currency. Earned by fixing Incidents and surviving nights, lost on failures; spent in the shop.
 _Avoid_: score, coins, money
 
+**Dock**:
+The receiving hall in the yard north of the building, behind the roll-up door. The player walks there from the Basement exit to fetch a Parcel.
+_Avoid_: loading bay, warehouse, garage
+
+**Order**:
+One Server part the player bought, on its way to the Dock. It has a unique order ID.
+_Avoid_: purchase, request
+
+**Order mail**:
+The Mail that confirms an Order: its order ID, the part and the arrival time.
+_Avoid_: receipt, invoice
+
+**Parcel**:
+The box delivered to the Dock for one Order, with one Server part inside. Its 3D model is the Package Element.
+_Avoid_: package (means software), box, delivery
+
 **Run**:
 Nights 1 to 5 played in a row. Points and Counter-upgrades last the whole Run; losing ends it and resets them.
 _Avoid_: game, campaign

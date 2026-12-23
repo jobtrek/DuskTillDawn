@@ -2,16 +2,118 @@
 
 [ext_resource type="PackedScene" uid="uid://b3u8k7nh0kgqx" path="res://assets/Exterior.blend" id="1_exterior"]
 
+[sub_resource type="BoxShape3D" id="Box_DockFloor"]
+size = Vector3(6.5, 0.125, 9)
+
+[sub_resource type="BoxShape3D" id="Box_DockWallLeft"]
+size = Vector3(0.125, 3.4375, 9)
+
+[sub_resource type="BoxShape3D" id="Box_DockWallBack"]
+size = Vector3(6.25, 3.4375, 0.125)
+
+[sub_resource type="BoxShape3D" id="Box_DockFrontLeft"]
+size = Vector3(0.9375, 3.4375, 0.125)
+
+[sub_resource type="BoxShape3D" id="Box_Pallet"]
+size = Vector3(1, 0.53125, 1)
+
+[sub_resource type="BoxShape3D" id="Box_DoorFloor"]
+size = Vector3(4.375, 0.125, 1.25)
+
+[sub_resource type="BoxShape3D" id="Box_DoorPierLeft"]
+size = Vector3(0.625, 3.625, 1.25)
+
+[sub_resource type="BoxShape3D" id="Box_DoorLintel"]
+size = Vector3(3.125, 0.5, 1.25)
+
 [node name="TruckFuelDepot" instance=ExtResource("1_exterior")]
 
 [node name="FuelTank_Half" parent="."]
+process_mode = 4
 visible = false
 
 [node name="FuelTank_Low" parent="."]
+process_mode = 4
 visible = false
 
 [node name="Generator_On" parent="."]
+process_mode = 4
 visible = false
 
 [node name="RollUpDoor_Closed" parent="."]
+process_mode = 4
 visible = false
+
+[node name="Truck" parent="."]
+process_mode = 4
+visible = false
+
+[node name="TransferSwitchCabinet_Battery" parent="."]
+process_mode = 4
+visible = false
+
+[node name="TransferSwitchCabinet_Generator" parent="."]
+process_mode = 4
+visible = false
+
+[node name="TransferSwitchCabinet_Solar" parent="."]
+process_mode = 4
+visible = false
+
+[node name="FuelTank_Full" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.325, 0.125, -5.528125)
+
+[node name="Generator_Off" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.125, -4.967813)
+
+[node name="Dock" parent="Dock"]
+process_mode = 4
+
+[node name="RollUpDoor_Open" parent="RollUpDoor_Open"]
+process_mode = 4
+
+[node name="DockWalls" type="StaticBody3D" parent="."]
+
+[node name="DockFloor" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0625, -5.125)
+shape = SubResource("Box_DockFloor")
+
+[node name="DockWallLeft" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1875, 1.84375, -5.125)
+shape = SubResource("Box_DockWallLeft")
+
+[node name="DockWallRight" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1875, 1.84375, -5.125)
+shape = SubResource("Box_DockWallLeft")
+
+[node name="DockWallBack" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.84375, -9.5625)
+shape = SubResource("Box_DockWallBack")
+
+[node name="DockFrontLeft" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65625, 1.84375, -0.6875)
+shape = SubResource("Box_DockFrontLeft")
+
+[node name="DockFrontRight" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65625, 1.84375, -0.6875)
+shape = SubResource("Box_DockFrontLeft")
+
+[node name="Pallet" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.390625, -9)
+shape = SubResource("Box_Pallet")
+
+[node name="DoorFloor" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0625, 0)
+shape = SubResource("Box_DoorFloor")
+
+[node name="DoorPierLeft" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.875, 1.9375, 0)
+shape = SubResource("Box_DoorPierLeft")
+
+[node name="DoorPierRight" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.875, 1.9375, 0)
+shape = SubResource("Box_DoorPierLeft")
+
+[node name="DoorLintel" type="CollisionShape3D" parent="DockWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+shape = SubResource("Box_DoorLintel")
