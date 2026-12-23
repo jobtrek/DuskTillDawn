@@ -377,7 +377,9 @@ def pylons(coll):
 
 
 def fence(coll):
-    """One fence around the building and the depot, with a closed gate at the road."""
+    """One fence around the building and the depot, with a closed gate at the road.
+
+    Each gate leaf is its own object so Godot can slide it open for the Truck."""
     m = Mesh()
     gate = road_y(GATE_X)
     middle, depth = (YARD_SOUTH + YARD_NORTH) / 2, YARD_NORTH - YARD_SOUTH
@@ -397,10 +399,12 @@ def fence(coll):
             m.box(GATE_X, (y0 + y1) / 2, z, t, y1 - y0, t, 'steel', True)
     for side in (-1, 1):
         m.box(GATE_X, gate + side * 4.5, .1, .25, .25, 2.6, 'mast_red')
+        leaf, leaf_x = Mesh(), GATE_X - .2       # an open leaf slides beside the fence, not into it
         for z in (.25, 1.2, 2.15):
-            m.box(GATE_X, gate + side * 2.2, z, .08, 4.3, .08, 'steel', True)
+            leaf.box(leaf_x, gate + side * 2.2, z, .08, 4.3, .08, 'steel', True)
         for k in range(15):
-            m.box(GATE_X, gate + side * (.1 + k * .3), .25, .04, .04, 1.95, 'steel')
+            leaf.box(leaf_x, gate + side * (.1 + k * .3), .25, .04, .04, 1.95, 'steel')
+        leaf.build('Valley_GateSouth' if side < 0 else 'Valley_GateNorth', coll)
     m.build('Valley_Fence', coll)
 
 
