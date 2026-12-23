@@ -36,7 +36,7 @@ servers alive from 20:00 until 08:00. Things break, some by accident, some by at
 
 3D, fixed isometric camera, orthogonal projection, voxel art (`.glb` models).
 Floor changes take 8 s by stairs: that walk is the main pressure.
-Not in v1: everything in `docs/ideas/` (outdoor gameplay, weather, dock, co-op, infinite mode).
+Not in v1: everything in `docs/ideas/` (outdoor gameplay, weather, co-op, infinite mode).
 
 ## The world around the building
 

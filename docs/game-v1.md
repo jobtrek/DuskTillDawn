@@ -38,6 +38,7 @@ Every v1 feature must support at least one. If it doesn't, it waits.
 
 - The player is one character walking in isometric voxel view. The whole building is always on screen, in a cut-away view.
 - Moving between floors takes **8 seconds** (stairs). While you are away, the dashboard keeps running and incidents keep coming. This is the main pressure.
+- The **Dock** stands in the yard north of the building. The player leaves through the Basement door and walks there: about **6 seconds** one way (3 when running). Incidents keep coming meanwhile.
 - The player can only **fix** an incident when standing in its room. They can **see** the state of every floor on screen, but need the computer to **diagnose** the cause.
 
 ## 5. The simulation (5 values)
@@ -197,7 +198,7 @@ Kept in [ideas/](ideas/), in rough order of when to bring them back.
 | **Battery shed + generator yard** | Great depth, but needs outdoor area, new mini-games and new art | M2 |
 | **Outdoor areas** (fiber trench, substation, gate) | Same as above | M2 |
 | **Weather** (snow, floods,  animals) | Needs outdoor world | M2 |
-| **Delivery dock + supply-chain attacks** | Very good idea, but a full area plus mini-game | M2/M3 |
+| **Supply-chain attacks** | Very good idea, but needs its own mini-game at the Dock | M2/M3 |
 | **Daytime maintenance rounds** | Doubles the content. v1 uses only the shop during days. | M3 |
 | **Two-player co-op** | Needs network sync. Design incidents as 1-player first. | M3 |
 | **Character customization** | Cosmetic, no effect on testing the core loop | M3 |
