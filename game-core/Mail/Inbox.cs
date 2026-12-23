@@ -111,14 +111,23 @@ public sealed class Inbox
 
     internal Mail DeliverOrder(Order order, TimeOnly arrivedAt)
     {
-        string part = Orders.NameOf(order.Part);
+        return DeliverOrderMail(order, Orders.NameOf(order.Part), "Thank you for your order.", arrivedAt);
+    }
+
+    internal Mail DeliverReturn(Order order, TimeOnly arrivedAt)
+    {
+        return DeliverOrderMail(order, "replacement on its way", "We received your return.", arrivedAt);
+    }
+
+    private Mail DeliverOrderMail(Order order, string topic, string opening, TimeOnly arrivedAt)
+    {
         var mail = new Mail
         {
             Id = _nextId++,
             Kind = MailKind.Order,
             From = "Parts supplier",
-            Subject = $"Order {order.Id}: {part}",
-            Body = $"Thank you for your order.\n\nOrder ID: {order.Id}\nPart: {part}\nArrives at the Dock: {order.ArrivesAt:HH:mm}",
+            Subject = $"Order {order.Id}: {topic}",
+            Body = $"{opening}\n\nOrder ID: {order.Id}\nPart: {Orders.NameOf(order.Part)}\nArrives at the Dock: {order.ArrivesAt:HH:mm}",
             OrderId = order.Id,
             ArrivedAt = arrivedAt,
         };

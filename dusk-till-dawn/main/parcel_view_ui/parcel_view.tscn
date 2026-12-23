@@ -1,0 +1,201 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main/parcel_view_ui/ParcelView.cs" id="1_view"]
+[ext_resource type="Script" path="res://main/computer_ui/BlockReveal.cs" id="2_reveal"]
+[ext_resource type="PackedScene" path="res://assets/models/Package_Sealed.glb" id="3_sealed"]
+[ext_resource type="PackedScene" path="res://assets/models/Package_Open.glb" id="4_open"]
+[ext_resource type="PackedScene" path="res://assets/models/CpuChip_Healthy.glb" id="5_cpu"]
+[ext_resource type="PackedScene" path="res://assets/models/RamModule_Healthy.glb" id="6_ram"]
+[ext_resource type="PackedScene" path="res://assets/models/CoolingFan_Spinning.glb" id="7_fan"]
+[ext_resource type="PackedScene" path="res://assets/models/HardDrive_Healthy.glb" id="8_drive"]
+
+[sub_resource type="Environment" id="Environment_stage"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.9, 0.78, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="World3D" id="World3D_stage"]
+environment = SubResource("Environment_stage")
+
+[sub_resource type="QuadMesh" id="QuadMesh_label"]
+size = Vector2(0.14, 0.092)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_label"]
+albedo_color = Color(0.93, 0.92, 0.86, 1)
+
+[node name="ParcelView" type="CanvasLayer"]
+layer = 2
+visible = false
+script = ExtResource("1_view")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Backdrop" type="Panel" parent="Root"]
+theme_type_variation = &"Backdrop"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.24
+anchor_top = 0.05
+anchor_right = 0.76
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" type="Panel" parent="Root/Panel"]
+theme_type_variation = &"BigFrame"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Panel/Content"]
+layout_mode = 2
+text = "Parcel"
+horizontal_alignment = 1
+
+[node name="Bench" type="PanelContainer" parent="Root/Panel/Content"]
+theme_type_variation = &"Bench"
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Stage" type="SubViewportContainer" parent="Root/Panel/Content/Bench"]
+unique_name_in_owner = true
+layout_mode = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Root/Panel/Content/Bench/Stage"]
+own_world_3d = true
+transparent_bg = true
+world_3d = SubResource("World3D_stage")
+handle_input_locally = false
+size = Vector2i(512, 512)
+render_target_update_mode = 4
+
+[node name="Camera" type="Camera3D" parent="Root/Panel/Content/Bench/Stage/Viewport"]
+unique_name_in_owner = true
+fov = 40.0
+near = 0.1
+far = 10.0
+
+[node name="Sun" type="DirectionalLight3D" parent="Root/Panel/Content/Bench/Stage/Viewport"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 2, 2)
+light_energy = 0.55
+
+[node name="Box" type="Node3D" parent="Root/Panel/Content/Bench/Stage/Viewport"]
+unique_name_in_owner = true
+
+[node name="Sealed" parent="Root/Panel/Content/Bench/Stage/Viewport/Box" instance=ExtResource("3_sealed")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
+
+[node name="Open" parent="Root/Panel/Content/Bench/Stage/Viewport/Box" instance=ExtResource("4_open")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, -0.03125)
+visible = false
+
+[node name="Label" type="MeshInstance3D" parent="Root/Panel/Content/Bench/Stage/Viewport/Box"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1015, 0, 0.166)
+material_override = SubResource("StandardMaterial3D_label")
+mesh = SubResource("QuadMesh_label")
+
+[node name="LabelText" type="Label3D" parent="Root/Panel/Content/Bench/Stage/Viewport/Box"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1015, 0, 0.168)
+pixel_size = 0.0006
+texture_filter = 0
+modulate = Color(0.13, 0.1, 0.08, 1)
+text = "ORD-1001
+RAM stick"
+font_size = 56
+outline_size = 0
+line_spacing = -8.0
+
+[node name="Part" type="Node3D" parent="Root/Panel/Content/Bench/Stage/Viewport/Box"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.642788, -0.766044, 0, 0.766044, 0.642788, 0, 0.24, 0)
+visible = false
+
+[node name="Cpu" parent="Root/Panel/Content/Bench/Stage/Viewport/Box/Part" instance=ExtResource("5_cpu")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+
+[node name="Ram" parent="Root/Panel/Content/Bench/Stage/Viewport/Box/Part" instance=ExtResource("6_ram")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+visible = false
+
+[node name="Fan" parent="Root/Panel/Content/Bench/Stage/Viewport/Box/Part" instance=ExtResource("7_fan")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+visible = false
+
+[node name="Drive" parent="Root/Panel/Content/Bench/Stage/Viewport/Box/Part" instance=ExtResource("8_drive")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+visible = false
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Panel/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Accept" type="Button" parent="Root/Panel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Accept"
+
+[node name="SendBack" type="Button" parent="Root/Panel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Send back"
+
+[node name="Hint" type="Label" parent="Root/Panel/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"SoftLabel"
+layout_mode = 2
+text = "Drag to turn the box · Click it to open · Esc to leave it here"
+horizontal_alignment = 1
+
+[node name="BlockReveal" type="Control" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+script = ExtResource("2_reveal")

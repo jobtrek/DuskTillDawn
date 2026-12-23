@@ -48,6 +48,22 @@ public sealed class Orders
         return order;
     }
 
+    internal bool IsAtDock(Order order)
+    {
+        return order.Status == OrderStatus.AtDock && _unchecked.Contains(order);
+    }
+
+    internal void Accept(Order order)
+    {
+        _unchecked.Remove(order);
+    }
+
+    // The Order stays unchecked: its replacement still has to be checked when it arrives.
+    internal void SendBack(Order order, TimeOnly now)
+    {
+        order.SendBack(now.AddHours(DeliveryInGameHours));
+    }
+
     internal void Tick(double seconds)
     {
         foreach (Order order in _unchecked)

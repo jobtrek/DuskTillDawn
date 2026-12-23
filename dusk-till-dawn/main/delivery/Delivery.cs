@@ -33,6 +33,7 @@ public partial class Delivery : Node3D
     // The free floor behind the parked Truck. Parcels fill it row by row, then stack.
     private static readonly float[] ParcelColumns = [4.2f, 5.0f, 5.8f, 6.6f];
     private static readonly float[] ParcelRows = [-24.5f, -25.3f, -26.1f];
+    private static readonly int ParcelsPerLayer = ParcelColumns.Length * ParcelRows.Length;
     private const float DockFloorHeight = 0.225f;
     private const float ParcelHeight = 0.2656f;
 
@@ -46,7 +47,14 @@ public partial class Delivery : Node3D
     [Export] public float ReverseSpeed { get; set; } = 3f;
     [Export] public double UnloadSeconds { get; set; } = 2;
 
-    private readonly Dictionary<string, MeshInstance3D> _parcels = [];
+    private sealed class ShownParcel(Order order, MeshInstance3D model, int spot)
+    {
+        public Order Order => order;
+        public MeshInstance3D Model => model;
+        public int Spot { get; set; } = spot;
+    }
+
+    private readonly List<ShownParcel> _parcels = [];
     private Orders _orders = null!;
     private Player _player = null!;
     private Hud _hud = null!;
@@ -74,9 +82,17 @@ public partial class Delivery : Node3D
         ShowDoor(false);
     }
 
+    // The Parcel the player would reach for: with several at the Dock, the closest one.
+    public Order? NearestParcel(Vector3 globalPosition)
+    {
+        return _parcels.MinBy(parcel => parcel.Model.GlobalPosition.DistanceSquaredTo(globalPosition))?.Order;
+    }
+
     // Physics step: the Truck is solid, so it moves in step with the player.
     public override void _PhysicsProcess(double delta)
     {
+        RemoveCheckedParcels();
+
         switch (_trip)
         {
             case Trip.Away:
@@ -122,7 +138,62 @@ public partial class Delivery : Node3D
 
     private IEnumerable<Order> OrdersToUnload()
     {
-        return _orders.Unchecked.Where(order => order.Status == OrderStatus.AtDock && !_parcels.ContainsKey(order.Id));
+        return _orders.Unchecked.Where(order => IsWaiting(order) && _parcels.All(parcel => parcel.Order != order));
+    }
+
+    private static bool IsWaiting(Order order)
+    {
+        return order.Status == OrderStatus.AtDock;
+    }
+
+    // An accepted Parcel is in stock and a sent back one is with the supplier: neither is at the Dock any more.
+    private void RemoveCheckedParcels()
+    {
+        List<ShownParcel> gone = _parcels
+            .Where(parcel => !IsWaiting(parcel.Order) || !_orders.Unchecked.Contains(parcel.Order))
+            .ToList();
+        if (gone.Count == 0)
+        {
+            return;
+        }
+
+        foreach (ShownParcel parcel in gone)
+        {
+            parcel.Model.QueueFree();
+            _parcels.Remove(parcel);
+        }
+
+        DropStackedParcels();
+    }
+
+    // Lowest first, so a whole stack comes down together.
+    private void DropStackedParcels()
+    {
+        foreach (ShownParcel parcel in _parcels.OrderBy(parcel => parcel.Spot).ToList())
+        {
+            while (parcel.Spot >= ParcelsPerLayer && IsFree(parcel.Spot - ParcelsPerLayer))
+            {
+                parcel.Spot -= ParcelsPerLayer;
+            }
+
+            parcel.Model.Position = SpotPosition(parcel.Spot);
+        }
+    }
+
+    private bool IsFree(int spot)
+    {
+        return _parcels.All(parcel => parcel.Spot != spot);
+    }
+
+    private int FirstFreeSpot()
+    {
+        int spot = 0;
+        while (!IsFree(spot))
+        {
+            spot++;
+        }
+
+        return spot;
     }
 
     private void StartTrip()
@@ -169,22 +240,22 @@ public partial class Delivery : Node3D
         List<Order> orders = OrdersToUnload().ToList();
         foreach (Order order in orders)
         {
-            var parcel = new MeshInstance3D { Mesh = ParcelModel.Mesh, Position = ParcelSpot(_parcels.Count) };
-            AddChild(parcel);
-            _parcels.Add(order.Id, parcel);
+            int spot = FirstFreeSpot();
+            var model = new MeshInstance3D { Mesh = ParcelModel.Mesh, Position = SpotPosition(spot) };
+            AddChild(model);
+            _parcels.Add(new ShownParcel(order, model, spot));
         }
 
         _hud.ShowDockToast(orders.Count);
     }
 
-    private static Vector3 ParcelSpot(int index)
+    private static Vector3 SpotPosition(int spot)
     {
-        int perLayer = ParcelColumns.Length * ParcelRows.Length;
-        int spot = index % perLayer;
+        int floorSpot = spot % ParcelsPerLayer;
         return new Vector3(
-            ParcelColumns[spot % ParcelColumns.Length],
-            DockFloorHeight + index / perLayer * ParcelHeight,
-            ParcelRows[spot / ParcelColumns.Length]);
+            ParcelColumns[floorSpot % ParcelColumns.Length],
+            DockFloorHeight + spot / ParcelsPerLayer * ParcelHeight,
+            ParcelRows[floorSpot / ParcelColumns.Length]);
     }
 
     private void UpdateDoor()

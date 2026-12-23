@@ -59,6 +59,7 @@ public sealed class Run
 
     // Not in the tutorial: it holds the clock, so an Order would never arrive.
     public bool CanOrderPart => (Phase is GamePhase.Night or GamePhase.Day) && _state.Points >= Orders.Price;
+    private bool CanCheckParcel => Phase is GamePhase.Night or GamePhase.Day;
 
     public bool IsRunWon => Night == NightPlan.LastNight && IsNightWon;
 
@@ -147,5 +148,20 @@ public sealed class Run
     public bool TryOrder(ServerPart part)
     {
         return CanOrderPart && _state.TryOrder(part);
+    }
+
+    public bool TryOpenParcel(Order order)
+    {
+        return CanCheckParcel && _state.TryOpenParcel(order);
+    }
+
+    public bool TryAcceptParcel(Order order)
+    {
+        return CanCheckParcel && _state.TryAcceptParcel(order);
+    }
+
+    public bool TrySendBackParcel(Order order)
+    {
+        return CanCheckParcel && _state.TrySendBackParcel(order);
     }
 }
