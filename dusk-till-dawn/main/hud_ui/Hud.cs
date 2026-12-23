@@ -42,11 +42,14 @@ public partial class Hud : CanvasLayer
     private Label _mailToastLabel = null!;
     private Control _roofToast = null!;
     private Label _roofToastLabel = null!;
+    private Control _dockToast = null!;
+    private Label _dockToastLabel = null!;
 
     private readonly Dictionary<Control, Tween> _popTweens = new();
     private Tween? _bannerTween;
     private Tween? _toastTween;
     private Tween? _roofToastTween;
+    private Tween? _dockToastTween;
     // Mails the current toast is announcing; a second arrival while it shows adds up instead of hiding the first.
     private int _toastMails;
     private GameState _state = null!;
@@ -73,10 +76,13 @@ public partial class Hud : CanvasLayer
         _mailToastLabel = GetNode<Label>("%MailToastLabel");
         _roofToast = GetNode<Control>("%RoofToast");
         _roofToastLabel = GetNode<Label>("%RoofToastLabel");
+        _dockToast = GetNode<Control>("%DockToast");
+        _dockToastLabel = GetNode<Label>("%DockToastLabel");
 
         _banner.Resized += () => _banner.PivotOffset = _banner.Size / 2f;
         _mailToast.Resized += () => _mailToast.PivotOffset = _mailToast.Size / 2f;
         _roofToast.Resized += () => _roofToast.PivotOffset = _roofToast.Size / 2f;
+        _dockToast.Resized += () => _dockToast.PivotOffset = _dockToast.Size / 2f;
         PlayAppear();
 
         var main = (Main)GetTree().CurrentScene;
@@ -154,6 +160,14 @@ public partial class Hud : CanvasLayer
         _roofToastLabel.Text = text;
         _roofToastTween?.Kill();
         _roofToastTween = PopToast(_roofToast, () => _roofToast.Visible = false);
+    }
+
+    // Never muted at the computer: the Dock is out of sight from the desk.
+    public void ShowDockToast(int parcels)
+    {
+        _dockToastLabel.Text = parcels == 1 ? "A Parcel is at the Dock" : $"{parcels} Parcels are at the Dock";
+        _dockToastTween?.Kill();
+        _dockToastTween = PopToast(_dockToast, () => _dockToast.Visible = false);
     }
 
     private Tween PopToast(Control toast, System.Action hide)

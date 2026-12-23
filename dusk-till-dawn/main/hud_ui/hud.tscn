@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://main/hud_ui/textures/icon_moon.png" id="5_moon"]
 [ext_resource type="Texture2D" path="res://main/hud_ui/textures/icon_coin.png" id="6_coin"]
 [ext_resource type="Texture2D" path="res://main/hud_ui/textures/icon_mail.png" id="7_mail"]
+[ext_resource type="Texture2D" path="res://main/hud_ui/textures/icon_parcel.png" id="8_parcel"]
 
 [node name="Hud" type="CanvasLayer"]
 process_mode = 3
@@ -189,4 +190,36 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 text = "PANEL-01 is dirty"
+vertical_alignment = 1
+
+[node name="DockToast" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.988
+anchor_top = 0.75
+anchor_right = 0.988
+anchor_bottom = 0.75
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Content" type="HBoxContainer" parent="Root/DockToast"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="DockIcon" type="TextureRect" parent="Root/DockToast/Content"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_parcel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DockToastLabel" type="Label" parent="Root/DockToast/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "A Parcel is at the Dock"
 vertical_alignment = 1

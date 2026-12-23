@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/RoadLamp_On.glb" id="9_roadlamp_on"]
 [ext_resource type="PackedScene" path="res://assets/models/RoadLamp_Off.glb" id="10_roadlamp_off"]
 [ext_resource type="PackedScene" path="res://levels/scenery/truck_fuel_depot.tscn" id="11_depot"]
+[ext_resource type="PackedScene" path="res://main/delivery/delivery.tscn" id="12_delivery"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
 albedo_color = Color(0.05, 0.06, 0.08, 1)
@@ -232,6 +233,14 @@ spot_angle = 28.0
 
 [node name="TruckFuelDepot" parent="." instance=ExtResource("11_depot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.1, -19)
+
+[node name="Delivery" parent="." node_paths=PackedStringArray("Truck", "DoorOpen", "DoorClosed", "GateNorth", "GateSouth", "ParcelModel") instance=ExtResource("12_delivery")]
+Truck = NodePath("../TruckFuelDepot/Truck")
+DoorOpen = NodePath("../TruckFuelDepot/RollUpDoor_Open")
+DoorClosed = NodePath("../TruckFuelDepot/RollUpDoor_Closed")
+GateNorth = NodePath("../Valley/Valley_GateNorth")
+GateSouth = NodePath("../Valley/Valley_GateSouth")
+ParcelModel = NodePath("../TruckFuelDepot/Package")
 
 [node name="FenceWalls" type="StaticBody3D" parent="."]
 
