@@ -55,6 +55,7 @@ public partial class Main : Node3D
     }
 
     private const string MailSchedulePath = "res://main/mail_ui/emails.json";
+    private const string IncidentDataFolder = "res://data/incidents";
     private const string NightLogFolder = "user://night_logs";
     private const double SunriseHour = 8;
     private const double SunsetHour = 20;
@@ -127,8 +128,20 @@ public partial class Main : Node3D
     private Lightning _lightning = null!;
     private Scenery _scenery = null!;
 
+    private static void LoadIncidentData()
+    {
+        foreach (string file in DirAccess.GetFilesAt(IncidentDataFolder))
+        {
+            if (file.EndsWith(".json", StringComparison.Ordinal))
+            {
+                IncidentCatalog.Load(FileAccess.GetFileAsString($"{IncidentDataFolder}/{file}"));
+            }
+        }
+    }
+
     public override void _Ready()
     {
+        LoadIncidentData();
         _clockSpeed = ReadClockSpeed();
         _hud = GetNode<Hud>("Hud");
         _nightReportPanel = GD.Load<PackedScene>(NightReportScenePath).Instantiate<NightReportPanel>();

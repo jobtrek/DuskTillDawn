@@ -14,6 +14,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Compile Include="../**/Tests/**/*.cs" Exclude="../Tests/**;../bin/**;../obj/**" />
+    <Content Include="../../dusk-till-dawn/data/incidents/*.json" Link="data/incidents/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../GameCore.csproj" />
   </ItemGroup>
 </Project>

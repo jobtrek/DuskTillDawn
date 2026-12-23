@@ -14,7 +14,7 @@ public sealed class DamagedSolarPanel : Incident
     private readonly List<PanelPiece> _pieces = [];
 
     public DamagedSolarPanel(SolarPanel? target = null, Random? random = null)
-        : base("A solar panel is damaged", Room.Roof, points: 100, durationSeconds: 30)
+        : base(IncidentCatalog.Get(nameof(DamagedSolarPanel)))
     {
         Target = target;
         random ??= new Random();
@@ -33,7 +33,7 @@ public sealed class DamagedSolarPanel : Incident
     public IReadOnlyList<PanelPiece> Pieces => _pieces;
     public bool AllPiecesPlaced => _pieces.All(piece => piece.IsPlaced);
 
-    public override WarningText Warning => new("Facility", $"The {Target?.Name ?? "solar panel"} is damaged", $"{Target?.Name ?? "A solar panel"} stopped producing power. Smoke was seen on the roof.");
+    public override WarningText Warning => WarningFromData(("panel", Target?.Name ?? "solar panel"));
 
     public bool PutOut()
     {

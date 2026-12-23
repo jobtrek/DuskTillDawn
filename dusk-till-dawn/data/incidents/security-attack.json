@@ -1,0 +1,12 @@
+{
+  "id": "SecurityAttack",
+  "alert": "Too many suspicious visits!",
+  "room": "Control",
+  "points": 150,
+  "durationSeconds": 60,
+  "warning": {
+    "from": "IT Security",
+    "subject": "Suspicious traffic spike",
+    "body": "Someone is flooding one of our servers. Find the overloaded one on Monitoring and turn on its traffic filter from the Terminal."
+  }
+}

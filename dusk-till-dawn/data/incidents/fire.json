@@ -1,0 +1,12 @@
+{
+  "id": "Fire",
+  "alert": "Fire alarm!",
+  "room": "Servers",
+  "points": 200,
+  "durationSeconds": 60,
+  "warning": {
+    "from": "Facility",
+    "subject": "Smoke detected in the server room",
+    "body": "Fire alarm triggered. Grab an extinguisher."
+  }
+}

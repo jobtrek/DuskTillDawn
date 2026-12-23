@@ -6,16 +6,13 @@ public sealed class ExpiredCertificate : Incident
     private readonly Certificate _certificate;
 
     public ExpiredCertificate(Certificate certificate)
-        : base("Visitors see a security warning", Room.Control, points: 100, durationSeconds: 75)
+        : base(IncidentCatalog.Get(nameof(ExpiredCertificate)))
     {
         _certificate = certificate;
         certificate.Expire();
     }
 
-    public override WarningText Warning => new("IT Support", "Security warning on our website",
-        "Several visitors report a security warning when they open our website.");
-
-    public override double SlaDrainPerMinute => 0.4;
+    public override WarningText Warning => WarningFromData();
 
     protected override bool IsRightAction(PlayerAction action)
     {
