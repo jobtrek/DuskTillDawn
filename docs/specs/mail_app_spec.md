@@ -42,7 +42,7 @@ A window inside `Map/Screen`, above `Icons`, below `BlockReveal`.
 | Wrong report | Shows "Not phishing −25". Penalty once per Mail. Mail stays normal. |
 | Ignored Phishing mail | 60 s → Active (a colleague clicked it, SLA drains). 3 min more → Escalated (drain doubles, no cascade). Reporting still resolves it. |
 | New Mail | Unread count on the desktop Mail icon + a "New mail" HUD toast wherever the player is. No content in the toast. |
-| Inbox life | Empties at the start of each night. Mails stay for the whole night. |
+| Inbox life | Empties at the start of each night, except the Order mails of unchecked Orders. Mails stay for the whole night. |
 
 Points (100 base, −25 wrong report) live in the Incident data file, so they can be tuned in playtests.
 
@@ -51,7 +51,7 @@ Points (100 base, −25 wrong report) live in the Incident data file, so they ca
 | Field | Type |
 |---|---|
 | `Id` | int |
-| `Kind` | Warning, News or Phishing (never shown) |
+| `Kind` | Warning, News, Phishing or Order (never shown) |
 | `From`, `Subject`, `Body` | string |
 | `IncidentId` | int or null (News mails have none) |
 | `IsRead`, `IsReported` | bool |

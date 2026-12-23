@@ -15,6 +15,7 @@ public sealed class Inbox
 
     private readonly List<Mail> _mails = new();
     private readonly List<(int Minute, Mail Mail)> _schedule = new();
+    // Never goes back during the Run: an Order mail can outlive its night, so a new mail must not reuse its id.
     private int _nextId = 1;
     private string? _scheduleJson;
 
@@ -30,7 +31,6 @@ public sealed class Inbox
         var data = JsonSerializer.Deserialize<Dictionary<MailKind, List<ScheduledMail>>>(json)
             ?? throw new ArgumentException("The mail schedule is empty or invalid.", nameof(json));
 
-        _nextId = 1;
         var scheduled = new List<(int Minute, Mail Mail)>();
         foreach (var (kind, mails) in data)
         {
@@ -50,13 +50,15 @@ public sealed class Inbox
             }
         }
 
-        _mails.Clear();
         _schedule.Clear();
         _schedule.AddRange(scheduled.OrderBy(item => item.Minute));
     }
 
-    internal void StartNight()
+    // Last night's mails are deleted, except the ones the game still needs.
+    internal void StartNight(Func<Mail, bool> keeps)
     {
+        _mails.RemoveAll(mail => !keeps(mail));
+
         if (_scheduleJson is null)
         {
             return;
@@ -101,6 +103,23 @@ public sealed class Inbox
             Subject = text.Subject,
             Body = text.Body,
             IncidentId = incident.Id,
+            ArrivedAt = arrivedAt,
+        };
+        _mails.Add(mail);
+        return mail;
+    }
+
+    internal Mail DeliverOrder(Order order, TimeOnly arrivedAt)
+    {
+        string part = Orders.NameOf(order.Part);
+        var mail = new Mail
+        {
+            Id = _nextId++,
+            Kind = MailKind.Order,
+            From = "Parts supplier",
+            Subject = $"Order {order.Id}: {part}",
+            Body = $"Thank you for your order.\n\nOrder ID: {order.Id}\nPart: {part}\nArrives at the Dock: {order.ArrivesAt:HH:mm}",
+            OrderId = order.Id,
             ArrivedAt = arrivedAt,
         };
         _mails.Add(mail);

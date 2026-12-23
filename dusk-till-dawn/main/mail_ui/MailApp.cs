@@ -92,11 +92,11 @@ public partial class MailApp : Control
         }
     }
 
-    // Mail ids start again at 1 each night, so last night's selection and reports would point at tonight's mails.
+    // Last night's mails leave the inbox, so the open one closes. The reports stay: an Order mail can outlive
+    // its night and must not be reported twice.
     public void ClearNight()
     {
         _selected = null;
-        _reports.Clear();
         ShowReader(null);
     }
 

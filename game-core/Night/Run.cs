@@ -54,8 +54,11 @@ public sealed class Run
     public bool IsNightLost => Phase == GamePhase.Lost;
     public bool IsNightOver => IsNightWon || IsNightLost;
 
-    // The shop only opens during the Day, after a night the player survived.
+    // Counter-upgrades wait for the Day, after a night the player survived. Server parts are sold at night too.
     public bool IsShopOpen => IsNightWon;
+
+    // Not in the tutorial: it holds the clock, so an Order would never arrive.
+    public bool CanOrderPart => (Phase is GamePhase.Night or GamePhase.Day) && _state.Points >= Orders.Price;
 
     public bool IsRunWon => Night == NightPlan.LastNight && IsNightWon;
 
@@ -139,5 +142,10 @@ public sealed class Run
         }
 
         return Upgrades.TryBuy(upgrade, _state.Player);
+    }
+
+    public bool TryOrder(ServerPart part)
+    {
+        return CanOrderPart && _state.TryOrder(part);
     }
 }

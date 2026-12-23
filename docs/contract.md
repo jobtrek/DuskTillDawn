@@ -73,7 +73,7 @@ Taken from [game-v1.md](game-v1.md). Confirm in the meeting.
 | Nights | 5 |
 | Incidents | 8 |
 | Computer apps | Dashboard, mail |
-| Shop | App on the computer, buys during the day (08:00–20:00); two-level counter-upgrades only |
+| Shop | App on the computer; two-level counter-upgrades during the day (08:00–20:00), Server parts day and night |
 | Modes | Simple mode only (infinite mode later) |
 
 ## 5. Pillars

@@ -87,12 +87,6 @@ theme_type_variation = &"ValueLabel"
 layout_mode = 2
 text = "0 pts"
 
-[node name="Closed" type="Label" parent="Body/Content/Header"]
-theme_type_variation = &"SoftLabel"
-visible = false
-layout_mode = 2
-text = "Opens at 08:00"
-
 [node name="Scroll" type="ScrollContainer" parent="Body/Content"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -101,6 +95,38 @@ horizontal_scroll_mode = 0
 [node name="List" type="VBoxContainer" parent="Body/Content/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PartsTitle" type="Label" parent="Body/Content/Scroll/List"]
+theme_type_variation = &"ValueLabel"
+layout_mode = 2
+text = "Server parts"
+
+[node name="Parts" type="PanelContainer" parent="Body/Content/Scroll/List"]
+theme_type_variation = &"Card"
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Body/Content/Scroll/List/Parts"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="UpgradesHeader" type="HBoxContainer" parent="Body/Content/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Body/Content/Scroll/List/UpgradesHeader"]
+theme_type_variation = &"ValueLabel"
+layout_mode = 2
+text = "Counter-upgrades"
+
+[node name="Closed" type="Label" parent="Body/Content/Scroll/List/UpgradesHeader"]
+theme_type_variation = &"SoftLabel"
+visible = false
+layout_mode = 2
+text = "Opens at 08:00"
+
+[node name="Upgrades" type="VBoxContainer" parent="Body/Content/Scroll/List"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="BlockReveal" type="Control" parent="."]

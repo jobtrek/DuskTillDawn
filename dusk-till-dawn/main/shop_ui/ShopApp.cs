@@ -1,13 +1,16 @@
+using System;
 using System.Collections.Generic;
 using DuskTillDawn.Core;
 using Godot;
 
-// Shop window: the player spends Points on Counter-upgrades during the Day.
-// At night it stays readable but every Buy is greyed out.
+// Shop window: the player spends Points on Server parts Day and night, and on Counter-upgrades during the Day.
+// At night the Counter-upgrades stay readable but their Buy is greyed out.
 public partial class ShopApp : Control
 {
     // Both level rows of an upgrade send the same index: the game always sells the next level.
     [Signal] public delegate void BuyPressedEventHandler(int upgradeIndex);
+    // The ServerPart as an int, because a Godot signal cannot carry a game-core enum.
+    [Signal] public delegate void OrderPressedEventHandler(int part);
     [Signal] public delegate void CloseRequestedEventHandler();
 
     [Export] public float OpenDuration = 0.25f;
@@ -18,14 +21,17 @@ public partial class ShopApp : Control
     private Label _points = null!;
     private Label _closed = null!;
     private VBoxContainer _list = null!;
+    private VBoxContainer _partRows = null!;
     private readonly List<Godot.Button[]> _buyButtons = [];
+    private readonly Dictionary<ServerPart, (Label Text, Godot.Button Buy)> _parts = [];
 
     public override void _Ready()
     {
         _reveal = GetNode<BlockReveal>("BlockReveal");
         _points = GetNode<Label>("Body/Content/Header/Points");
-        _closed = GetNode<Label>("Body/Content/Header/Closed");
-        _list = GetNode<VBoxContainer>("Body/Content/Scroll/List");
+        _closed = GetNode<Label>("Body/Content/Scroll/List/UpgradesHeader/Closed");
+        _list = GetNode<VBoxContainer>("Body/Content/Scroll/List/Upgrades");
+        _partRows = GetNode<VBoxContainer>("Body/Content/Scroll/List/Parts/Rows");
 
         var close = GetNode<Godot.Button>("TitleBar/Close");
         close.Pressed += () => EmitSignal(SignalName.CloseRequested);
@@ -55,6 +61,24 @@ public partial class ShopApp : Control
         {
             _list.AddChild(MakeCard(upgrades[index], index));
         }
+    }
+
+    public void BuildParts(IReadOnlyList<ServerPart> parts)
+    {
+        foreach (ServerPart part in parts)
+        {
+            Label text = MakeLabel("", "");
+            Godot.Button buy = MakeBuyButton(() => EmitSignal(SignalName.OrderPressed, (int)part));
+            _partRows.AddChild(MakeRow(text, buy));
+            _parts[part] = (text, buy);
+        }
+    }
+
+    public void ShowPart(ServerPart part, int inStock, int ordered, bool canOrder)
+    {
+        (Label text, Godot.Button buy) = _parts[part];
+        text.Text = $"{Orders.NameOf(part)} · {Orders.Price} pts · {inStock} in stock · {ordered} ordered";
+        SetEnabled(buy, canOrder);
     }
 
     public void ShowPoints(int points)
@@ -89,22 +113,24 @@ public partial class ShopApp : Control
         var buttons = new Godot.Button[CounterUpgrade.MaxLevel];
         for (int level = 1; level <= CounterUpgrade.MaxLevel; level++)
         {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 12);
-
             Label text = MakeLabel($"Level {level} · {upgrade.EffectOf(level)} · {upgrade.PriceOf(level)} pts", "");
-            text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            row.AddChild(text);
-
-            Godot.Button buy = MakeBuyButton(index);
-            row.AddChild(buy);
+            Godot.Button buy = MakeBuyButton(() => EmitSignal(SignalName.BuyPressed, index));
             buttons[level - 1] = buy;
-
-            card.AddChild(row);
+            card.AddChild(MakeRow(text, buy));
         }
 
         _buyButtons.Add(buttons);
         return frame;
+    }
+
+    private static HBoxContainer MakeRow(Label text, Godot.Button buy)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 12);
+        text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(text);
+        row.AddChild(buy);
+        return row;
     }
 
     private static Label MakeLabel(string text, StringName variation)
@@ -112,11 +138,11 @@ public partial class ShopApp : Control
         return new Label { Text = text, ThemeTypeVariation = variation };
     }
 
-    private Godot.Button MakeBuyButton(int index)
+    private static Godot.Button MakeBuyButton(Action onPressed)
     {
         // Wide enough for "Bought", so the row does not jump after a purchase.
         var button = new Godot.Button { Text = "Buy", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(96, 0) };
-        button.Pressed += () => EmitSignal(SignalName.BuyPressed, index);
+        button.Pressed += onPressed;
         UiMotion.AddHover(button);
         return button;
     }

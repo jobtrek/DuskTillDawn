@@ -6,13 +6,13 @@ Numbers are starting values; the full tables (fix steps, upgrades, nights) are i
 
 - Night 20:00 → 08:00. 1 in-game hour = 50 real s (night = 10 min).
 - Day 08:00 → 20:00, SLA frozen. Implemented in `game-core/GameState.cs`.
-- At 08:00 open incidents are dropped (no failure, no points). At 20:00 the next night starts: SLA 100, inbox empty, 0 failures. Points and upgrades kept. `game-core/Night/Run.cs`.
+- At 08:00 open incidents are dropped (no failure, no points). At 20:00 the next night starts: SLA 100, inbox empty except Order mails of unchecked Orders, 0 failures. Points and upgrades kept. `game-core/Night/Run.cs`.
 
 Phases (`Run.Phase` decides, `Run.Tick` ticks only what the phase allows):
 
 - Tutorial: clock held at 20:00, no weather, mail or SLA drain. Guided Incident, Busy and server room run; nothing spawns.
-- Night: everything runs (clock, weather, mail, Incidents, faults, lightning damage, server room, SLA drain).
-- Day: clock and weather run (lightning flashes, damages nothing). Busy and a started server reboot finish; battery and heat frozen. No Incident starts, no mail, no SLA.
+- Night: everything runs (clock, weather, mail, Orders, Incidents, faults, lightning damage, server room, SLA drain).
+- Day: clock, weather and Orders run (lightning flashes, damages nothing). Busy and a started server reboot finish; battery and heat frozen. No Incident starts, only Order mails, no SLA.
 - Lost (SLA 0 or too many failures): nothing runs.
 
 ## Simulation: 5 values
@@ -42,6 +42,7 @@ DDoS → load → Heat and Power draw → Electrical fault → Fire.
 - Fixing at Warning gives +50 % points.
 - A fix only happens with the player standing in the Incident's room.
 - Spares: one CPU, RAM stick, fan and drive per Run, kept between nights. With none left, the Incident's timer pauses (it cannot fail), the Server stays down and drains SLA, and new Incidents keep coming.
+- Orders: the Shop sells Server parts Day and night, 100 Points each, one part per Order. An Order arrives 2 in-game hours (100 real s) later; an Order mail confirms it. Pending Orders carry over 08:00 and 20:00.
 
 ## The 8 Incidents
 
