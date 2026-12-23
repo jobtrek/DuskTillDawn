@@ -41,8 +41,8 @@ DDoS → load → Heat and Power draw → Electrical fault → Fire.
 - Warning → Active after 60 s; Active → Escalated after 3 min (drain doubles).
 - Fixing at Warning gives +50 % points.
 - A fix only happens with the player standing in the Incident's room.
-- Spares: one CPU, RAM stick, fan and drive per Run, kept between nights. With none left, the Incident's timer pauses (it cannot fail), the Server stays down and drains SLA, and new Incidents keep coming.
-- Orders: the Shop sells Server parts Day and night, 100 Points each, one part per Order. An Order arrives 2 in-game hours (100 real s) later; an Order mail confirms it. Pending Orders carry over 08:00 and 20:00. The Truck is away between deliveries: when an Order is due it backs into the Dock, leaves the Parcel and drives off. Unchecked Parcels wait at the Dock with no penalty, and several can queue.
+- Spares: one CPU, RAM stick, fan and drive per Run, kept between nights; an accepted Parcel adds one. With none left, the Incident's timer pauses (it cannot fail), the Server stays down and drains SLA, and new Incidents keep coming.
+- Orders: the Shop sells Server parts Day and night, 100 Points each, one part per Order. An Order arrives 2 in-game hours (100 real s) later; an Order mail confirms it. Pending Orders carry over 08:00 and 20:00. The Truck is away between deliveries: when an Order is due it backs into the Dock, leaves the Parcel and drives off. Unchecked Parcels wait at the Dock with no penalty, and several can queue. E at a Parcel opens the Parcel view: accept it (the part goes straight into stock) or send it back for free (the same Order arrives again 2 in-game hours later, with a new Order mail).
 
 ## The 8 Incidents
 

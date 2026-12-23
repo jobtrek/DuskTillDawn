@@ -154,6 +154,7 @@ At 08:00 after night 5 a "You won the run" panel shows the nights survived and t
 - Shop opens after every night. Items are the counter-upgrades from the table in section 8. The shop is an app on the computer: counter-upgrades are sold only during the day (08:00–20:00), Server parts day and night. No limit per day.
 - Server parts (CPU, RAM stick, fan, drive) cost 100 points each, one part per Order. An Order arrives 2 in-game hours (100 real s) later and is confirmed by an Order mail with its order ID, part and arrival time.
 - The Truck is away between deliveries. When an Order is due it backs into the Dock, leaves the Parcel and drives off. Unchecked Parcels wait at the Dock with no penalty, and several can queue.
+- E at a Parcel opens the Parcel view: the player turns the box, reads its label, can open it to see the part, then accepts it or sends it back. Accept puts the part straight into stock. Send back is free: the same Order arrives again 2 in-game hours later, confirmed by a new Order mail. The view does not say what was ordered: the player checks the Order mail.
 - Rule: each counter-upgrade has two levels. Level 1 makes its incident easier; level 2 (needs level 1) stops it from starting again in the run. The shop explains the lesson either way.
   Example: after buying RAID level 2, a broken disk can no longer happen, and the shop explains why.
 

@@ -1,6 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://main/delivery/Delivery.cs" id="1_delivery"]
+[ext_resource type="Script" path="res://main/delivery/ParcelSpot.cs" id="2_spot"]
+[ext_resource type="PackedScene" path="res://main/prompt_ui/interaction_prompt.tscn" id="3_prompt"]
+[ext_resource type="PackedScene" path="res://main/parcel_view_ui/parcel_view.tscn" id="4_view"]
 
 [sub_resource type="Curve3D" id="Curve_Arrive"]
 _data = {
@@ -25,6 +28,9 @@ point_count = 9
 
 [sub_resource type="BoxShape3D" id="Box_DoorPanel"]
 size = Vector3(3.125, 3.125, 0.2)
+
+[sub_resource type="BoxShape3D" id="Box_ParcelZone"]
+size = Vector3(4, 2.5, 3.2)
 
 [node name="Delivery" type="Node3D"]
 script = ExtResource("1_delivery")
@@ -58,3 +64,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.7875, -18.59)
 
 [node name="Shape" type="CollisionShape3D" parent="DoorPanel"]
 shape = SubResource("Box_DoorPanel")
+
+[node name="ParcelSpot" type="Node3D" parent="."]
+script = ExtResource("2_spot")
+
+[node name="Zone" type="Area3D" parent="ParcelSpot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.3, -25.1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ParcelSpot/Zone"]
+shape = SubResource("Box_ParcelZone")
+
+[node name="InteractionPrompt" parent="ParcelSpot" instance=ExtResource("3_prompt")]
+Text = "Press E to check the Parcel"
+
+[node name="ParcelView" parent="ParcelSpot" instance=ExtResource("4_view")]

@@ -1,6 +1,7 @@
 [palette]
 cardboard = [0.50, 0.34, 0.17]
 cardboard_dark = [0.36, 0.22, 0.10]
+cardboard_light = [0.60, 0.43, 0.24]
 
 [box]
 
@@ -23,3 +24,34 @@ on = "box.front"
 gap = -1.56
 align = "right"
 offset_x = -3.12
+
+["front flap"]
+on = "box.front"
+align = "top"
+states = ["Open"]
+
+["back flap"]
+on = "box.back"
+align = "top"
+states = ["Open"]
+
+["left flap"]
+on = "box.left"
+align = "top"
+states = ["Open"]
+
+["right flap"]
+on = "box.right"
+align = "top"
+states = ["Open"]
+
+[states.Open]
+tape = { omit = true }
+
+# The hollow inside: walls and floor stay 1 voxel thick.
+[[states.Open.raw]]
+code = """
+inside = Grid()
+box(inside, -12, 11, -9, 8, 1, 15, 'cardboard')
+carve(V, inside)
+"""

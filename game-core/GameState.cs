@@ -203,6 +203,42 @@ public sealed class GameState(int? seed = null, bool playTutorial = false)
         return true;
     }
 
+    internal bool TryOpenParcel(Order order)
+    {
+        if (!Orders.IsAtDock(order))
+        {
+            return false;
+        }
+
+        order.Open();
+        return true;
+    }
+
+    internal bool TryAcceptParcel(Order order)
+    {
+        if (!Orders.IsAtDock(order))
+        {
+            return false;
+        }
+
+        Orders.Accept(order);
+        Spares.Add(order.Part);
+        return true;
+    }
+
+    // Sending back is free: the supplier pays for the replacement.
+    internal bool TrySendBackParcel(Order order)
+    {
+        if (!Orders.IsAtDock(order))
+        {
+            return false;
+        }
+
+        Orders.SendBack(order, Now);
+        MailReceived?.Invoke(Inbox.DeliverReturn(order, Now));
+        return true;
+    }
+
     // Returns whether the mail really was Phishing. A wrong report costs points only the first time.
     public bool ReportPhishing(int mailId)
     {

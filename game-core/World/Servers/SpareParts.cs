@@ -19,6 +19,11 @@ public sealed class SpareParts
         return _counts[part] > 0;
     }
 
+    internal void Add(ServerPart part)
+    {
+        _counts[part]++;
+    }
+
     internal void Use(ServerPart part)
     {
         if (!Has(part))
