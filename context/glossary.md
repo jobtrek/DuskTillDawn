@@ -100,6 +100,10 @@ _Avoid_: receipt, invoice
 The box delivered to the Dock for one Order, with one Server part inside. Its 3D model is the Package Element.
 _Avoid_: package (means software), box, delivery
 
+**Truck**:
+The delivery truck that brings Parcels to the Dock. It is away between deliveries and backs in when an Order is due. Not the parked TankerTruck.
+_Avoid_: van, lorry, courier
+
 **Run**:
 Nights 1 to 5 played in a row. Points and Counter-upgrades last the whole Run; losing ends it and resets them.
 _Avoid_: game, campaign
