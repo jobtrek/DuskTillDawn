@@ -21,7 +21,7 @@ One of the nine named panels on the Roof (PANEL-01 to PANEL-09) that charge the 
 _Avoid_: solar cell, module, PV
 
 **Close-up**:
-A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub). The clock keeps running and leaving with Esc keeps the progress. The Close-ups are the Panel view, the Rack view, the AC view and the Breaker view.
+A view of one device, opened with E next to it, where the player repairs it by hand (drag, click, hold, rub), or of one Parcel, which the player inspects. The clock keeps running and leaving with Esc keeps the progress. The Close-ups are the Panel view, the Rack view, the AC view, the Breaker view and the Parcel view.
 _Avoid_: minigame, repair screen, repair view
 
 **Panel view**:
@@ -39,6 +39,10 @@ _Avoid_: fuse box, PDU screen
 **AC view**:
 The Close-up of the Basement AC unit. Its display shows an error code, and the sticker says what each code means: E1 clogged filter, E2 stuck fan, E3 tripped breaker. The player fixes that cause by hand, then switches the AC off and on. Restarting with the cause still there only brings the same code back. The AC's breaker is a switch inside the AC, not the main breaker of the Breaker view.
 _Avoid_: cooling screen
+
+**Parcel view**:
+The Close-up of one Parcel at the Dock, opened with E next to it. The player turns the box, reads its label and can open it to see the part, then accepts it (the part goes into stock) or sends it back for free (the same Order arrives again). It does not say what was ordered: the player checks the Order mail. Leaving decides nothing.
+_Avoid_: package view, delivery screen
 
 **Hardware failure**:
 An Incident where one Server part dies inside one Server. The Warning mail names the Server and the symptom (CPU errors, memory errors, a fan at 0 RPM); the player swaps the part in the Rack view.
@@ -69,7 +73,7 @@ A low-power mode the player can turn on when the battery runs low: less Traffic 
 _Avoid_: load-shed mode, power saving
 
 **Mail**:
-A message in the computer's Mail app. Four kinds: a Warning mail (sent by an Incident when it starts, naming the Server it hits, if it hits one), a News mail (tech news, flavour and hints), a Phishing mail (a fake that the player must report) and an Order mail (it confirms an Order). The inbox empties at the start of each night, except the Order mails of unchecked Orders.
+A message in the computer's Mail app. Four kinds: a Warning mail (sent by an Incident when it starts, naming the Server it hits, if it hits one), a News mail (tech news, flavour and hints), a Phishing mail (a fake that the player must report) and an Order mail (it confirms an Order, or its replacement after Send back). The inbox empties at the start of each night, except the Order mails of unchecked Orders.
 _Avoid_: email, e-mail, message
 
 **App**:
@@ -93,7 +97,7 @@ One Server part the player bought, on its way to the Dock. It has a unique order
 _Avoid_: purchase, request
 
 **Order mail**:
-The Mail that confirms an Order: its order ID, the part and the arrival time.
+The Mail that confirms an Order: its order ID, the part and the arrival time. Sending a Parcel back brings a second one, with the same order ID and the new arrival time.
 _Avoid_: receipt, invoice
 
 **Parcel**:
