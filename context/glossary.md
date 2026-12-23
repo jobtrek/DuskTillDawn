@@ -69,7 +69,7 @@ A low-power mode the player can turn on when the battery runs low: less Traffic 
 _Avoid_: load-shed mode, power saving
 
 **Mail**:
-A message in the computer's Mail app. Three kinds: a Warning mail (sent by an Incident when it starts, naming the Server it hits, if it hits one), a News mail (tech news, flavour and hints) and a Phishing mail (a fake that the player must report). The inbox empties at the start of each night.
+A message in the computer's Mail app. Four kinds: a Warning mail (sent by an Incident when it starts, naming the Server it hits, if it hits one), a News mail (tech news, flavour and hints), a Phishing mail (a fake that the player must report) and an Order mail (it confirms an Order). The inbox empties at the start of each night, except the Order mails of unchecked Orders.
 _Avoid_: email, e-mail, message
 
 **App**:
@@ -81,7 +81,7 @@ The small HUD panel (top right) with failures and every running Incident. It shr
 _Avoid_: monitoring (for the HUD panel)
 
 **Points**:
-The player's only currency. Earned by fixing Incidents and surviving nights, lost on failures; spent in the shop.
+The player's only currency. Earned by fixing Incidents and surviving nights, lost on failures; spent in the Shop on Counter-upgrades and Server parts.
 _Avoid_: score, coins, money
 
 **Dock**:
@@ -105,11 +105,11 @@ Nights 1 to 5 played in a row. Points and Counter-upgrades last the whole Run; l
 _Avoid_: game, campaign
 
 **Day**:
-08:00 to 20:00 between two nights. No Incidents start; the Shop is open. The next night starts by itself at 20:00.
+08:00 to 20:00 between two nights. No Incidents start; Counter-upgrades are on sale. The next night starts by itself at 20:00.
 _Avoid_: shop phase, break
 
 **Shop**:
-The App where the player spends Points on Counter-upgrades. Purchases only during the Day; at night it shows the list read-only.
+The App where the player spends Points on Counter-upgrades and Server parts. Counter-upgrades are sold only during the Day (at night their list is read-only), Server parts Day and night.
 _Avoid_: store, market
 
 **Counter-upgrade**:
